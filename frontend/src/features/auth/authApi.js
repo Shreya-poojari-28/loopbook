@@ -32,6 +32,8 @@ export const authApi = api.injectEndpoints({
       async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
         try {
           await queryFulfilled;
+        } catch {
+          // The server may be unreachable; signing out here is what matters.
         } finally {
           // Signed out here even if the request failed; cached data of the account goes too.
           dispatch(signedOut());
