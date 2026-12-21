@@ -60,8 +60,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The frontend isn't set up yet; until frontend/package.json exists this job passes
-      # without doing anything, and it starts checking the frontend on its own afterwards.
+      # Skips the frontend steps if frontend/package.json is ever missing.
       - name: Check for the frontend app
         id: app
         run: |
@@ -80,6 +79,10 @@ jobs:
       - name: Lint
         if: steps.app.outputs.exists == 'true'
         run: npm run lint --if-present
+
+      - name: Format check
+        if: steps.app.outputs.exists == 'true'
+        run: npm run format:check --if-present
 
       - name: Tests
         if: steps.app.outputs.exists == 'true'

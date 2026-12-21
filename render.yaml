@@ -28,7 +28,7 @@ services:
         generateValue: true
       # Change to the Netlify address once the frontend is deployed.
       - key: CLIENT_URL
-        value: http://localhost:5173
+        value: http://localhost:2500
       - key: CLOUDINARY_CLOUD_NAME
         sync: false
       - key: CLOUDINARY_API_KEY

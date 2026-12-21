@@ -44,7 +44,7 @@ Already set by the Blueprint:
 | Region                                    | Singapore (change `region` in `render.yaml` if your Atlas cluster is elsewhere) |
 | `NODE_ENV`                                | `production`                                                                    |
 | `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | Random values Render generates, different from your local ones                  |
-| `CLIENT_URL`                              | `http://localhost:5173` until the frontend is deployed                          |
+| `CLIENT_URL`                              | `http://localhost:2500` until the frontend is deployed                          |
 
 Render sets `PORT` itself. Don't add `DNS_SERVERS` (only for some Windows machines) or
 `DEMO_PASSWORD` (only used by the seed script). If a variable is missing or invalid the
