@@ -1,4 +1,9 @@
 import HomePage from '@/pages/HomePage.jsx';
+import { GuestOnlyRoute } from './GuestOnlyRoute.jsx';
+import { lazyPage } from './lazyPage.jsx';
+
+// Sign-in pages carry the form libraries, so they load on their own.
+const AuthPage = lazyPage(() => import('@/features/auth/AuthPage.jsx'));
 import PlaceholderPage from '@/pages/PlaceholderPage.jsx';
 
 /** Anyone, signed in or not. */
@@ -6,8 +11,13 @@ export const publicRoutes = [
   { index: true, element: <HomePage /> },
   { path: 'designs', element: <PlaceholderPage title="Designs" ticket="FE-8" /> },
   { path: 'designs/:slug', element: <PlaceholderPage title="Design" ticket="FE-9" /> },
-  { path: 'login', element: <PlaceholderPage title="Sign in" ticket="FE-5" /> },
-  { path: 'register', element: <PlaceholderPage title="Create an account" ticket="FE-5" /> },
+  {
+    element: <GuestOnlyRoute />,
+    children: [
+      { path: 'login', element: <AuthPage mode="signin" key="signin" /> },
+      { path: 'register', element: <AuthPage mode="signup" key="signup" /> },
+    ],
+  },
   // Not linked from anywhere; see DESIGN.md "Keeping the admin site hidden".
   {
     path: 'admin/login',

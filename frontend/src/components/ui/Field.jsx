@@ -7,7 +7,9 @@ import { cn } from '@/utils/cn.js';
  */
 export function Field({ label, hint, error, required, optional, className, children }) {
   const id = useId();
-  const hintId = hint ? `${id}-hint` : undefined;
+  // The error replaces the hint while it shows (they usually say the same thing).
+  const showHint = hint && !error;
+  const hintId = showHint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   return (
     <div className={cn('grid gap-[5px] text-[13.5px] font-medium', className)}>
@@ -26,7 +28,7 @@ export function Field({ label, hint, error, required, optional, className, child
         'aria-invalid': error ? true : undefined,
         'aria-describedby': [errorId, hintId].filter(Boolean).join(' ') || undefined,
       })}
-      {hint && (
+      {showHint && (
         <p id={hintId} className="text-muted text-[12.5px] font-normal">
           {hint}
         </p>

@@ -1,5 +1,7 @@
+export { Alert } from './Alert.jsx';
 export { Button } from './Button.jsx';
 export { Card } from './Card.jsx';
+export { Checkbox } from './Checkbox.jsx';
 export { Chip } from './Chip.jsx';
 export { Field } from './Field.jsx';
 export { Input, Select, Textarea } from './Input.jsx';

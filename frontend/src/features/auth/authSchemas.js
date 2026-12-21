@@ -1,0 +1,30 @@
+import { z } from 'zod';
+
+/* Same rules as backend/src/validators/auth.validators.js, so most mistakes show before sending. */
+const email = z
+  .string()
+  .trim()
+  .min(1, 'Enter your email address')
+  .pipe(z.email('Enter a valid email address').max(254, 'Use at most 254 characters'));
+
+const utf8Bytes = (value) => new TextEncoder().encode(value).length;
+
+export const SIGNUP_ROLES = ['customer', 'crocheter'];
+
+export const signInSchema = z.object({
+  email,
+  password: z.string().min(1, 'Enter your password').max(200, 'Use at most 200 characters'),
+  remember: z.boolean(),
+});
+
+export const signUpSchema = z.object({
+  role: z.enum(SIGNUP_ROLES, 'Choose customer or crocheter'),
+  name: z.string().trim().min(1, 'Enter your name').max(60, 'Use at most 60 characters'),
+  email,
+  password: z
+    .string()
+    .min(8, 'Use at least 8 characters')
+    // bcrypt on the server only uses 72 bytes, so longer passwords are refused, not cut
+    .refine((value) => utf8Bytes(value) <= 72, 'Use at most 72 characters'),
+  remember: z.boolean(),
+});

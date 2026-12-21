@@ -15,6 +15,7 @@ export default defineConfig({
     environment: 'node',
     include: ['src/**/*.test.{js,jsx}'],
     env: { VITE_API_URL: 'http://api.test/api/v1' },
+    setupFiles: ['src/test/setup.js'],
     restoreMocks: true,
   },
 });
