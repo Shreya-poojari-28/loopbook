@@ -1,0 +1,5 @@
+# Store text files with LF everywhere (Prettier and CI expect LF, also on Windows).
+* text=auto eol=lf
+*.pdf binary
+*.png binary
+*.jpg binary

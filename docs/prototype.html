@@ -1,0 +1,840 @@
+<title>Loopbook Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: sticky app bar with role switcher, single content column (max 1120px); views swap by hash. */
+:root{
+  --bg:#F5F4F9; --surface:#FFFFFF; --sunk:#ECEAF3; --line:#DDD9E8;
+  --ink:#251F38; --muted:#6B6582; --accent:#2F7D6D; --accent-ink:#FFFFFF; --accent-soft:#DDEFEA;
+  --warn:#B7791F; --warn-soft:#FBEFD9; --info:#4C5FD5; --info-soft:#E3E7FB; --bad:#B4443C; --bad-soft:#F8E1DF;
+  --wa:#1F9D55;
+  --y1:#E9A6B8; --y2:#F2C14E; --y3:#8CC7B8; --y4:#A99BE0; --y5:#F08A5D; --y6:#7FB3E8;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Inter", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#16131F; --surface:#201C2C; --sunk:#2A2539; --line:#3A3450;
+  --ink:#EEEBF6; --muted:#A49DBB; --accent:#5FC1AB; --accent-ink:#0E1F1B; --accent-soft:#1E3A34;
+  --warn:#E6B45C; --warn-soft:#3A2F1C; --info:#8E9CF2; --info-soft:#262B4D; --bad:#EE8B83; --bad-soft:#3D2422;
+  --wa:#3CC47A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#16131F; --surface:#201C2C; --sunk:#2A2539; --line:#3A3450;
+  --ink:#EEEBF6; --muted:#A49DBB; --accent:#5FC1AB; --accent-ink:#0E1F1B; --accent-soft:#1E3A34;
+  --warn:#E6B45C; --warn-soft:#3A2F1C; --info:#8E9CF2; --info-soft:#262B4D; --bad:#EE8B83; --bad-soft:#3D2422;
+  --wa:#3CC47A; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:700}
+h2{font-size:1.45rem;font-weight:700}
+h3{font-size:1.05rem;font-weight:500}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:10px}
+.logo{font-family:var(--f-display);font-weight:700;font-size:1.25rem;display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
+nav.links{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+nav.links a{padding:6px 10px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:500}
+nav.links a[aria-current="page"]{background:var(--sunk);color:var(--ink)}
+.role{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.seg{display:inline-flex;background:var(--sunk);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:500;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.12)}
+main{padding-block:28px 64px}
+.note{font-size:12.5px;color:var(--muted);background:var(--sunk);border-radius:8px;padding:8px 12px;margin-bottom:20px}
+.note b{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);padding:9px 16px;border-radius:8px;font-weight:600;text-decoration:none;color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#fff}
+.btn.small{padding:6px 12px;font-size:13px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.chip.beginner,.chip.easy{background:var(--accent-soft);color:var(--accent)}
+.chip.intermediate{background:var(--warn-soft);color:var(--warn)}
+.chip.sent{background:var(--info-soft);color:var(--info)}
+.chip.accepted,.chip.paid,.chip.in_progress,.chip.shipped{background:var(--warn-soft);color:var(--warn)}
+.chip.finished,.chip.published{background:var(--accent-soft);color:var(--accent)}
+.chip.declined{background:var(--bad-soft);color:var(--bad)}
+.mono{font-family:var(--f-mono);font-size:13px}
+.price{font-family:var(--f-display);font-weight:700;font-variant-numeric:tabular-nums}
+
+/* hero + shop header */
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:center;margin-bottom:32px}
+.hero p.lead{color:var(--muted);font-size:1.05rem;max-width:52ch;margin-top:12px}
+.hero .swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.hero .swatches div{aspect-ratio:1;border-radius:50%;max-width:100%}
+.search{display:flex;gap:8px;margin-top:20px;max-width:460px}
+.search input{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:10px 12px}
+.shop-head{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:24px}
+.avatar{width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 35% 35%,color-mix(in srgb,var(--y1) 55%,#fff),var(--y1));display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:1.8rem;color:#251F38}
+.shop-head .who{min-width:0;display:grid;gap:4px}
+.shop-head .who p{color:var(--muted);font-size:14px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.how div{background:var(--sunk);border-radius:var(--r);padding:12px 14px;font-size:13.5px;display:grid;gap:2px}
+.how b{font-family:var(--f-display);font-size:1rem}
+
+/* filters + grid */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
+.filters button{border:1px solid var(--line);background:var(--surface);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:500;color:var(--muted)}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:inherit}
+.card:hover{border-color:var(--accent)}
+.card .art{aspect-ratio:4/3;max-width:100%;display:grid;place-items:center}
+.card .art svg{width:62%;height:auto}
+.card .body{padding:12px 14px 14px;display:grid;gap:6px}
+.card .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--muted)}
+.card .foot{display:flex;justify-content:space-between;align-items:baseline}
+
+/* design page */
+.design{display:grid;grid-template-columns:1.1fr 1fr;gap:32px}
+.design .art{border-radius:var(--r);aspect-ratio:1;max-width:100%;display:grid;place-items:center}
+.design .art svg{width:60%}
+.thumbs{display:flex;gap:8px;margin-top:10px}
+.thumbs div{width:64px;height:64px;border-radius:8px;opacity:.75}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:18px 0;font-size:14px}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;font-weight:500}
+.locked{border:1px dashed var(--line);border-radius:var(--r);padding:14px;font-size:13.5px;color:var(--muted);margin-top:16px}
+
+/* modal */
+.scrim{position:fixed;inset:0;background:rgb(10 8 20/.45);display:grid;place-items:center;z-index:20;padding:16px;overflow-y:auto}
+.modal{background:var(--surface);border-radius:14px;padding:22px;width:min(460px,100%);display:grid;gap:14px}
+.field{display:grid;gap:5px;font-size:13.5px;font-weight:500}
+.field input,.field select,.field textarea{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 11px;font-weight:400;min-width:0}
+.hint{font-weight:400;color:var(--muted);font-size:12.5px}
+.colours{display:flex;gap:8px}
+.colours button{width:30px;height:30px;border-radius:50%;border:2px solid transparent}
+.colours button[aria-pressed="true"]{border-color:var(--ink)}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:500;z-index:30;max-width:calc(100% - 32px);text-align:center}
+
+/* track */
+.banner{background:var(--accent-soft);border-radius:14px;padding:18px 20px;margin-bottom:20px;display:grid;gap:12px}
+.banner h2{color:var(--accent)}
+.msg{background:var(--surface);border:1px solid var(--line);border-radius:12px 12px 12px 4px;padding:12px 14px;font-size:14px;max-width:520px;white-space:pre-line}
+.track{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:start}
+.vsteps{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:0}
+.vsteps li{display:grid;grid-template-columns:22px 1fr;gap:12px;padding-bottom:16px;position:relative}
+.vsteps li::before{content:"";position:absolute;left:10px;top:20px;bottom:0;width:2px;background:var(--line)}
+.vsteps li:last-child::before{display:none}
+.vsteps i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;font-style:normal;font-size:12px;position:relative;z-index:1}
+.vsteps li.on i{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.vsteps li.now i{box-shadow:0 0 0 4px var(--accent-soft)}
+.vsteps li span{font-size:12.5px;color:var(--muted);display:block}
+.vsteps li:not(.on) b{color:var(--muted);font-weight:500}
+
+/* lists */
+.list{display:grid;gap:12px}
+.row-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center}
+.row-card .mini{width:64px;height:64px;border-radius:8px;display:grid;place-items:center}
+.row-card .mini svg{width:70%}
+.row-card .info{min-width:0;display:grid;gap:4px}
+.row-card .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+
+/* kit */
+.kit{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.video{background:#141118;border-radius:var(--r);aspect-ratio:16/9;max-width:100%;display:grid;place-items:center;color:#fff;text-align:center;padding:16px}
+.video .play{width:58px;height:40px;border-radius:10px;background:#E0352B;display:grid;place-items:center;margin:0 auto 8px}
+.video small{color:#bbb;font-family:var(--f-mono)}
+.chapters{display:grid;gap:4px;margin-top:10px}
+.chapters button{display:flex;gap:10px;border:0;background:none;text-align:left;padding:6px 8px;border-radius:6px}
+.chapters button:hover,.chapters button.on{background:var(--sunk)}
+.chapters .mono{color:var(--accent)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.progress{height:8px;background:var(--sunk);border-radius:99px;overflow:hidden;margin:8px 0 14px}
+.progress div{height:100%;background:var(--accent);transition:width .25s}
+.section-title{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px}
+.prow{display:grid;grid-template-columns:22px 46px 1fr auto;gap:10px;align-items:center;padding:7px 6px;border-radius:6px;border:0;background:none;width:100%;text-align:left}
+.prow:hover{background:var(--sunk)}
+.prow .box{width:18px;height:18px;border-radius:5px;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--accent-ink)}
+.prow.done .box{background:var(--accent);border-color:var(--accent)}
+.prow.done .txt{color:var(--muted);text-decoration:line-through}
+.prow .count{color:var(--muted)}
+abbr{text-decoration:underline dotted var(--accent);text-underline-offset:3px;cursor:help}
+.glossary{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+
+/* admin + settings */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 24px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.stat b{display:block;font-family:var(--f-display);font-size:1.7rem;font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--muted)}
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+tr:last-child td{border-bottom:0}
+td input[type="number"]{width:90px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:6px 8px;font-variant-numeric:tabular-nums}
+.form{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:start}
+.form .panel{display:grid;gap:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.linkbox{display:flex;gap:8px;align-items:center;background:var(--sunk);border-radius:8px;padding:8px 8px 8px 12px}
+.linkbox code{flex:1;min-width:0;overflow-wrap:anywhere;font-family:var(--f-mono);font-size:13px}
+.drop{border:2px dashed var(--line);border-radius:var(--r);padding:20px;text-align:center;color:var(--muted);font-size:13.5px}
+.drop .thumbs{justify-content:center}
+.editor-row{display:grid;grid-template-columns:54px 1fr 54px;gap:8px}
+.editor-row input{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:7px 9px;min-width:0}
+.bars{display:flex;align-items:flex-end;gap:10px;height:120px;padding-top:10px}
+.bars div{flex:1;background:var(--accent);border-radius:4px 4px 0 0;opacity:.85;position:relative}
+.bars div span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted)}
+
+/* login */
+.auth{display:grid;grid-template-columns:1fr 1fr;max-width:920px;margin:8px auto 0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.auth-art{background:var(--accent-soft);padding:32px;display:grid;align-content:space-between;gap:24px}
+.auth-art h1{font-size:clamp(1.7rem,3.2vw,2.3rem)}
+.auth-art p{color:var(--muted);margin-top:10px;max-width:36ch}
+.balls{display:flex;gap:10px;flex-wrap:wrap}
+.balls div{width:54px;height:54px;border-radius:50%;max-width:100%}
+.auth-form{padding:32px;display:grid;gap:16px;align-content:start}
+.roles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.auth.solo{grid-template-columns:1fr;max-width:420px}
+.roles button{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 8px;display:grid;gap:2px;text-align:center;font-weight:600;font-size:14px}
+.roles button span{font-weight:400;font-size:12px;color:var(--muted)}
+.roles button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
+.auth-form .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px}
+.auth-form .btn.primary{justify-content:center;width:100%;padding-block:11px}
+.divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12.5px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.linkbtn{border:0;background:none;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.who-chip{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink)}
+.who-chip .dot{width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-family:var(--f-display)}
+@media (max-width:820px){ .auth{grid-template-columns:1fr} .auth-art{padding:22px} .auth-art .balls{display:none} .auth-form{padding:22px} }
+
+/* originals, custom orders, reviews */
+.chip.orig{background:var(--info-soft);color:var(--info)}
+.chip.custom{background:var(--bad-soft);color:var(--bad)}
+.chip.pending{background:var(--warn-soft);color:var(--warn)}
+.custom-card{border:2px dashed var(--line);border-radius:var(--r);display:grid;place-content:center;gap:8px;text-align:center;padding:24px;text-decoration:none;color:inherit;min-height:240px;background:var(--surface)}
+.custom-card:hover{border-color:var(--accent)}
+.custom-card .plus{width:52px;height:52px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:28px;margin:0 auto;font-family:var(--f-display)}
+.refs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ref{aspect-ratio:1;max-width:100%;border-radius:8px;overflow:hidden;position:relative;display:grid;place-items:center}
+.ref svg{width:62%}
+.ref img{width:100%;height:100%;object-fit:cover}
+.ref button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgb(20 16 30/.7);color:#fff;font-size:13px;line-height:1}
+.ref.add{border:2px dashed var(--line);color:var(--muted);font-size:13px;cursor:pointer;text-align:center;padding:8px}
+.ref.add:hover{border-color:var(--accent);color:var(--accent)}
+.refs.small{grid-template-columns:repeat(3,56px)}
+.refs.small .ref{width:56px}
+.options{display:grid;gap:8px}
+.option{display:grid;grid-template-columns:20px 1fr;gap:10px;align-items:start;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-weight:400;cursor:pointer}
+.option:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.option b{font-weight:600}
+.option input{margin-top:3px}
+.toggle{display:flex;gap:10px;align-items:center;font-weight:500}
+.desc{font-size:14px;background:var(--sunk);border-radius:8px;padding:10px 12px}
+@media (max-width:820px){
+  .hero,.design,.kit,.form,.track{grid-template-columns:1fr}
+  .hero .swatches{display:none}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .how{grid-template-columns:1fr}
+  .shop-head{grid-template-columns:auto 1fr}
+  .shop-head > :last-child{grid-column:1/-1}
+  .row-card{grid-template-columns:52px 1fr}
+  .row-card .mini{width:52px;height:52px}
+  .row-card .actions{grid-column:1/-1;justify-content:flex-start}
+  .two{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="logo" href="#" aria-label="Loopbook home">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M6 10c4 2 10 2 14 0M6 16c4-2 10-2 14 0" stroke="var(--accent)" stroke-width="2" fill="none"/></svg>
+      Loopbook
+    </a>
+    <nav class="links" id="nav"></nav>
+    <div class="role" id="account"></div>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+<div id="layer"></div>
+
+<script>
+const COLORS = ["var(--y1)","var(--y2)","var(--y3)","var(--y4)","var(--y5)","var(--y6)"];
+const COLOUR_NAMES = ["Blush pink","Mustard","Sage","Lavender","Coral","Sky blue"];
+const art = {
+  bear:c=>`<svg viewBox="0 0 100 100"><circle cx="24" cy="26" r="13" fill="${c}"/><circle cx="76" cy="26" r="13" fill="${c}"/><circle cx="50" cy="55" r="36" fill="${c}"/><circle cx="38" cy="50" r="4" fill="#251F38"/><circle cx="62" cy="50" r="4" fill="#251F38"/><ellipse cx="50" cy="65" rx="11" ry="8" fill="#fff" opacity=".7"/><circle cx="50" cy="62" r="3" fill="#251F38"/></svg>`,
+  tote:c=>`<svg viewBox="0 0 100 100"><path d="M32 34c0-22 36-22 36 0" fill="none" stroke="${c}" stroke-width="6"/><rect x="18" y="34" width="64" height="56" rx="6" fill="${c}"/><g stroke="#fff" stroke-opacity=".45" stroke-width="2">${[44,54,64,74].map(y=>`<path d="M22 ${y}h56"/>`).join("")}</g></svg>`,
+  granny:c=>`<svg viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80" rx="4" fill="${c}"/><rect x="24" y="24" width="52" height="52" rx="3" fill="#fff" opacity=".55"/><rect x="36" y="36" width="28" height="28" rx="2" fill="${c}"/><circle cx="50" cy="50" r="6" fill="#fff"/></svg>`,
+  hat:c=>`<svg viewBox="0 0 100 100"><path d="M28 58c0-30 44-30 44 0z" fill="${c}"/><ellipse cx="50" cy="62" rx="40" ry="11" fill="${c}"/><path d="M29 50h42" stroke="#fff" stroke-opacity=".5" stroke-width="3"/></svg>`,
+  flower:c=>`<svg viewBox="0 0 100 100">${[0,60,120,180,240,300].map(a=>`<ellipse cx="50" cy="28" rx="13" ry="20" fill="${c}" transform="rotate(${a} 50 50)"/>`).join("")}<circle cx="50" cy="50" r="12" fill="#F2C14E"/></svg>`,
+  octo:c=>`<svg viewBox="0 0 100 100">${[22,36,50,64,78].map(x=>`<rect x="${x-5}" y="52" width="10" height="34" rx="5" fill="${c}"/>`).join("")}<circle cx="50" cy="44" r="30" fill="${c}"/><circle cx="40" cy="44" r="4" fill="#251F38"/><circle cx="60" cy="44" r="4" fill="#251F38"/><path d="M44 55q6 5 12 0" stroke="#251F38" stroke-width="2.5" fill="none"/></svg>`,
+  bunny:c=>`<svg viewBox="0 0 100 100"><ellipse cx="36" cy="24" rx="9" ry="22" fill="${c}"/><ellipse cx="64" cy="24" rx="9" ry="22" fill="${c}"/><ellipse cx="36" cy="26" rx="4" ry="14" fill="#fff" opacity=".5"/><ellipse cx="64" cy="26" rx="4" ry="14" fill="#fff" opacity=".5"/><circle cx="50" cy="62" r="30" fill="${c}"/><circle cx="40" cy="58" r="3.5" fill="#251F38"/><circle cx="60" cy="58" r="3.5" fill="#251F38"/><path d="M46 68q4 4 8 0" stroke="#251F38" stroke-width="2.5" fill="none"/><circle cx="33" cy="68" r="5" fill="#E9A6B8" opacity=".8"/><circle cx="67" cy="68" r="5" fill="#E9A6B8" opacity=".8"/></svg>`,
+  cloud:c=>`<svg viewBox="0 0 100 100"><path d="M24 72a16 16 0 0 1 2-32a20 20 0 0 1 38-6a16 16 0 0 1 14 38z" fill="${c}"/><path d="M26 54h50" stroke="#251F38" stroke-width="2" stroke-dasharray="3 3" opacity=".5"/><circle cx="76" cy="54" r="3" fill="#251F38" opacity=".6"/></svg>`,
+  dog:c=>`<svg viewBox="0 0 100 100"><ellipse cx="22" cy="44" rx="11" ry="20" fill="#8B5E3C"/><ellipse cx="78" cy="44" rx="11" ry="20" fill="#8B5E3C"/><circle cx="50" cy="52" r="32" fill="${c}"/><ellipse cx="38" cy="46" rx="11" ry="12" fill="#fff"/><circle cx="38" cy="47" r="4" fill="#251F38"/><circle cx="62" cy="47" r="4" fill="#251F38"/><ellipse cx="50" cy="64" rx="8" ry="6" fill="#251F38"/></svg>`
+};
+// Library designs have owner:null. Originals belong to a crocheter.
+const DESIGNS = [
+  {id:1,slug:"honey-bear",title:"Honey Bear Amigurumi",cat:"Amigurumi",shape:"bear",col:2,diff:"beginner",yarn:"DK (3)",hook:"3.5 mm (E-4)",hours:4,size:"12 cm tall",owner:null,
+   materials:["DK cotton, mustard – 60 g","DK cotton, white – 10 g","9 mm safety eyes","Fibre stuffing","Stitch marker"],
+   video:{creator:"@StitchStudio"},
+   chapters:[{t:"0:00",label:"Materials"},{t:"2:14",label:"Head"},{t:"9:40",label:"Ears"},{t:"13:05",label:"Assembly"}],
+   sections:[
+     {title:"Head",rows:[["R1","6 sc in magic ring",6],["R2","inc x6",12],["R3","(sc, inc) x6",18],["R4","(2 sc, inc) x6",24],["R5–R9","sc around",24],["R10","(2 sc, dec) x6",18]]},
+     {title:"Ears (make 2)",rows:[["R1","5 sc in magic ring",5],["R2","inc x5",10],["R3","sc around, fasten off",10]]}
+   ]},
+  {id:2,slug:"market-tote",title:"Market Tote Bag",cat:"Bags",shape:"tote",col:3,diff:"easy",yarn:"Worsted (4)",hook:"5.0 mm (H-8)",hours:7,size:"35 × 38 cm",owner:null,materials:["Worsted cotton – 300 g","Stitch markers"],video:{creator:"@LoopLane"},chapters:[{t:"0:00",label:"Base"},{t:"6:30",label:"Body"},{t:"18:10",label:"Handles"}],sections:[{title:"Base",rows:[["R1","ch 31, sc in 2nd ch from hook",30]]}]},
+  {id:3,slug:"sunburst-granny",title:"Sunburst Granny Square",cat:"Blankets",shape:"granny",col:4,diff:"beginner",yarn:"DK (3)",hook:"4.0 mm (G-6)",hours:1,size:"15 cm square",owner:null,materials:["DK acrylic, 3 colours – 25 g"],video:{creator:"@GrannyHour"},chapters:[{t:"0:00",label:"Centre"},{t:"4:20",label:"Corners"}],sections:[{title:"Square",rows:[["R1","ch 4, join; 12 dc in ring",12]]}]},
+  {id:4,slug:"bucket-hat",title:"Summer Bucket Hat",cat:"Accessories",shape:"hat",col:3,diff:"intermediate",yarn:"Aran (4)",hook:"5.0 mm (H-8)",hours:5,size:"Adult M",owner:null,materials:["Aran cotton – 150 g"],video:{creator:"@HookedOnHats"},chapters:[{t:"0:00",label:"Crown"},{t:"8:00",label:"Brim"}],sections:[{title:"Crown",rows:[["R1","8 sc in magic ring",8]]}]},
+  {id:5,slug:"daisy-coaster",title:"Daisy Coaster Set",cat:"Home decor",shape:"flower",col:1,diff:"beginner",yarn:"DK (3)",hook:"3.5 mm (E-4)",hours:1,size:"10 cm, set of 4",owner:null,materials:["DK cotton – 40 g"],video:{creator:"@TinyLoops"},chapters:[{t:"0:00",label:"Petals"}],sections:[{title:"Daisy",rows:[["R1","10 sc in magic ring",10]]}]},
+  {id:6,slug:"ollie-octopus",title:"Ollie the Octopus",cat:"Amigurumi",shape:"octo",col:6,diff:"intermediate",yarn:"Chunky (5)",hook:"4.5 mm (7)",hours:6,size:"20 cm",owner:null,materials:["Chenille yarn – 120 g","12 mm safety eyes","Stuffing"],video:{creator:"@PlushPals"},chapters:[{t:"0:00",label:"Body"},{t:"11:00",label:"Tentacles"}],sections:[{title:"Body",rows:[["R1","6 sc in magic ring",6]]}]},
+  {id:7,slug:"mango-bunny",title:"Mango Bunny",cat:"Amigurumi",shape:"bunny",col:2,diff:"easy",yarn:"Chunky (5)",hook:"4.5 mm (7)",hours:5,size:"18 cm tall",owner:"priya",vis:"shop",review:"none",patternPrivate:true,materials:["Chenille yarn, mango – 90 g","Pink blush felt","10 mm safety eyes"],video:{creator:"Priya (private)"},chapters:[{t:"0:00",label:"Body"},{t:"7:30",label:"Ears"}],sections:[{title:"Body",rows:[["R1","6 sc in magic ring",6]]}]},
+  {id:8,slug:"cloud-pouch",title:"Cloud Zip Pouch",cat:"Bags",shape:"cloud",col:6,diff:"easy",yarn:"DK (3)",hook:"3.5 mm (E-4)",hours:3,size:"20 × 12 cm",owner:"priya",vis:"library",review:"pending",patternPrivate:false,materials:["DK cotton, sky – 50 g","15 cm zip"],video:{creator:"Priya"},chapters:[{t:"0:00",label:"Front"},{t:"5:00",label:"Zip"}],sections:[{title:"Front",rows:[["R1","ch 20, sc across",19]]}]}
+];
+// Example crocheter. All contact details are made up for the prototype.
+const SHOP = {
+  handle:"priya", name:"Priya's Loops", owner:"Priya", city:"Bengaluru",
+  bio:"Handmade amigurumi and home pieces. Every order made to your colours.",
+  instagram:"@priyas.loops", whatsapp:"+91 90000 00000", payment:"UPI: priya.loops@upi (example)",
+  custom:{on:true, from:600, note:"Send me a photo of what you love and I'll make it in your colours."},
+  offerings:{1:{price:899,days:7,on:true},2:{price:1199,days:10,on:true},3:{price:249,days:3,on:true},4:{price:999,days:8,on:false},5:{price:399,days:4,on:true},6:{price:1099,days:8,on:true},7:{price:749,days:6,on:true},8:{price:549,days:5,on:true}}
+};
+const SHOP_URL = "loopbook.netlify.app/c/"+SHOP.handle;
+const GLOSS = {sc:["single crochet","double crochet (dc)"],inc:["increase: 2 sc in one stitch","increase: 2 dc in one stitch"],dec:["decrease: sc 2 together","decrease: dc 2 together"],ch:["chain","chain"],dc:["double crochet","treble crochet (tr)"]};
+const UKMAP = {sc:"dc",dc:"tr"};
+const STEPS = ["sent","accepted","paid","in_progress","shipped","finished"];
+const STEP_LABEL = {sent:"Sent",accepted:"Accepted",paid:"Paid",in_progress:"Being made",shipped:"Shipped",finished:"Delivered",declined:"Declined"};
+const STEP_HELP = {
+  sent:"Priya has your request. Message her on WhatsApp to confirm details.",
+  accepted:"Priya accepted. Pay using the details she shares in the chat.",
+  paid:"Payment received. Your piece is next in line.",
+  in_progress:"Priya is crocheting your piece.",
+  shipped:"On its way to you.",
+  finished:"Delivered. Enjoy it!"
+};
+const NEXT = {accepted:["paid","Mark as paid"], paid:["in_progress","Start making"], in_progress:["shipped","Mark shipped"], shipped:["finished","Mark delivered"]};
+const EX_REFS = [{shape:"bear",col:5},{shape:"dog",col:5}]; // example "photos" drawn in place of real uploads
+
+const state = {
+  role:null, user:null, loginRole:"customer", authMode:"signin", filter:"All", q:"", terms:"US", activeChapter:1, inboxTab:"new", justSent:null, mySent:[],
+  draft:{refs:EX_REFS.slice()}, newDesign:{photos:[], title:""},
+  done:new Set(["Head-R1","Head-R2"]),
+  requests:[
+    {id:"RQ-1047",code:"c4t8",type:"custom",design:null,name:"Isha",contact:"Instagram @isha.paws",colour:5,size:"About 15 cm",notes:"",status:"sent",date:"20 Dec",price:null,
+      custom:{desc:"A bear like the first photo, but in my dog Bruno's colours: tan body, brown ears and a white patch over one eye (second photo).",refs:EX_REFS.slice(),link:"pinterest.com/pin/example",budget:"₹800 – ₹1,200",neededBy:"10 Jan"}},
+    {id:"RQ-1045",code:"m3q9",type:"design",design:2,name:"Meera",contact:"Instagram @meera.makes",colour:2,size:"Large",notes:"Longer handles",status:"sent",date:"19 Dec"},
+    {id:"RQ-1042",code:"x7k2",type:"design",design:1,name:"Ananya",contact:"WhatsApp +91 98000 11111",colour:1,size:"Standard",notes:"Pink bow on the left ear please",status:"in_progress",date:"14 Dec"},
+    {id:"RQ-1046",code:"p8d1",type:"design",design:6,name:"Rohan",contact:"WhatsApp +91 98000 22222",colour:6,size:"Standard",notes:"",status:"accepted",date:"19 Dec"},
+    {id:"RQ-1036",code:"k1v6",type:"custom",design:null,name:"Kavya",contact:"WhatsApp +91 98000 33333",colour:4,size:"Pouch, 18 cm",notes:"",status:"finished",date:"2 Dec",price:650,
+      custom:{desc:"Lavender heart-shaped coin pouch with a zip, like the photo.",refs:[{shape:"cloud",col:4}],link:"",budget:"Up to ₹700",neededBy:"",agreedDate:"12 Dec"}},
+    {id:"RQ-1039",code:"b2n5",type:"design",design:3,name:"Kavya",contact:"WhatsApp +91 98000 33333",colour:4,size:"Standard",notes:"",status:"finished",date:"8 Dec"}
+  ]
+};
+try{ const s=JSON.parse(localStorage.getItem("loopbook-session")||"null"); if(s && ["customer","crocheter","admin"].includes(s.role)){ state.role=s.role; state.user=s.user; } }catch(e){}
+const DEMO = { // example accounts for the prototype; any password works
+  customer:{email:"ananya@example.com",name:"Ananya",sub:"Order and track"},
+  crocheter:{email:"priya@example.com",name:"Priya",sub:"Run your shop"},
+  admin:{email:"admin@example.com",name:"Admin",sub:"Manage the site"}
+};
+
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rupees = n=>"₹"+Number(n).toLocaleString("en-IN");
+const byId = id=>DESIGNS.find(d=>d.id===id);
+const bySlug = s=>DESIGNS.find(d=>d.slug===s);
+const findReq = id=>state.requests.find(r=>r.id===id);
+const tint = c=>`color-mix(in srgb, ${COLORS[c-1]} 28%, var(--surface))`;
+const offered = ()=>DESIGNS.filter(d=>SHOP.offerings[d.id]?.on && d.status!=="hidden" && (!d.owner || d.owner===SHOP.handle || d.review==="approved"));
+const inLibrary = d=>!d.owner || d.review==="approved";
+const refHtml = (ref,i,removable)=>`<div class="ref" style="${ref.src?"":`background:${tint(ref.col)}`}">${ref.src?`<img src="${ref.src}" alt="Reference photo ${i+1}">`:art[ref.shape](COLORS[ref.col-1])}${removable?`<button type="button" aria-label="Remove photo ${i+1}" onclick="${removable}(${i})">✕</button>`:""}</div>`;
+// Title, picture and price for any request, normal or custom
+function reqInfo(r){
+  if(r.type==="custom"){
+    const ref=r.custom.refs[0]||{shape:"bear",col:r.colour};
+    const words=r.custom.desc.split(" ").slice(0,6).join(" ");
+    return {title:"Custom: "+words+"…", mini:ref.src?`<img src="${ref.src}" alt="" style="width:100%;height:100%;object-fit:cover">`:art[ref.shape](COLORS[ref.col-1]), bg:ref.src?"var(--sunk)":tint(ref.col||r.colour), price:r.price};
+  }
+  const d=byId(r.design);
+  return {title:d.title, mini:art[d.shape](COLORS[r.colour-1]), bg:tint(d.col), price:SHOP.offerings[d.id].price, d};
+}
+function toast(msg){ const t=document.createElement("div"); t.className="toast"; t.setAttribute("role","status"); t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2400); }
+async function copyText(text,label){ try{ await navigator.clipboard.writeText(text); toast(label+" copied"); }catch(e){ toast("Select the text to copy it"); } }
+function waMessage(r){
+  const link=`loopbook.netlify.app/track/${r.id}-${r.code}`;
+  if(r.type==="custom") return `Hi ${SHOP.owner}! I sent you a custom request on Loopbook.\n${r.custom.desc}\nBudget: ${r.custom.budget||"open"}${r.custom.neededBy?`, needed by ${r.custom.neededBy}`:""}\nReference photos: ${link}`;
+  const d=byId(r.design); return `Hi ${SHOP.owner}! I just requested ${d.title} on Loopbook.\nColour: ${COLOUR_NAMES[r.colour-1]}, size: ${r.size}${r.notes?`\nNotes: ${r.notes}`:""}\nRequest ${r.id}: ${link}`;
+}
+function readPhotos(files,list,max,after){
+  [...files].slice(0,max-list.length).forEach(f=>{
+    if(!/^image\/(jpeg|png|webp)$/.test(f.type)){ toast(f.name+" isn't a JPG, PNG or WebP"); return; }
+    if(f.size>5*1024*1024){ toast(f.name+" is over 5 MB"); return; }
+    const fr=new FileReader(); fr.onload=()=>{ list.push({src:fr.result}); after(); }; fr.readAsDataURL(f);
+  });
+}
+
+const NAV = {
+  customer:[["shop","Priya's shop"],["track","Track my request"]],
+  crocheter:[["inbox","Inbox"],["my-designs","My designs"],["kit","Make kit"],["library","Design library"],["my-shop","My shop"]],
+  admin:[["admin","Dashboard"],["admin-reviews","Reviews"],["admin-designs","Designs"],["admin-new","New design"]]
+};
+const HOME = {customer:"shop",crocheter:"inbox",admin:"admin"};
+
+const ROLE_VIEWS = {
+  customer:["shop","custom","design","track"],
+  crocheter:["inbox","my-designs","my-designs-new","kit","library","design","my-shop","shop"],
+  admin:["admin","admin-reviews","admin-designs","admin-new","kit"]
+};
+function route(keepScroll){
+  let [view,param] = (location.hash.slice(1)||(state.role?HOME[state.role]:"login")).split("--");
+  if(!state.role){ view = view==="admin-login" ? "admin-login" : "login"; }
+  else if(view==="login"||view==="admin-login"){ view=HOME[state.role]; param=undefined; }
+  else if(!ROLE_VIEWS[state.role].includes(view)){ view=HOME[state.role]; param=undefined; }
+  const signedOut = view==="login"||view==="admin-login";
+  $("#nav").hidden = $("#account").hidden = signedOut;
+  if(signedOut){ $("#app").innerHTML=VIEWS[view](); window.scrollTo(0,0); return; }
+  $("#account").innerHTML=`<span class="who-chip"><span class="dot" aria-hidden="true">${esc(state.user.name[0])}</span><span>${esc(state.user.name)}<br><span class="hint">${state.role[0].toUpperCase()+state.role.slice(1)}</span></span></span><button class="btn small" onclick="logout()">Log out</button>`;
+  const pending=DESIGNS.filter(d=>d.review==="pending").length;
+  $("#nav").innerHTML = NAV[state.role].map(([h,l])=>`<a href="#${h}" ${h===view||(view==="my-designs-new"&&h==="my-designs")?'aria-current="page"':""}>${l}${h==="admin-reviews"&&pending?` (${pending})`:""}</a>`).join("");
+  const fn = VIEWS[view] || VIEWS[HOME[state.role]];
+  const y = scrollY;
+  $("#app").innerHTML = fn(param);
+  window.scrollTo(0, keepScroll ? y : 0);
+}
+function login(role,user){
+  state.role=role; state.user=user; state.authMode="signin";
+  try{ localStorage.setItem("loopbook-session",JSON.stringify({role,user})); }catch(e){}
+  location.hash=HOME[role]; route();
+  toast("Signed in as "+user.name);
+}
+function logout(){
+  const wasAdmin=state.role==="admin";
+  state.loginRole=wasAdmin?"customer":(state.role||"customer"); state.role=null; state.user=null;
+  try{ localStorage.removeItem("loopbook-session"); }catch(e){}
+  location.hash=wasAdmin?"admin-login":"login"; route();
+}
+function submitLogin(f){
+  const r=state.loginRole, email=f.querySelector("#l-email").value.trim();
+  const name=state.authMode==="signup" ? (f.querySelector("#l-name").value.trim()||"New user") : (Object.values(DEMO).find(d=>d.email===email)?.name || email.split("@")[0]);
+  login(r,{name:name.charAt(0).toUpperCase()+name.slice(1),email});
+}
+document.querySelector(".logo").addEventListener("click",e=>{ e.preventDefault(); location.hash=state.role?HOME[state.role]:"login"; });
+window.addEventListener("hashchange",()=>route());
+
+const card = (d,withPrice)=>`<a class="card" href="#design--${d.slug}">
+  <div class="art" style="background:${tint(d.col)}">${d.photo?`<img src="${d.photo}" alt="" style="width:100%;height:100%;object-fit:cover">`:art[d.shape](COLORS[d.col-1])}</div>
+  <div class="body"><h3>${esc(d.title)}</h3>
+  <div class="meta">${d.owner?`<span class="chip orig">Original by ${d.owner==="priya"?"Priya":d.owner}</span>`:`<span class="chip ${d.diff}">${d.diff}</span>`}<span>${d.cat}</span></div>
+  ${withPrice?`<div class="foot"><span class="price">${rupees(SHOP.offerings[d.id].price)}</span><span style="font-size:12.5px;color:var(--muted)">ready in ${SHOP.offerings[d.id].days} days</span></div>`:""}</div></a>`;
+
+const VIEWS = {
+  "admin-login"(){
+    return `<section class="auth solo">
+      <form class="auth-form" onsubmit="event.preventDefault();login('admin',{name:'Admin',email:this.querySelector('#a-email').value.trim()})">
+        <div><h2>Sign in</h2><p class="hint" style="margin-top:4px">Staff only.</p></div>
+        <label class="field">Email<input id="a-email" type="email" required autocomplete="username" value="${DEMO.admin.email}"></label>
+        <label class="field">Password<input id="a-pass" type="password" required minlength="4" autocomplete="current-password" placeholder="Any password works in the prototype"></label>
+        <label class="field">6-digit code from your authenticator app<input id="a-otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required value="123456"></label>
+        <button class="btn primary">Sign in</button>
+      </form></section>`;
+  },
+  login(){
+    if(state.loginRole==="admin") state.loginRole="customer";
+    const r=state.loginRole, demo=DEMO[r], signup=state.authMode==="signup";
+    const intro={customer:signup?"Create an account to keep all your requests in one place.":"Sign in to see and track all your requests.",
+      crocheter:signup?"Create your shop and get a link for your Instagram bio.":"Sign in to manage your shop, requests and designs."}[r];
+    return `<section class="auth">
+      <div class="auth-art">
+        <div><span class="eyebrow">Loopbook</span><h1 style="margin-top:8px">Crochet designs, from picture to finished piece.</h1>
+          <p>Customers pick a design, crocheters get the video and written pattern, and every request is tracked in one place.</p></div>
+        <div class="balls" aria-hidden="true">${COLORS.map(c=>`<div style="background:radial-gradient(circle at 35% 35%, color-mix(in srgb, ${c} 60%, #fff), ${c})"></div>`).join("")}</div>
+        <p class="hint" style="margin:0">Prototype: the email is filled in for you and any password works.</p>
+      </div>
+      <form class="auth-form" onsubmit="event.preventDefault();submitLogin(this)">
+        <div><h2>${signup?"Create your account":"Sign in"}</h2><p class="hint" style="margin-top:4px">${intro}</p></div>
+        <div class="field">I am a
+          <div class="roles" role="group" aria-label="Account type">${["customer","crocheter"].map(k=>`<button type="button" aria-pressed="${k===r}" onclick="state.loginRole='${k}';route()">${k[0].toUpperCase()+k.slice(1)}<span>${DEMO[k].sub}</span></button>`).join("")}</div></div>
+        ${signup?`<label class="field">${r==="crocheter"?"Your name or shop name":"Your name"}<input id="l-name" required autocomplete="name" placeholder="${r==="crocheter"?"Priya's Loops":"Ananya"}"></label>`:""}
+        <label class="field">Email<input id="l-email" type="email" required autocomplete="email" value="${signup?"":demo.email}"></label>
+        <label class="field">Password<input id="l-pass" type="password" required minlength="4" autocomplete="${signup?"new-password":"current-password"}" placeholder="Any password works in the prototype"></label>
+        ${signup?"":`<div class="row"><label class="toggle" style="font-weight:400"><input type="checkbox" id="l-remember" checked> Keep me signed in</label><button type="button" class="linkbtn" onclick="toast('A reset link would be emailed to you')">Forgot password?</button></div>`}
+        <button class="btn primary">${signup?(r==="crocheter"?"Create my shop":"Create account"):"Sign in as "+r}</button>
+        <p class="hint" style="text-align:center">${signup?"Already have an account?":"New here?"} <button type="button" class="linkbtn" onclick="state.authMode='${signup?"signin":"signup"}';route()">${signup?"Sign in":r==="crocheter"?"Create your shop":"Create an account"}</button></p>
+        ${r==="customer"?`<div class="divider">or</div><button type="button" class="btn" style="justify-content:center" onclick="login('customer',{name:'Guest',email:''})">Continue without an account</button><p class="hint" style="text-align:center;margin-top:-6px">You can still order from a crocheter's shop link and track it with your tracking link.</p>`:""}
+      </form></section>`;
+  },
+  shop(){
+    return `<div class="note"><b>Prototype.</b> You're a customer who tapped the link in <b>${SHOP.instagram}</b>'s Instagram bio. Log out to sign in as a crocheter. All names, numbers and prices are examples.</div>
+    <section class="shop-head">
+      <div class="avatar" aria-hidden="true">P</div>
+      <div class="who"><span class="eyebrow">Crochet shop · ${SHOP.city}</span><h1 style="font-size:clamp(1.6rem,3.5vw,2.2rem)">${esc(SHOP.name)}</h1><p>${esc(SHOP.bio)}</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip">${SHOP.instagram}</span><span class="chip">${offered().length} designs</span>${SHOP.custom.on?`<span class="chip orig">Takes custom orders</span>`:""}</div>
+    </section>
+    <div class="how">
+      <div><b>Pick a design, or ask for your own</b>Choose a piece, or send photos of what you'd like.</div>
+      <div><b>Send a request</b>No account needed. It goes straight to ${SHOP.owner}.</div>
+      <div><b>Chat and pay on WhatsApp</b>Confirm details and pay ${SHOP.owner} directly.</div>
+    </div>
+    <div class="grid">${offered().map(d=>card(d,true)).join("")}
+      ${SHOP.custom.on?`<a class="custom-card" href="#custom"><div class="plus">+</div><h3>Request something custom</h3><p style="font-size:13.5px;color:var(--muted)">Share reference photos and ${SHOP.owner} will make it for you.</p><span class="price">from ${rupees(SHOP.custom.from)}</span></a>`:""}
+    </div>`;
+  },
+  custom(){
+    const dr=state.draft;
+    return `<a href="#shop" class="btn small" style="margin-bottom:16px">← ${esc(SHOP.name)}</a>
+    <div class="form">
+      <form class="panel" id="customForm" onsubmit="event.preventDefault();sendCustom(this)">
+        <div><span class="eyebrow">Custom request to ${esc(SHOP.name)}</span><h1 style="font-size:clamp(1.6rem,3.5vw,2.2rem);margin-top:4px">Describe what you'd like made</h1></div>
+        <label class="field">What would you like? <span class="hint">Shape, size, colours, details. The more the better.</span>
+          <textarea id="c-desc" rows="4" required>A bear like the first photo, but in my dog's colours: tan body, brown ears and a white patch over one eye.</textarea></label>
+        <div class="field">Reference photos <span class="hint">Up to 3 · JPG, PNG or WebP · 5 MB each. The two below are examples, remove them and add your own.</span>
+          <div class="refs" id="refs">${dr.refs.map((r,i)=>refHtml(r,i,"removeRef")).join("")}
+            ${dr.refs.length<3?`<label class="ref add" for="c-files">+ Add photo<input type="file" id="c-files" accept="image/jpeg,image/png,image/webp" multiple hidden onchange="readPhotos(this.files,state.draft.refs,3,()=>route(true))"></label>`:""}</div></div>
+        <label class="field">Link to an example <span class="hint">Optional: Pinterest, Instagram post…</span><input id="c-link" placeholder="https://"></label>
+        <div class="two"><label class="field">Size<input id="c-size" value="About 15 cm"></label><label class="field">Budget<select id="c-budget"><option>Up to ₹700</option><option selected>₹800 – ₹1,200</option><option>₹1,200 – ₹2,000</option><option>Over ₹2,000</option></select></label></div>
+        <label class="field">Needed by <span class="hint">Optional</span><input id="c-date" type="date"></label>
+        <div class="two"><label class="field">Your name<input id="c-name" required value="Ananya"></label><label class="field">WhatsApp or Instagram<input id="c-contact" required value="+91 98000 11111"></label></div>
+        <div><button class="btn primary">Send custom request</button></div>
+      </form>
+      <div class="panel" style="display:grid;gap:10px">
+        <h3>How custom orders work</h3>
+        <ol style="margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px">
+          <li>${SHOP.owner} gets your photos and description.</li>
+          <li>You chat on WhatsApp or Instagram to agree the price and date.</li>
+          <li>She records the agreed price, and you pay her directly.</li>
+          <li>Follow every step on your tracking page.</li></ol>
+        <p class="desc">“${esc(SHOP.custom.note)}” <br><span class="hint">— ${SHOP.owner}</span></p>
+        <p class="hint">Custom pieces start from ${rupees(SHOP.custom.from)}. You won't pay anything on this site.</p>
+      </div></div>`;
+  },
+  library(){
+    const cats=["All",...new Set(DESIGNS.map(d=>d.cat))];
+    const list=DESIGNS.filter(d=>inLibrary(d)&&(state.filter==="All"||d.cat===state.filter)&&d.title.toLowerCase().includes(state.q.toLowerCase()));
+    return `<section class="hero">
+      <div><span class="eyebrow">Design library</span>
+        <h1>Every design comes with a video and a written pattern.</h1>
+        <p class="lead">Choose the ones you want to sell, then set your price in <a href="#my-shop">My shop</a>. Have your own design? Add it in <a href="#my-designs">My designs</a>.</p>
+        <form class="search" onsubmit="event.preventDefault();state.q=this.q.value;route()">
+          <input id="q" name="q" placeholder="Search bears, bags, granny squares…" value="${esc(state.q)}" aria-label="Search designs">
+          <button class="btn primary">Search</button></form></div>
+      <div class="swatches" aria-hidden="true">${COLORS.map(c=>`<div style="background:radial-gradient(circle at 35% 35%, color-mix(in srgb, ${c} 60%, #fff), ${c})"></div>`).join("")}</div>
+    </section>
+    <div class="filters" role="group" aria-label="Category">${cats.map(c=>`<button aria-pressed="${state.filter===c}" onclick="state.filter='${c}';route(true)">${c}</button>`).join("")}</div>
+    ${list.length?`<div class="grid">${list.map(d=>card(d,false)).join("")}</div>`:`<p class="locked">No designs match “${esc(state.q)}”. Try another word.</p>`}`;
+  },
+  design(slug){
+    const d=bySlug(slug)||DESIGNS[0];
+    const o=SHOP.offerings[d.id];
+    const isCustomer = state.role==="customer";
+    const mine = d.owner===SHOP.handle;
+    return `<a href="#${isCustomer?"shop":mine?"my-designs":"library"}" class="btn small" style="margin-bottom:16px">← ${isCustomer?esc(SHOP.name):mine?"My designs":"Design library"}</a>
+    <div class="design">
+      <div><div class="art" style="background:${tint(d.col)}">${d.photo?`<img src="${d.photo}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:var(--r)">`:art[d.shape](COLORS[d.col-1])}</div>
+        <div class="thumbs">${[0,1,2].map(i=>`<div style="background:${tint(((d.col+i)%6)+1)}"></div>`).join("")}</div></div>
+      <div><span class="eyebrow">${d.cat}${isCustomer?` · by ${esc(SHOP.name)}`:""}</span><h1 style="margin:6px 0 10px">${esc(d.title)}</h1>
+        ${isCustomer?`<p style="margin-bottom:10px"><span class="price" style="font-size:1.6rem">${rupees(o.price)}</span> <span style="color:var(--muted)">· ready in about ${o.days} days</span></p>`:""}
+        <div style="display:flex;gap:8px;flex-wrap:wrap">${d.owner?`<span class="chip orig">Original by Priya</span>`:""}<span class="chip ${d.diff}">${d.diff}</span><span class="chip">Finished size ${d.size}</span></div>
+        <dl class="facts">${isCustomer
+          ? `<dt>Colours</dt><dd>${COLOUR_NAMES.join(", ")}</dd><dt>Made with</dt><dd>${d.materials[0]}</dd><dt>Payment</dt><dd>Directly to ${SHOP.owner} after she accepts</dd>`
+          : `<dt>Yarn weight</dt><dd>${d.yarn}</dd><dt>Hook</dt><dd>${d.hook}</dd><dt>Time</dt><dd>About ${d.hours} hours</dd><dt>Materials</dt><dd>${d.materials.join("<br>")}</dd>`}</dl>
+        ${isCustomer
+          ? `<button class="btn primary" onclick="openRequest(${d.id})">Request this design</button>
+             <p class="locked">You won't pay on this site. ${SHOP.owner} confirms the details with you on WhatsApp or Instagram and shares how to pay.${d.owner?` This is ${SHOP.owner}'s own design, so its pattern isn't shared.`:""}</p>`
+          : `<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="#kit--${d.slug}">Open make kit</a><a class="btn" href="#my-shop">${o?.on?"Offered in my shop":"Add to my shop"}</a></div>`}
+      </div></div>`;
+  },
+  track(id){
+    const mine = state.requests.filter(r=>r.name==="Ananya" || state.mySent.includes(r.id));
+    const r = findReq(id) || mine[0];
+    const info = reqInfo(r);
+    const isNew = state.justSent===r.id;
+    const isCustom = r.type==="custom";
+    const i = STEPS.indexOf(r.status);
+    return `${isNew?`<section class="banner">
+        <h2>${isCustom?"Custom request":"Request"} sent to ${SHOP.owner}</h2>
+        <p>Next, send her a message so you can ${isCustom?"agree the price and date":"confirm the details and how to pay"}. This message is ready to send:</p>
+        <div class="msg">${esc(waMessage(r))}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn wa" onclick="toast('In the real site this opens WhatsApp with the message filled in')">Continue on WhatsApp</button>
+          <button class="btn" onclick="toast('In the real site this opens ${SHOP.instagram} on Instagram')">Message on Instagram</button>
+          <button class="btn" onclick="copyText(waMessage(findReq('${r.id}')),'Message')">Copy message</button>
+        </div></section>`:""}
+    <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+      <div><span class="eyebrow">Request ${r.id}${isCustom?" · Custom":""}</span><h2>${isCustom?"Your custom piece":info.title}</h2></div>
+      <div class="linkbox" style="max-width:100%"><code>loopbook.netlify.app/track/${r.id}-${r.code}</code><button class="btn small" onclick="copyText('loopbook.netlify.app/track/${r.id}-${r.code}','Tracking link')">Copy</button></div>
+    </div>
+    <div class="track">
+      <div class="panel"><h3>Status</h3>
+        <ol class="vsteps">${STEPS.map((s,j)=>`<li class="${j<=i?"on":""} ${j===i?"now":""}"><i>${j<i?"✓":""}</i><div><b>${STEP_LABEL[s]}${s==="accepted"&&isCustom?" with agreed price":""}</b>${j===i?`<span>${isCustom&&s==="sent"?`${SHOP.owner} has your photos. Chat with her to agree the price and date.`:STEP_HELP[s]}</span>`:""}</div></li>`).join("")}</ol>
+        <p class="hint">Bookmark this page. It updates whenever ${SHOP.owner} changes the status. No login needed.</p></div>
+      <div class="list">
+        ${isCustom?`<div class="panel" style="display:grid;gap:10px"><h3>What you asked for</h3><p class="desc">${esc(r.custom.desc)}</p>
+            <div class="refs">${r.custom.refs.map((x,k)=>refHtml(x,k)).join("")}</div>
+            <p style="font-size:14px">${esc(r.size)} · budget ${esc(r.custom.budget)}${r.custom.neededBy?` · needed by ${esc(r.custom.neededBy)}`:""}</p>
+            ${r.price?`<p style="font-size:14px"><b>Agreed: ${rupees(r.price)}</b>${r.custom.agreedDate?`, ready by ${esc(r.custom.agreedDate)}`:""}</p>`:`<p class="hint">The agreed price appears here once ${SHOP.owner} accepts.</p>`}</div>`
+          :`<div class="panel" style="display:grid;grid-template-columns:72px 1fr;gap:14px;align-items:center">
+            <div style="width:72px;height:72px;border-radius:8px;display:grid;place-items:center;background:${info.bg}"><div style="width:70%">${info.mini}</div></div>
+            <div style="font-size:14px;display:grid;gap:2px"><b>${rupees(info.price)}</b><span>${COLOUR_NAMES[r.colour-1]} · ${esc(r.size)}</span>${r.notes?`<span style="color:var(--muted)">“${esc(r.notes)}”</span>`:""}</div></div>`}
+        <div class="panel" style="display:grid;gap:8px"><h3>${esc(SHOP.name)}</h3>
+          <p style="font-size:14px;color:var(--muted)">Chat and payment happen with ${SHOP.owner} directly.</p>
+          ${i>=1?`<p style="font-size:14px"><b>How to pay:</b> ${esc(SHOP.payment)}</p>`:`<p class="hint">Payment details appear here once ${SHOP.owner} accepts.</p>`}
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn wa small" onclick="toast('In the real site this opens WhatsApp')">WhatsApp</button><button class="btn small" onclick="toast('In the real site this opens Instagram')">Instagram</button></div></div>
+        ${mine.length>1?`<div class="panel"><h3>Your other requests</h3><div style="display:grid;gap:6px;margin-top:8px">${mine.filter(x=>x.id!==r.id).map(x=>`<a href="#track--${x.id}" style="display:flex;justify-content:space-between;gap:8px;color:inherit"><span>${esc(reqInfo(x).title)}</span><span class="chip ${x.status}">${STEP_LABEL[x.status]}</span></a>`).join("")}</div></div>`:""}
+      </div></div>`;
+  },
+  inbox(){
+    const tabs={new:r=>r.status==="sent",active:r=>["accepted","paid","in_progress","shipped"].includes(r.status),done:r=>["finished","declined"].includes(r.status)};
+    const labels={new:"New",active:"In progress",done:"Done"};
+    const list=state.requests.filter(tabs[state.inboxTab]);
+    return `<div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+      <div><h2>Inbox</h2><p style="color:var(--muted);margin-top:4px">Requests sent through your shop link.</p></div>
+      <div class="linkbox"><code>${SHOP_URL}</code><button class="btn small" onclick="copyText('${SHOP_URL}','Shop link')">Copy link</button></div></div>
+    <div class="tabs filters" role="group" aria-label="Request status">${Object.keys(tabs).map(t=>`<button aria-pressed="${state.inboxTab===t}" onclick="state.inboxTab='${t}';route(true)">${labels[t]} (${state.requests.filter(tabs[t]).length})</button>`).join("")}</div>
+    <div class="list">${list.length?list.map(r=>{const info=reqInfo(r);const nx=NEXT[r.status];const isCustom=r.type==="custom";
+      return `<div class="row-card"><div class="mini" style="background:${info.bg};overflow:hidden">${info.mini}</div>
+      <div class="info"><h3>${isCustom?`<span class="chip custom">Custom</span> `:""}${isCustom?"Custom request":info.title} <span class="chip ${r.status}">${STEP_LABEL[r.status]}</span></h3>
+      <span style="font-size:13.5px">${esc(r.name)} · ${esc(r.contact)}</span>
+      ${isCustom
+        ? `<span class="desc">${esc(r.custom.desc)}</span>
+           <div class="refs small">${r.custom.refs.map((x,k)=>refHtml(x,k)).join("")}</div>
+           <span style="font-size:13.5px;color:var(--muted)">${esc(r.size)} · budget ${esc(r.custom.budget)}${r.custom.neededBy?` · needed by ${esc(r.custom.neededBy)}`:""}${r.price?` · <b style="color:var(--ink)">agreed ${rupees(r.price)}</b>`:""}</span>`
+        : `<span style="font-size:13.5px;color:var(--muted)">${COLOUR_NAMES[r.colour-1]} · ${esc(r.size)} · ${rupees(info.price)}${r.notes?` · “${esc(r.notes)}”`:""}</span>`}
+      <span class="mono" style="color:var(--muted)">${r.id} · ${r.date}</span></div>
+      <div class="actions">${r.status==="sent"
+        ? (isCustom?`<button class="btn primary small" onclick="openAccept('${r.id}')">Accept with price</button>`:`<button class="btn primary small" onclick="setStatus('${r.id}','accepted','Accepted. Share your payment details in the chat')">Accept</button>`)+`<button class="btn small" onclick="setStatus('${r.id}','declined','Request declined')">Decline</button>`
+        : nx ? `<button class="btn primary small" onclick="setStatus('${r.id}','${nx[0]}','Status updated. The customer sees it on their tracking page')">${nx[1]}</button>${isCustom?"":`<a class="btn small" href="#kit--${info.d.slug}">Make kit</a>`}`
+        : (r.status==="finished"&&isCustom?`<button class="btn primary small" onclick="turnIntoDesign('${r.id}')">Turn into a design</button>`:"")}
+        ${r.status!=="declined"?`<button class="btn wa small" onclick="toast('In the real site this opens a chat with ${esc(r.name)}')">Chat</button>`:""}</div></div>`}).join(""):`<p class="locked">Nothing here right now.</p>`}</div>`;
+  },
+  "my-designs"(){
+    const mine=DESIGNS.filter(d=>d.owner===SHOP.handle);
+    const visChip=d=>d.vis==="shop"?`<span class="chip">Only my shop</span>`:d.review==="pending"?`<span class="chip pending">Library: waiting for review</span>`:d.review==="approved"?`<span class="chip published">In the library</span>`:`<span class="chip declined">Library: not approved</span>`;
+    return `<div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+      <div><h2>My designs</h2><p style="color:var(--muted);margin-top:4px">Designs you invented. Patterns stay private unless you share with the library.</p></div>
+      <a class="btn primary" href="#my-designs-new" onclick="state.newDesign={photos:[],title:''}">+ New design</a></div>
+    <div class="list">${mine.map(d=>`<div class="row-card"><div class="mini" style="background:${tint(d.col)};overflow:hidden">${d.photo?`<img src="${d.photo}" alt="" style="width:100%;height:100%;object-fit:cover">`:art[d.shape](COLORS[d.col-1])}</div>
+      <div class="info"><h3>${esc(d.title)}</h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">${visChip(d)}${d.patternPrivate?`<span class="chip">🔒 Pattern private</span>`:`<span class="chip">Pattern shared</span>`}</div>
+        <span style="font-size:13.5px;color:var(--muted)">${d.cat} · ${rupees(SHOP.offerings[d.id].price)} · ready in ${SHOP.offerings[d.id].days} days</span>
+        ${d.review==="rejected"&&d.reason?`<span class="hint">Admin: “${esc(d.reason)}”</span>`:""}</div>
+      <div class="actions"><a class="btn small" href="#design--${d.slug}">View</a>${d.vis==="shop"?`<button class="btn small" onclick="shareToLibrary(${d.id})">Share with library</button>`:""}</div></div>`).join("")}</div>`;
+  },
+  "my-designs-new"(){
+    const nd=state.newDesign;
+    return `<a href="#my-designs" class="btn small" style="margin-bottom:16px">← My designs</a>
+    <h2 style="margin-bottom:16px">New design</h2>
+    <form class="form" onsubmit="event.preventDefault();saveMyDesign(this)">
+      <div class="panel">
+        <label class="field">Title<input id="n-title" required value="${esc(nd.title||"Strawberry Frog")}"></label>
+        <div class="two"><label class="field">Category<select id="n-cat">${[...new Set(DESIGNS.map(d=>d.cat))].map(c=>`<option>${c}</option>`).join("")}</select></label>
+          <label class="field">Difficulty<select id="n-diff"><option>Beginner</option><option selected>Easy</option><option>Intermediate</option><option>Advanced</option></select></label></div>
+        <div class="two"><label class="field">Your price (₹)<input id="n-price" type="number" required value="${nd.price||699}"></label><label class="field">Ready in (days)<input id="n-days" type="number" required value="5"></label></div>
+        <label class="field">YouTube link <span class="hint">Optional</span><input id="n-yt" placeholder="https://youtu.be/…"></label>
+        <label class="field">Written pattern <span class="hint">Optional. One row per line.</span><textarea id="n-pattern" rows="4">R1: 6 sc in magic ring (6)
+R2: inc x6 (12)</textarea></label>
+        <div class="field">Who can see it?
+          <div class="options">
+            <label class="option"><input type="radio" name="vis" value="shop" checked><span><b>Only my shop</b><br><span class="hint">Live right away with an “Original by Priya” badge.</span></span></label>
+            <label class="option"><input type="radio" name="vis" value="library"><span><b>Share with the library</b><br><span class="hint">The admin reviews it first. Other crocheters can then offer it, credited to you.</span></span></label>
+          </div></div>
+        <label class="toggle"><input type="checkbox" id="n-private" checked> Keep my video and pattern private</label>
+      </div>
+      <div class="panel">
+        <span class="field">Photos <span class="hint">Up to 3 · the first one is the cover</span></span>
+        <div class="refs">${nd.photos.map((p,i)=>refHtml(p,i,"removeNewPhoto")).join("")}
+          ${nd.photos.length<3?`<label class="ref add" for="n-files">+ Add photo<input type="file" id="n-files" accept="image/jpeg,image/png,image/webp" multiple hidden onchange="keepNewDesignFields();readPhotos(this.files,state.newDesign.photos,3,()=>route(true))"></label>`:""}</div>
+        ${nd.photos.length?"":`<p class="hint">No photo yet. The prototype draws a placeholder if you skip this.</p>`}
+        <label class="field">Materials <span class="hint">one per line</span><textarea id="n-mat" rows="3">Chenille yarn, red – 80 g
+Green felt for leaves</textarea></label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" onclick="toast('Saved as draft')">Save draft</button><button class="btn primary">Save design</button></div>
+      </div></form>`;
+  },
+  "my-shop"(){
+    return `<h2 style="margin-bottom:4px">My shop</h2><p style="color:var(--muted);margin-bottom:18px">This is what customers see when they open your link.</p>
+    <form class="form" onsubmit="event.preventDefault();toast('Shop saved')">
+      <div class="panel">
+        <div class="field">Your shop link <span class="hint">Put this in your Instagram bio</span>
+          <div class="linkbox"><code>${SHOP_URL}</code><button type="button" class="btn small" onclick="copyText('${SHOP_URL}','Shop link')">Copy</button><a class="btn small" href="#shop">Preview</a></div></div>
+        <div class="two"><label class="field">Shop name<input id="s-name" value="${esc(SHOP.name)}"></label><label class="field">Handle<input id="s-handle" value="${SHOP.handle}"></label></div>
+        <label class="field">Short bio<textarea id="s-bio" rows="2">${esc(SHOP.bio)}</textarea></label>
+        <div class="two"><label class="field">WhatsApp number<input id="s-wa" value="${SHOP.whatsapp}"></label><label class="field">Instagram<input id="s-ig" value="${SHOP.instagram}"></label></div>
+        <label class="field">How customers pay you <span class="hint">Shown only after you accept a request</span><input id="s-pay" value="${esc(SHOP.payment)}"></label>
+        <div class="field" style="border-top:1px solid var(--line);padding-top:14px">Custom orders
+          <label class="toggle"><input type="checkbox" id="s-custom" ${SHOP.custom.on?"checked":""} onchange="SHOP.custom.on=this.checked"> Accept custom orders with reference photos</label>
+          <div class="two"><label class="field">Starting price (₹)<input id="s-from" type="number" value="${SHOP.custom.from}" onchange="SHOP.custom.from=+this.value||0"></label>
+            <label class="field">Note to customers<input id="s-cnote" value="${esc(SHOP.custom.note)}" onchange="SHOP.custom.note=this.value"></label></div></div>
+        <div><button class="btn primary">Save shop</button></div>
+      </div>
+      <div class="panel" style="padding:0;overflow:hidden">
+        <div style="padding:16px 16px 0"><h3>Designs I offer</h3><p class="hint" style="margin-top:2px">From the <a href="#library">design library</a> and <a href="#my-designs">your own designs</a>.</p></div>
+        <div class="tablewrap" style="border:0;border-radius:0;margin-top:10px"><table style="min-width:420px"><thead><tr><th>Offer</th><th>Design</th><th>Price (₹)</th><th>Days</th></tr></thead><tbody>
+        ${DESIGNS.filter(d=>inLibrary(d)||d.owner===SHOP.handle).map(d=>{const o=SHOP.offerings[d.id];return `<tr><td><input type="checkbox" id="o-${d.id}" ${o.on?"checked":""} aria-label="Offer ${esc(d.title)}" onchange="SHOP.offerings[${d.id}].on=this.checked"></td><td>${esc(d.title)}${d.owner?` <span class="chip orig">Mine</span>`:""}</td><td><input type="number" id="p-${d.id}" value="${o.price}" aria-label="Price" onchange="SHOP.offerings[${d.id}].price=+this.value||0"></td><td><input type="number" id="d-${d.id}" value="${o.days}" aria-label="Days" style="width:64px" onchange="SHOP.offerings[${d.id}].days=+this.value||1"></td></tr>`}).join("")}
+        </tbody></table></div></div>
+    </form>`;
+  },
+  kit(slug){
+    const d=bySlug(slug)||DESIGNS[0];
+    const all=d.sections.flatMap(s=>s.rows.map(r=>s.title+"-"+r[0]));
+    const pct=Math.round(all.filter(k=>state.done.has(k)).length/all.length*100);
+    const ch=Math.min(state.activeChapter,d.chapters.length-1);
+    const fmt = txt=>txt.replace(/\b(sc|inc|dec|ch|dc)\b/g,m=>{const g=GLOSS[m];const shown=state.terms==="UK"&&UKMAP[m]?UKMAP[m]:m;return `<abbr title="${state.terms==="UK"?g[1]:g[0]}">${shown}</abbr>`});
+    return `<a href="#inbox" class="btn small" style="margin-bottom:16px">← Inbox</a>
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:18px">
+      <div><span class="eyebrow">Make kit</span><h1>${esc(d.title)}</h1></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="font-size:13px;color:var(--muted)">Terms</span>
+        <div class="seg">${["US","UK"].map(t=>`<button aria-pressed="${state.terms===t}" onclick="state.terms='${t}';route(true)">${t}</button>`).join("")}</div>
+        <button class="btn small" onclick="toast('PDF export is a planned feature')">Download PDF</button></div></div>
+    <div class="kit">
+      <div>
+        <div class="video"><div><div class="play"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M5 3l10 6-10 6z" fill="#fff"/></svg></div>
+          YouTube tutorial by ${esc(d.video.creator)}<br><small>playing from ${d.chapters[ch].t} · ${d.chapters[ch].label}</small></div></div>
+        <div class="chapters" aria-label="Video chapters">${d.chapters.map((c,i)=>`<button class="${i===ch?"on":""}" onclick="state.activeChapter=${i};route(true)"><span class="mono">${c.t}</span>${c.label}</button>`).join("")}</div>
+        <div class="panel" style="margin-top:14px"><h3>Materials</h3><ul style="margin:8px 0 0;padding-left:18px;font-size:14px">${d.materials.map(m=>`<li>${esc(m)}</li>`).join("")}</ul>
+          <p style="font-size:13px;color:var(--muted);margin-top:8px">Hook ${d.hook} · ${d.yarn}</p></div>
+      </div>
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between"><h3>Written pattern</h3><span class="mono">${pct}% done</span></div>
+        <div class="progress"><div style="width:${pct}%"></div></div>
+        ${d.sections.map((s,si)=>`<div class="section-title"><h3>${s.title}</h3>${d.chapters[si+1]?`<button class="btn small" onclick="state.activeChapter=${si+1};route(true)">▶ ${d.chapters[si+1].t}</button>`:""}</div>
+          ${s.rows.map(r=>{const k=s.title+"-"+r[0];const on=state.done.has(k);return `<button class="prow ${on?"done":""}" onclick="toggleRow('${k}')" aria-pressed="${on}">
+            <span class="box">${on?"✓":""}</span><span class="mono">${r[0]}</span><span class="txt">${fmt(r[1])}</span><span class="mono count">(${r[2]})</span></button>`}).join("")}`).join("")}
+        <div class="glossary">${Object.keys(GLOSS).map(k=>`<span class="chip"><b>${state.terms==="UK"&&UKMAP[k]?UKMAP[k]:k}</b> ${(state.terms==="UK"?GLOSS[k][1]:GLOSS[k][0]).split(":")[0]}</span>`).join("")}</div>
+        <p style="font-size:12.5px;color:var(--muted);margin-top:10px">Tap a row to tick it off. Numbers in brackets are the stitch count at the end of the row.</p>
+      </div></div>`;
+  },
+  admin(){
+    const counts=[3,5,4,7,6,9,8];
+    const pending=DESIGNS.filter(d=>d.review==="pending").length;
+    return `<h2>Dashboard</h2>
+    <div class="stats">${[[DESIGNS.filter(inLibrary).length,"Library designs"],[pending,"Waiting for review"],["57","Requests this month"],["12","Crocheter shops"]].map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("")}</div>
+    ${pending?`<p class="locked" style="margin:-8px 0 20px">${pending} original design${pending>1?"s are":" is"} waiting for review. <a href="#admin-reviews">Review now</a></p>`:""}
+    <div class="form" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+      <div class="panel"><h3>Requests per week</h3><div class="bars" style="margin-bottom:24px">${counts.map((c,i)=>`<div style="height:${c/9*100}%"><span>W${i+45}</span></div>`).join("")}</div></div>
+      <div class="panel"><h3>Most requested</h3><ol style="margin:10px 0 0;padding-left:18px;display:grid;gap:6px">${DESIGNS.slice(0,4).map((d,i)=>`<li>${d.title} <span class="mono" style="color:var(--muted)">· ${[18,11,9,7][i]}</span></li>`).join("")}</ol></div>
+    </div>`;
+  },
+  "admin-reviews"(){
+    const list=DESIGNS.filter(d=>d.review==="pending");
+    return `<h2>Reviews</h2><p style="color:var(--muted);margin:4px 0 18px">Original designs crocheters want to share with the whole library. Check the photos are theirs and the pattern is complete.</p>
+    <div class="list">${list.length?list.map(d=>`<div class="row-card"><div class="mini" style="background:${tint(d.col)};overflow:hidden">${d.photo?`<img src="${d.photo}" alt="" style="width:100%;height:100%;object-fit:cover">`:art[d.shape](COLORS[d.col-1])}</div>
+      <div class="info"><h3>${esc(d.title)} <span class="chip orig">by Priya</span></h3>
+        <span style="font-size:13.5px;color:var(--muted)">${d.cat} · ${d.diff} · ${d.sections.reduce((n,s)=>n+s.rows.length,0)} pattern rows · video by ${esc(d.video.creator)}</span>
+        <label class="field" style="max-width:420px"><span class="hint">Reason if rejecting</span><input id="why-${d.id}" placeholder="e.g. Pattern is missing the ear rows"></label></div>
+      <div class="actions"><a class="btn small" href="#kit--${d.slug}">Check pattern</a><button class="btn small" onclick="review(${d.id},false)">Reject</button><button class="btn primary small" onclick="review(${d.id},true)">Approve</button></div></div>`).join("")
+      :`<p class="locked">Nothing to review. New submissions from crocheters appear here.</p>`}</div>`;
+  },
+  "admin-designs"(){
+    return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px;flex-wrap:wrap"><h2>Designs</h2><a class="btn primary" href="#admin-new">+ New design</a></div>
+    <div class="tablewrap"><table><thead><tr><th>Design</th><th>Made by</th><th>Category</th><th>Video</th><th>Status</th><th></th></tr></thead><tbody>
+    ${DESIGNS.map(d=>`<tr><td><b>${esc(d.title)}</b></td><td>${d.owner?"Priya (original)":"Library"}</td><td>${d.cat}</td><td>${esc(d.video.creator)}</td><td>${d.status==="hidden"?`<span class="chip declined">Hidden</span>`:d.owner&&d.vis==="shop"?`<span class="chip">Shop only</span>`:d.review==="pending"?`<span class="chip pending">In review</span>`:`<span class="chip published">Published</span>`}</td><td>${d.owner?`<button class="btn small" onclick="hideDesign(${d.id})">${d.status==="hidden"?"Unhide":"Hide"}</button>`:`<a href="#admin-new" class="btn small">Edit</a>`}</td></tr>`).join("")}
+    </tbody></table></div>`;
+  },
+  "admin-new"(){
+    return `<h2 style="margin-bottom:16px">New library design</h2>
+    <form class="form" onsubmit="event.preventDefault();toast('Design published');location.hash='admin-designs'">
+      <div class="panel">
+        <label class="field">Title<input id="f-title" value="Honey Bear Amigurumi"></label>
+        <div class="two"><label class="field">Category<select id="f-cat">${[...new Set(DESIGNS.map(d=>d.cat))].map(c=>`<option>${c}</option>`).join("")}</select></label>
+          <label class="field">Difficulty<select id="f-diff"><option>Beginner</option><option>Easy</option><option>Intermediate</option><option>Advanced</option></select></label></div>
+        <div class="two"><label class="field">Yarn weight<input id="f-yarn" value="DK (3)"></label><label class="field">Hook size<input id="f-hook" value="3.5 mm (E-4)"></label></div>
+        <label class="field">YouTube link<input id="f-yt" value="https://youtu.be/…"></label>
+        <label class="field">Video chapters <span class="hint">one per line: time, label</span><textarea id="f-ch" rows="3">0:00 Materials
+2:14 Head
+9:40 Ears</textarea></label>
+        <div><span class="field">Written pattern</span>
+          <p class="hint" style="margin:2px 0 8px">Section → rows. Each row has a label, instructions and stitch count.</p>
+          <div style="display:grid;gap:6px"><b style="font-size:13.5px">Head</b>
+          ${[["R1","6 sc in magic ring","6"],["R2","inc x6","12"],["R3","(sc, inc) x6","18"]].map((r,i)=>`<div class="editor-row"><input id="r${i}a" value="${r[0]}" aria-label="Row label"><input id="r${i}b" value="${r[1]}" aria-label="Instructions"><input id="r${i}c" value="${r[2]}" aria-label="Stitch count"></div>`).join("")}
+          <div style="display:flex;gap:8px"><button type="button" class="btn small">+ Row</button><button type="button" class="btn small">+ Section</button></div></div></div>
+      </div>
+      <div class="panel">
+        <span class="field">Photos</span>
+        <div class="drop">Drag photos here or <u>browse</u><br><span style="font-size:12px">JPG, PNG or WebP, up to 5 MB. Uploaded straight to Cloudinary.</span>
+          <div class="thumbs" style="margin-top:12px">${[1,2,3].map(c=>`<div style="background:${tint(c)}"></div>`).join("")}</div></div>
+        <label class="field">Alt text for cover photo<input id="f-alt" value="Mustard crochet bear with round ears"></label>
+        <label class="field">Materials <span class="hint">one per line</span><textarea id="f-mat" rows="4">DK cotton, mustard – 60 g
+9 mm safety eyes
+Fibre stuffing</textarea></label>
+        <label class="field">Tags<input id="f-tags" value="gift, beginner, baby"></label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" onclick="toast('Saved as draft')">Save draft</button><button class="btn primary">Publish</button></div>
+      </div></form>`;
+  }
+};
+
+function nextId(){ return "RQ-"+(1048+state.requests.length); }
+function openRequest(id){
+  const d=byId(id); let pick=d.col;
+  $("#layer").innerHTML=`<div class="scrim"><form class="modal" role="dialog" aria-modal="true" aria-label="Request ${esc(d.title)}">
+    <div><span class="eyebrow">Request from ${esc(SHOP.name)}</span><h2>${esc(d.title)}</h2><p class="hint" style="margin-top:4px">${rupees(SHOP.offerings[id].price)} · no account or payment needed now</p></div>
+    <div class="two"><label class="field">Your name<input id="rq-name" required value="Ananya"></label>
+      <label class="field">WhatsApp or Instagram<input id="rq-contact" required value="+91 98000 11111"></label></div>
+    <div class="field">Colour <span class="hint" id="rq-cname">${COLOUR_NAMES[pick-1]}</span><div class="colours">${COLORS.map((c,i)=>`<button type="button" aria-label="${COLOUR_NAMES[i]}" aria-pressed="${i+1===pick}" style="background:${c}" data-c="${i+1}"></button>`).join("")}</div></div>
+    <label class="field">Size<select id="rq-size"><option>Standard</option><option>Large</option><option>Mini</option></select></label>
+    <label class="field">Notes for ${SHOP.owner}<textarea id="rq-notes" rows="2" placeholder="e.g. add a pink bow"></textarea></label>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" id="rq-cancel">Cancel</button><button class="btn primary">Send request</button></div></form></div>`;
+  const f=$("#layer form");
+  const close=()=>{$("#layer").innerHTML=""};
+  $("#layer .scrim").onclick=e=>{ if(e.target===e.currentTarget) close(); };
+  f.querySelector("#rq-cancel").onclick=close;
+  f.querySelector(".colours").onclick=e=>{const c=e.target.dataset.c;if(!c)return;pick=+c;f.querySelectorAll(".colours button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===c));f.querySelector("#rq-cname").textContent=COLOUR_NAMES[pick-1]};
+  f.onsubmit=e=>{e.preventDefault();
+    const rid=nextId(), contact=f.querySelector("#rq-contact").value.trim();
+    state.requests.unshift({id:rid,code:Math.random().toString(36).slice(2,6),type:"design",design:id,name:f.querySelector("#rq-name").value.trim()||"Ananya",
+      contact:(contact.startsWith("@")?"Instagram ":"WhatsApp ")+contact,colour:pick,size:f.querySelector("#rq-size").value,notes:f.querySelector("#rq-notes").value.trim(),status:"sent",date:"20 Dec"});
+    state.justSent=rid; state.mySent.push(rid); close(); location.hash="track--"+rid;
+  };
+  f.querySelector("#rq-name").focus();
+}
+function removeRef(i){ state.draft.refs.splice(i,1); route(true); }
+function sendCustom(f){
+  const rid=nextId(), contact=f.querySelector("#c-contact").value.trim(), date=f.querySelector("#c-date").value;
+  state.requests.unshift({id:rid,code:Math.random().toString(36).slice(2,6),type:"custom",design:null,name:f.querySelector("#c-name").value.trim()||"Ananya",
+    contact:(contact.startsWith("@")?"Instagram ":"WhatsApp ")+contact,colour:5,size:f.querySelector("#c-size").value,notes:"",status:"sent",date:"20 Dec",price:null,
+    custom:{desc:f.querySelector("#c-desc").value.trim(),refs:state.draft.refs.slice(),link:f.querySelector("#c-link").value.trim(),budget:f.querySelector("#c-budget").value,
+      neededBy:date?new Date(date).toLocaleDateString("en-IN",{day:"numeric",month:"short"}):""}});
+  state.draft={refs:EX_REFS.slice()}; state.justSent=rid; state.mySent.push(rid); location.hash="track--"+rid;
+}
+function openAccept(id){
+  const r=findReq(id);
+  $("#layer").innerHTML=`<div class="scrim"><form class="modal" role="dialog" aria-modal="true" aria-label="Accept custom request">
+    <div><span class="eyebrow">Accept custom request · ${r.id}</span><h2>What did you agree with ${esc(r.name)}?</h2>
+    <p class="hint" style="margin-top:4px">Enter the price and date you agreed in the chat. ${esc(r.name)} will see them on the tracking page. Their budget: ${esc(r.custom.budget)}.</p></div>
+    <div class="two"><label class="field">Agreed price (₹)<input id="ac-price" type="number" required value="1050"></label><label class="field">Ready by<input id="ac-date" required value="${esc(r.custom.neededBy||"5 Jan")}"></label></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" id="ac-cancel">Cancel</button><button class="btn primary">Accept request</button></div></form></div>`;
+  const f=$("#layer form"), close=()=>{$("#layer").innerHTML=""};
+  $("#layer .scrim").onclick=e=>{ if(e.target===e.currentTarget) close(); };
+  f.querySelector("#ac-cancel").onclick=close;
+  f.onsubmit=e=>{e.preventDefault(); r.price=+f.querySelector("#ac-price").value; r.custom.agreedDate=f.querySelector("#ac-date").value; r.status="accepted"; close(); state.inboxTab="active"; toast("Accepted at "+rupees(r.price)+". Share your payment details in the chat"); route(true); };
+  f.querySelector("#ac-price").focus();
+}
+function turnIntoDesign(id){
+  const r=findReq(id);
+  state.newDesign={photos:r.custom.refs.filter(x=>x.src), title:"Lavender Heart Pouch", price:r.price};
+  toast("Started a new design from "+r.id+". Add photos of your finished piece");
+  location.hash="my-designs-new";
+}
+function keepNewDesignFields(){ const t=$("#n-title"), p=$("#n-price"); if(t) state.newDesign.title=t.value; if(p) state.newDesign.price=+p.value; }
+function removeNewPhoto(i){ keepNewDesignFields(); state.newDesign.photos.splice(i,1); route(true); }
+function saveMyDesign(f){
+  const id=Math.max(...DESIGNS.map(d=>d.id))+1, title=f.querySelector("#n-title").value.trim();
+  const vis=f.querySelector('input[name="vis"]:checked').value;
+  const lines=f.querySelector("#n-pattern").value.split("\n").filter(Boolean).map((l,i)=>{const m=l.match(/^(\w+):\s*(.*?)\s*(?:\((\d+)\))?$/); return m?[m[1],m[2],+m[3]||0]:["R"+(i+1),l,0];});
+  DESIGNS.push({id,slug:title.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+id,title,cat:f.querySelector("#n-cat").value,shape:"bunny",col:1,diff:f.querySelector("#n-diff").value.toLowerCase(),
+    yarn:"—",hook:"—",hours:4,size:"—",owner:SHOP.handle,vis,review:vis==="library"?"pending":"none",patternPrivate:f.querySelector("#n-private").checked,
+    photo:state.newDesign.photos[0]?.src,materials:f.querySelector("#n-mat").value.split("\n").filter(Boolean),video:{creator:"Priya"},chapters:[{t:"0:00",label:"Start"}],sections:[{title:"Pattern",rows:lines.length?lines:[["R1","—",0]]}]});
+  SHOP.offerings[id]={price:+f.querySelector("#n-price").value||0,days:+f.querySelector("#n-days").value||1,on:true};
+  state.newDesign={photos:[],title:""};
+  toast(vis==="library"?"Saved. It's in your shop now and waiting for library review":"Saved. It's live in your shop");
+  location.hash="my-designs";
+}
+function shareToLibrary(id){ const d=byId(id); d.vis="library"; d.review="pending"; d.patternPrivate=false; toast("Sent to the admin for review"); route(true); }
+function review(id,ok){
+  const d=byId(id), why=$("#why-"+id)?.value.trim();
+  if(!ok && !why){ toast("Add a reason so the crocheter knows what to fix"); $("#why-"+id).focus(); return; }
+  d.review=ok?"approved":"rejected"; if(!ok){ d.reason=why; d.vis="shop"; }
+  toast(ok?"Approved. It's now in the library, credited to Priya":"Rejected. Priya will see your reason"); route(true);
+}
+function hideDesign(id){ const d=byId(id); d.status=d.status==="hidden"?"published":"hidden"; toast(d.status==="hidden"?"Design hidden from all shops":"Design visible again"); route(true); }
+function setStatus(id,status,msg){ findReq(id).status=status; toast(msg); route(true); }
+function toggleRow(k){ state.done.has(k)?state.done.delete(k):state.done.add(k); route(true); }
+route();
+</script>
