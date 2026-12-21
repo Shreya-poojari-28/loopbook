@@ -9,6 +9,21 @@
       content="Loopbook: pick a crochet design, send a request, and a crocheter makes it for you."
     />
     <title>Loopbook</title>
+    <meta name="theme-color" content="#f5f4f9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#16131f" media="(prefers-color-scheme: dark)" />
+    <script>
+      // Set the theme before the first paint (same rules as src/theme/theme.js).
+      (function () {
+        var pref = 'system';
+        try {
+          pref = localStorage.getItem('loopbook:theme') || 'system';
+        } catch (e) {}
+        var dark =
+          pref === 'dark' ||
+          (pref !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

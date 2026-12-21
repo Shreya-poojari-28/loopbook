@@ -29,6 +29,24 @@ busy, Vite stops instead of picking another port.
 
 On Windows PowerShell, use `npm.cmd` (e.g. `npm.cmd run dev`) if `npm` is blocked by the script execution policy.
 
+## Design system
+
+- **Tokens** live in [src/index.css](src/index.css): semantic colours (`bg`, `surface`, `sunk`, `line`,
+  `field-line`, `ink`, `muted`, `accent`, `warn`, `info`, `bad`, `wa` and their `-soft` tints), yarn
+  colours, fonts (Inter, Bricolage Grotesque, JetBrains Mono, self-hosted) and radii. Use them as
+  Tailwind classes (`bg-surface text-muted border-line`); Tailwind's default palette is switched
+  off, so raw colours like `bg-blue-500` don't exist. Text/background pairs meet WCAG AA in both
+  themes, and control borders (`field-line`) meet 3:1.
+- **Theme:** Auto (follows the device), Light or Dark, saved in `localStorage`. `<html data-theme>`
+  holds the theme in use and is set before the first paint, so pages don't flash.
+  `useTheme()` and `<ThemeToggle />` read and change it.
+- **Components** in [src/components/ui](src/components/ui): `Button`, `Input` / `Textarea` /
+  `Select` (label, hint and error wired for screen readers; pass `ref` for React Hook Form),
+  `Chip` and `StatusChip` (request status, difficulty, design status), `Card`, `Modal` (native
+  `<dialog>`: focus trap, Esc, backdrop click) and toasts (`useToast()`).
+- **Preview:** with `npm run dev`, open http://localhost:2500/ui to see every token and component.
+  The page is left out of production builds.
+
 ## Environment
 
 | Variable       | Example                                                                                   |

@@ -1,0 +1,230 @@
+import { useState } from 'react';
+import {
+  Button,
+  Card,
+  Chip,
+  Input,
+  Modal,
+  Select,
+  StatusChip,
+  Textarea,
+  ThemeToggle,
+  useToast,
+} from '@/components/ui/index.js';
+import { DIFFICULTY, REQUEST_STATUS } from '@/components/ui/chipLabels.js';
+
+const SWATCHES = [
+  'bg',
+  'surface',
+  'sunk',
+  'line',
+  'field-line',
+  'ink',
+  'muted',
+  'accent',
+  'accent-soft',
+  'warn',
+  'warn-soft',
+  'info',
+  'info-soft',
+  'bad',
+  'bad-soft',
+  'wa',
+];
+
+function Section({ title, children }) {
+  return (
+    <section className="grid gap-3">
+      <h2>{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+/** Dev-only preview of the design tokens and base components (open /ui while `npm run dev`). */
+export default function UiKitPage() {
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [filter, setFilter] = useState('all');
+
+  const fakeSave = () => {
+    setSaving(true);
+    setTimeout(() => {
+      setSaving(false);
+      setOpen(false);
+      toast('Request sent', { tone: 'success' });
+    }, 1200);
+  };
+
+  return (
+    <main className="max-w-page mx-auto grid gap-10 px-4 pt-7 pb-16">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p className="text-muted text-xs font-semibold tracking-[.08em] uppercase">Dev only</p>
+          <h1>Loopbook UI kit</h1>
+        </div>
+        <ThemeToggle />
+      </header>
+
+      <Section title="Colours">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-3">
+          {SWATCHES.map((name) => (
+            <div key={name} className="grid gap-1.5 text-[13px]">
+              <div
+                className="border-line h-14 rounded-md border"
+                style={{ background: `var(--${name})` }}
+              />
+              <code className="text-muted font-mono">{name}</code>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section title="Type">
+        <Card className="gap-2">
+          <h1>Display heading</h1>
+          <h2>Section heading</h2>
+          <h3>Card title</h3>
+          <p>
+            Body text in Inter. A crocheter opens the request and gets the video, the written
+            pattern and a row tracker.
+          </p>
+          <p className="text-muted">Muted text for hints and meta.</p>
+          <p className="font-mono text-[13px]">RQ-1001 · Rnd 4: (sc, inc) × 6 — 18 sts</p>
+          <p className="font-display text-xl font-bold tabular-nums">₹899</p>
+        </Card>
+      </Section>
+
+      <Section title="Buttons">
+        <div className="flex flex-wrap gap-2">
+          <Button variant="primary">Send request</Button>
+          <Button>Secondary</Button>
+          <Button variant="whatsapp">Continue on WhatsApp</Button>
+          <Button variant="danger">Decline</Button>
+          <Button variant="ghost">Ghost</Button>
+          <Button variant="primary" loading>
+            Saving
+          </Button>
+          <Button disabled>Disabled</Button>
+          <Button as="a" href="#buttons">
+            Link styled as button
+          </Button>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="primary">
+            Accept
+          </Button>
+          <Button size="sm">Small</Button>
+          <Button size="sm" variant="whatsapp">
+            Chat
+          </Button>
+        </div>
+      </Section>
+
+      <Section title="Chips">
+        <div className="flex flex-wrap gap-2">
+          {Object.keys(REQUEST_STATUS).map((s) => (
+            <StatusChip key={s} kind="request" value={s} />
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {Object.keys(DIFFICULTY).map((d) => (
+            <StatusChip key={d} kind="difficulty" value={d} />
+          ))}
+          <StatusChip kind="design" value="draft" />
+          <StatusChip kind="design" value="published" />
+        </div>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+          {['all', 'Amigurumi', 'Wearables', 'Home'].map((f) => (
+            <Chip
+              key={f}
+              as="button"
+              type="button"
+              aria-pressed={filter === f}
+              onClick={() => setFilter(f)}
+              className="border-line bg-surface aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-bg border px-3 py-1.5 text-[13px] font-medium"
+            >
+              {f === 'all' ? 'All' : f}
+            </Chip>
+          ))}
+        </div>
+      </Section>
+
+      <Section title="Form fields">
+        <Card className="grid max-w-md gap-3.5">
+          <Input label="Your name" required autoComplete="name" />
+          <Input
+            label="WhatsApp number"
+            hint="With country code, e.g. +91 98765 43210"
+            type="tel"
+            autoComplete="tel"
+          />
+          <Input label="Email" type="email" error="Enter a valid email address" />
+          <Select
+            label="Size"
+            placeholder="Choose a size"
+            options={[
+              { value: 's', label: 'Small (10 cm)' },
+              { value: 'm', label: 'Medium (15 cm)' },
+            ]}
+          />
+          <Textarea label="Notes" optional placeholder="Colours, gift message…" />
+        </Card>
+      </Section>
+
+      <Section title="Cards">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-[18px]">
+          {[
+            ['Mango bunny', 'bg-yarn-orange', 'beginner'],
+            ['Lotus keychain', 'bg-yarn-pink', 'easy'],
+            ['Cloud cushion', 'bg-yarn-blue', 'intermediate'],
+          ].map(([title, art, level]) => (
+            <Card key={title} as="a" href="#cards" interactive padded={false}>
+              <div className={`aspect-[4/3] ${art}`} />
+              <div className="grid gap-1.5 px-3.5 pt-3 pb-3.5">
+                <h3>{title}</h3>
+                <div className="text-muted flex items-center gap-1.5 text-[12.5px]">
+                  <StatusChip kind="difficulty" value={level} /> · 4 h
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      </Section>
+
+      <Section title="Modal and toasts">
+        <div className="flex flex-wrap gap-2">
+          <Button variant="primary" onClick={() => setOpen(true)}>
+            Open modal
+          </Button>
+          <Button onClick={() => toast('Tracking link copied')}>Neutral toast</Button>
+          <Button onClick={() => toast('Saved', { tone: 'success' })}>Success toast</Button>
+          <Button onClick={() => toast('Couldn’t reach the server', { tone: 'error' })}>
+            Error toast
+          </Button>
+        </div>
+        <Modal
+          open={open}
+          onClose={() => setOpen(false)}
+          dismissible={!saving}
+          title="Request this design"
+          description="No account needed. The crocheter replies on WhatsApp."
+          footer={
+            <>
+              <Button onClick={() => setOpen(false)} disabled={saving}>
+                Cancel
+              </Button>
+              <Button variant="primary" loading={saving} onClick={fakeSave}>
+                Send request
+              </Button>
+            </>
+          }
+        >
+          <Input label="Your name" required autoComplete="name" />
+          <Input label="WhatsApp number" type="tel" autoComplete="tel" />
+        </Modal>
+      </Section>
+    </main>
+  );
+}
