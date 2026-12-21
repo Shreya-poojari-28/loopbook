@@ -18,7 +18,8 @@ export function refreshSession(dispatch) {
       });
       const body = await res.json().catch(() => null);
       if (res.ok && body?.success) {
-        dispatch(credentialsReceived(body.data));
+        const sessionExpiresAt = body.data.user?.role === 'admin' ? savedAdminSessionEnd() : null;
+        dispatch(credentialsReceived({ ...body.data, sessionExpiresAt }));
         return 'ok';
       }
       dispatch(signedOut());
@@ -65,4 +66,28 @@ export async function restoreSession(dispatch) {
   const result = await refreshSession(dispatch);
   if (result === 'offline') dispatch(signedOut());
   return result;
+}
+
+/*
+ * The admin session's end time survives a reload in this tab (refresh responses don't
+ * include it). It's only a display hint: the server enforces the 8 hours.
+ */
+const ADMIN_END_KEY = 'loopbook:admin-session-ends';
+
+export function rememberAdminSessionEnd(iso) {
+  try {
+    if (iso) sessionStorage.setItem(ADMIN_END_KEY, iso);
+    else sessionStorage.removeItem(ADMIN_END_KEY);
+  } catch {
+    // only affects the "signed in until" note
+  }
+}
+
+export function savedAdminSessionEnd() {
+  try {
+    const iso = sessionStorage.getItem(ADMIN_END_KEY);
+    return iso && Date.parse(iso) > Date.now() ? iso : null;
+  } catch {
+    return null;
+  }
 }

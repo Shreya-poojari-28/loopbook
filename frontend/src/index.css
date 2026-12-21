@@ -119,7 +119,7 @@
     -webkit-tap-highlight-color: transparent;
   }
   body {
-    @apply bg-bg text-ink font-sans text-[15px]/[1.55] antialiased;
+    @apply bg-bg font-sans text-[15px]/[1.55] text-ink antialiased;
   }
   h1,
   h2,
@@ -136,7 +136,7 @@
     @apply text-[1.05rem] font-medium;
   }
   :focus-visible {
-    @apply outline-accent outline-2 outline-offset-2;
+    @apply outline-2 outline-offset-2 outline-accent;
   }
   button:not(:disabled),
   [role='button']:not([aria-disabled='true']) {

@@ -15,8 +15,8 @@ export function RoleChoice({ value, onChange, name = 'role' }) {
           <label
             key={r.value}
             className={cn(
-              'rounded-card grid cursor-pointer gap-0.5 border px-2 py-2.5 text-center text-sm font-semibold',
-              'has-focus-visible:outline-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2',
+              'grid cursor-pointer gap-0.5 rounded-card border px-2 py-2.5 text-center text-sm font-semibold',
+              'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent',
               value === r.value
                 ? 'border-accent bg-accent-soft text-ink'
                 : 'border-line bg-bg hover:border-field-line',
@@ -31,7 +31,7 @@ export function RoleChoice({ value, onChange, name = 'role' }) {
               className="sr-only"
             />
             {r.label}
-            <span className="text-muted text-xs font-normal">{r.sub}</span>
+            <span className="text-xs font-normal text-muted">{r.sub}</span>
           </label>
         ))}
       </div>

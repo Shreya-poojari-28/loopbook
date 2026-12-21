@@ -7,7 +7,7 @@ import { loginPath } from '@/utils/safeNext.js';
 
 function Checking() {
   return (
-    <div className="text-muted grid min-h-[40vh] place-items-center">
+    <div className="grid min-h-[40vh] place-items-center text-muted">
       <Spinner className="size-6" label="Checking your sign-in" />
     </div>
   );

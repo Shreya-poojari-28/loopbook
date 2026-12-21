@@ -2,7 +2,7 @@ import { combineReducers, configureStore, createListenerMiddleware } from '@redu
 import authReducer, { credentialsReceived, signedOut } from '@/features/auth/authSlice.js';
 import { savePreference } from '@/theme/theme.js';
 import { api } from './api.js';
-import { rememberSessionHint } from './session.js';
+import { rememberAdminSessionEnd, rememberSessionHint } from './session.js';
 import uiReducer, { themePreferenceChanged } from './uiSlice.js';
 
 const rootReducer = combineReducers({
@@ -15,9 +15,18 @@ function sideEffects() {
   const listener = createListenerMiddleware();
   listener.startListening({
     actionCreator: credentialsReceived,
-    effect: () => rememberSessionHint(true),
+    effect: (_action, { getState }) => {
+      rememberSessionHint(true);
+      rememberAdminSessionEnd(getState().auth.sessionExpiresAt);
+    },
   });
-  listener.startListening({ actionCreator: signedOut, effect: () => rememberSessionHint(false) });
+  listener.startListening({
+    actionCreator: signedOut,
+    effect: () => {
+      rememberSessionHint(false);
+      rememberAdminSessionEnd(null);
+    },
+  });
   listener.startListening({
     actionCreator: themePreferenceChanged,
     effect: ({ payload }) => savePreference(payload),

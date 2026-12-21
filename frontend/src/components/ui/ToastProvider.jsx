@@ -57,7 +57,7 @@ export function ToastProvider({ children }) {
           <div
             key={t.id}
             className={cn(
-              'animate-toast-in shadow-pop pointer-events-auto flex max-w-full items-center gap-3 rounded-full py-2.5 pr-2 pl-[18px] font-medium',
+              'pointer-events-auto flex max-w-full animate-toast-in items-center gap-3 rounded-full py-2.5 pr-2 pl-[18px] font-medium shadow-pop',
               TONES[t.tone],
             )}
           >

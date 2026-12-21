@@ -116,16 +116,16 @@ export default function AuthPage({ mode }) {
   const continueAsGuest = () => navigate(safeNext(next, '/designs'));
 
   return (
-    <section className="border-line bg-surface mx-auto mt-2 grid max-w-[920px] overflow-hidden rounded-2xl border md:grid-cols-2">
+    <section className="mx-auto mt-2 grid max-w-[920px] overflow-hidden rounded-2xl border border-line bg-surface md:grid-cols-2">
       <title>{`${signup ? 'Create an account' : 'Sign in'} · Loopbook`}</title>
 
-      <div className="bg-accent-soft grid content-between gap-6 p-[22px] md:p-8">
+      <div className="grid content-between gap-6 bg-accent-soft p-[22px] md:p-8">
         <div>
-          <p className="text-muted text-xs font-semibold tracking-[.08em] uppercase">Loopbook</p>
+          <p className="text-xs font-semibold tracking-[.08em] text-muted uppercase">Loopbook</p>
           <h1 className="mt-2 text-[clamp(1.7rem,3.2vw,2.3rem)]">
             Crochet designs, from picture to finished piece.
           </h1>
-          <p className="text-muted mt-2.5 max-w-[36ch]">
+          <p className="mt-2.5 max-w-[36ch] text-muted">
             Customers pick a design, crocheters get the video and written pattern, and every request
             is tracked in one place.
           </p>
@@ -145,7 +145,7 @@ export default function AuthPage({ mode }) {
       >
         <div>
           <h2>{signup ? 'Create your account' : 'Sign in'}</h2>
-          <p className="text-muted mt-1 text-[13.5px]">{INTRO[mode][role]}</p>
+          <p className="mt-1 text-[13.5px] text-muted">{INTRO[mode][role]}</p>
         </div>
 
         <RoleChoice value={role} onChange={chooseRole} />
@@ -185,7 +185,7 @@ export default function AuthPage({ mode }) {
             <button
               type="button"
               onClick={() => setForgotOpen(true)}
-              className="text-accent text-[13.5px] font-semibold underline underline-offset-3"
+              className="text-[13.5px] font-semibold text-accent underline underline-offset-3"
             >
               Forgot password?
             </button>
@@ -200,27 +200,27 @@ export default function AuthPage({ mode }) {
             : `Sign in as ${role}`}
         </Button>
         {slow && (
-          <p role="status" className="text-muted -mt-2 text-center text-[12.5px]">
+          <p role="status" className="-mt-2 text-center text-[12.5px] text-muted">
             Waking up the server, this can take up to a minute…
           </p>
         )}
 
-        <p className="text-muted text-center text-[13.5px]">
+        <p className="text-center text-[13.5px] text-muted">
           {signup ? 'Already have an account?' : 'New here?'}{' '}
-          <Link to={otherPage} className="text-accent font-semibold underline underline-offset-3">
+          <Link to={otherPage} className="font-semibold text-accent underline underline-offset-3">
             {signup ? 'Sign in' : role === 'crocheter' ? 'Create your shop' : 'Create an account'}
           </Link>
         </p>
 
         {role === 'customer' && (
           <>
-            <div className="text-muted before:bg-line after:bg-line flex items-center gap-2.5 text-[12.5px] before:h-px before:flex-1 after:h-px after:flex-1">
+            <div className="flex items-center gap-2.5 text-[12.5px] text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
               or
             </div>
             <Button onClick={continueAsGuest} className="w-full">
               Continue without an account
             </Button>
-            <p className="text-muted -mt-1.5 text-center text-[12.5px]">
+            <p className="-mt-1.5 text-center text-[12.5px] text-muted">
               You can still order from a crocheter’s shop link and follow it with your tracking
               link.
             </p>
@@ -238,7 +238,7 @@ export default function AuthPage({ mode }) {
           </Button>
         }
       >
-        <p className="text-muted text-[14px]">
+        <p className="text-[14px] text-muted">
           Resetting a password by email isn’t available yet. Requests you sent without an account
           can still be followed with their tracking link.
         </p>

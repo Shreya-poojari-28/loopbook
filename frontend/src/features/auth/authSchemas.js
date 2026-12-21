@@ -28,3 +28,12 @@ export const signUpSchema = z.object({
     .refine((value) => utf8Bytes(value) <= 72, 'Use at most 72 characters'),
   remember: z.boolean(),
 });
+
+export const adminSignInSchema = z.object({
+  email,
+  password: z.string().min(1, 'Enter your password').max(200, 'Use at most 200 characters'),
+  code: z
+    .string()
+    .transform((value) => value.replace(/\s+/g, ''))
+    .pipe(z.string().regex(/^\d{6}$/, 'Enter the 6-digit code from your authenticator app')),
+});

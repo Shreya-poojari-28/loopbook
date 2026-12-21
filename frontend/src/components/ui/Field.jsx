@@ -20,7 +20,7 @@ export function Field({ label, hint, error, required, optional, className, child
             *
           </span>
         )}
-        {optional && <span className="text-muted text-[12.5px] font-normal">(optional)</span>}
+        {optional && <span className="text-[12.5px] font-normal text-muted">(optional)</span>}
       </label>
       {children({
         id,
@@ -29,12 +29,12 @@ export function Field({ label, hint, error, required, optional, className, child
         'aria-describedby': [errorId, hintId].filter(Boolean).join(' ') || undefined,
       })}
       {showHint && (
-        <p id={hintId} className="text-muted text-[12.5px] font-normal">
+        <p id={hintId} className="text-[12.5px] font-normal text-muted">
           {hint}
         </p>
       )}
       {error && (
-        <p id={errorId} className="text-bad text-[12.5px] font-medium">
+        <p id={errorId} className="text-[12.5px] font-medium text-bad">
           {error}
         </p>
       )}

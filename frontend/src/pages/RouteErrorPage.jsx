@@ -11,7 +11,7 @@ export default function RouteErrorPage() {
     <section className="grid justify-items-start gap-3 py-10">
       <title>Something went wrong · Loopbook</title>
       <h1>Something went wrong</h1>
-      <p className="text-muted max-w-[52ch]">
+      <p className="max-w-[52ch] text-muted">
         Try reloading the page. If you just updated the site, reloading also fetches the new
         version.
       </p>

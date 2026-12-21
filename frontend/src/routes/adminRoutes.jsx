@@ -16,7 +16,7 @@ const Users = page('AdminUsersPage');
 
 function Loading() {
   return (
-    <div className="text-muted grid min-h-[30vh] place-items-center">
+    <div className="grid min-h-[30vh] place-items-center text-muted">
       <Spinner className="size-6" label="Loading" />
     </div>
   );

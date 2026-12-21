@@ -4,6 +4,7 @@ import { lazyPage } from './lazyPage.jsx';
 
 // Sign-in pages carry the form libraries, so they load on their own.
 const AuthPage = lazyPage(() => import('@/features/auth/AuthPage.jsx'));
+const AdminLoginPage = lazyPage(() => import('@/features/auth/AdminLoginPage.jsx'));
 import PlaceholderPage from '@/pages/PlaceholderPage.jsx';
 
 /** Anyone, signed in or not. */
@@ -19,14 +20,7 @@ export const publicRoutes = [
     ],
   },
   // Not linked from anywhere; see DESIGN.md "Keeping the admin site hidden".
-  {
-    path: 'admin/login',
-    element: (
-      <PlaceholderPage title="Sign in" ticket="FE-6">
-        <meta name="robots" content="noindex, nofollow" />
-      </PlaceholderPage>
-    ),
-  },
+  { path: 'admin/login', element: <AdminLoginPage /> },
   { path: 'c/:handle', element: <PlaceholderPage title="Shop" ticket="FE-17" /> },
   {
     path: 'c/:handle/custom',

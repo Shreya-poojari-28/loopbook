@@ -58,10 +58,10 @@ export default function UiKitPage() {
   };
 
   return (
-    <main className="max-w-page mx-auto grid gap-10 px-4 pt-7 pb-16">
+    <main className="mx-auto grid max-w-page gap-10 px-4 pt-7 pb-16">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-muted text-xs font-semibold tracking-[.08em] uppercase">Dev only</p>
+          <p className="text-xs font-semibold tracking-[.08em] text-muted uppercase">Dev only</p>
           <h1>Loopbook UI kit</h1>
         </div>
         <ThemeToggle />
@@ -72,10 +72,10 @@ export default function UiKitPage() {
           {SWATCHES.map((name) => (
             <div key={name} className="grid gap-1.5 text-[13px]">
               <div
-                className="border-line h-14 rounded-md border"
+                className="h-14 rounded-md border border-line"
                 style={{ background: `var(--${name})` }}
               />
-              <code className="text-muted font-mono">{name}</code>
+              <code className="font-mono text-muted">{name}</code>
             </div>
           ))}
         </div>
@@ -143,7 +143,7 @@ export default function UiKitPage() {
               type="button"
               aria-pressed={filter === f}
               onClick={() => setFilter(f)}
-              className="border-line bg-surface aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-bg border px-3 py-1.5 text-[13px] font-medium"
+              className="border border-line bg-surface px-3 py-1.5 text-[13px] font-medium aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-bg"
             >
               {f === 'all' ? 'All' : f}
             </Chip>
@@ -184,7 +184,7 @@ export default function UiKitPage() {
               <div className={`aspect-[4/3] ${art}`} />
               <div className="grid gap-1.5 px-3.5 pt-3 pb-3.5">
                 <h3>{title}</h3>
-                <div className="text-muted flex items-center gap-1.5 text-[12.5px]">
+                <div className="flex items-center gap-1.5 text-[12.5px] text-muted">
                   <StatusChip kind="difficulty" value={level} /> · 4 h
                 </div>
               </div>

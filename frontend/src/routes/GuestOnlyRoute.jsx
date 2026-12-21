@@ -10,7 +10,7 @@ export function GuestOnlyRoute() {
   const [params] = useSearchParams();
   if (status === 'loading') {
     return (
-      <div className="text-muted grid min-h-[40vh] place-items-center">
+      <div className="grid min-h-[40vh] place-items-center text-muted">
         <Spinner className="size-6" label="Checking your sign-in" />
       </div>
     );

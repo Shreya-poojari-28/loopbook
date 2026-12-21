@@ -15,9 +15,9 @@ export function Card({
   return (
     <Component
       className={cn(
-        'rounded-card border-line bg-surface text-ink flex flex-col overflow-hidden border no-underline',
+        'flex flex-col overflow-hidden rounded-card border border-line bg-surface text-ink no-underline',
         padded && 'p-4',
-        interactive && 'hover:border-accent focus-visible:border-accent transition-colors',
+        interactive && 'transition-colors hover:border-accent focus-visible:border-accent',
         className,
       )}
       {...props}

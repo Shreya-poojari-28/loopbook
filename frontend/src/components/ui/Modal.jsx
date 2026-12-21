@@ -55,7 +55,7 @@ export function Modal({
       onClick={handleClick}
       onClose={() => open && onClose?.()}
       className={cn(
-        'rounded-panel bg-surface text-ink shadow-pop m-auto w-[min(460px,calc(100%-32px))] max-w-none p-0',
+        'm-auto w-[min(460px,calc(100%-32px))] max-w-none rounded-panel bg-surface p-0 text-ink shadow-pop',
         'backdrop:bg-scrim',
         className,
       )}
@@ -68,7 +68,7 @@ export function Modal({
                 {title}
               </h2>
               {description && (
-                <p id={descId} className="text-muted text-sm">
+                <p id={descId} className="text-sm text-muted">
                   {description}
                 </p>
               )}
@@ -78,7 +78,7 @@ export function Modal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className="text-muted hover:bg-sunk hover:text-ink -m-1.5 grid size-8 shrink-0 place-items-center rounded-md"
+                className="-m-1.5 grid size-8 shrink-0 place-items-center rounded-md text-muted hover:bg-sunk hover:text-ink"
               >
                 <svg viewBox="0 0 16 16" className="size-4" aria-hidden="true">
                   <path

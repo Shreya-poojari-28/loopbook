@@ -14,7 +14,7 @@ export function ThemeToggle({ className }) {
     <div
       role="group"
       aria-label="Colour theme"
-      className={cn('bg-sunk inline-flex rounded-full p-[3px]', className)}
+      className={cn('inline-flex rounded-full bg-sunk p-[3px]', className)}
     >
       {OPTIONS.map((o) => (
         <button
@@ -22,7 +22,7 @@ export function ThemeToggle({ className }) {
           type="button"
           aria-pressed={preference === o.value}
           onClick={() => setPreference(o.value)}
-          className="text-muted aria-pressed:bg-surface aria-pressed:text-ink rounded-full px-3 py-[5px] text-[13px] font-medium aria-pressed:shadow-sm"
+          className="rounded-full px-3 py-[5px] text-[13px] font-medium text-muted aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-sm"
         >
           {o.label}
         </button>

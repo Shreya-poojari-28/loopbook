@@ -31,7 +31,7 @@ export default function HomePage() {
     <section className="grid max-w-xl gap-4 py-10">
       <title>Loopbook · Crochet designs, made for you</title>
       <h1>Loopbook</h1>
-      <p className="text-muted text-lg">
+      <p className="text-lg text-muted">
         Pick a crochet design, send a request, and a crocheter makes it for you.
       </p>
       <p role="status" className="flex items-center gap-2 text-sm">

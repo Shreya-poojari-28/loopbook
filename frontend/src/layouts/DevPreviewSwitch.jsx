@@ -13,12 +13,12 @@ export function DevPreviewSwitch() {
 
   // A real session is shown as such; switching to a preview replaces it in this tab only.
   return (
-    <label className="text-muted flex items-center gap-2 text-[13px]">
+    <label className="flex items-center gap-2 text-[13px] text-muted">
       Preview as
       <select
         value={preview ? user.role : ''}
         onChange={(e) => setPreviewRole(dispatch, e.target.value)}
-        className="border-field-line bg-surface text-ink rounded-md border px-2 py-1"
+        className="rounded-md border border-field-line bg-surface px-2 py-1 text-ink"
       >
         <option value="">{user && !preview ? 'Your account' : 'Signed out'}</option>
         <option value="customer">Customer</option>

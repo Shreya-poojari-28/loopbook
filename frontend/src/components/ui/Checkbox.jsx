@@ -6,12 +6,12 @@ export function Checkbox({ label, hint, className, ...props }) {
     <label className={cn('flex items-start gap-2.5 text-[14px]', className)}>
       <input
         type="checkbox"
-        className="accent-accent mt-[3px] size-4 shrink-0 disabled:cursor-not-allowed"
+        className="mt-[3px] size-4 shrink-0 accent-accent disabled:cursor-not-allowed"
         {...props}
       />
       <span className="grid gap-0.5">
         {label}
-        {hint && <span className="text-muted text-[12.5px]">{hint}</span>}
+        {hint && <span className="text-[12.5px] text-muted">{hint}</span>}
       </span>
     </label>
   );

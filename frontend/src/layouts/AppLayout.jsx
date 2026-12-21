@@ -8,30 +8,30 @@ export default function AppLayout() {
   const { user } = useAuth();
   return (
     <div className="flex min-h-svh flex-col">
-      <header className="border-line bg-surface sticky top-0 z-10 border-b">
-        <div className="max-w-page mx-auto flex flex-wrap items-center gap-4 px-4 py-2.5">
-          <Link to="/" className="font-display text-ink text-xl font-bold no-underline">
+      <header className="sticky top-0 z-10 border-b border-line bg-surface">
+        <div className="mx-auto flex max-w-page flex-wrap items-center gap-4 px-4 py-2.5">
+          <Link to="/" className="font-display text-xl font-bold text-ink no-underline">
             Loopbook
           </Link>
           <nav aria-label="Main" className="flex flex-1 gap-1 text-[15px]">
-            <Link to="/designs" className="text-muted rounded-md px-2.5 py-1.5 font-medium">
+            <Link to="/designs" className="rounded-md px-2.5 py-1.5 font-medium text-muted">
               Designs
             </Link>
           </nav>
           {user ? (
-            <span className="text-muted text-[13px]">{user.name}</span>
+            <span className="text-[13px] text-muted">{user.name}</span>
           ) : (
-            <Link to="/login" className="text-accent text-[15px] font-medium">
+            <Link to="/login" className="text-[15px] font-medium text-accent">
               Sign in
             </Link>
           )}
         </div>
       </header>
-      <main className="max-w-page mx-auto w-full flex-1 px-4 pt-7 pb-16">
+      <main className="mx-auto w-full max-w-page flex-1 px-4 pt-7 pb-16">
         <Outlet />
       </main>
-      <footer className="border-line border-t">
-        <div className="max-w-page mx-auto flex flex-wrap items-center justify-between gap-3 px-4 py-4">
+      <footer className="border-t border-line">
+        <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-3 px-4 py-4">
           <ThemeToggle />
           <DevPreviewSwitch />
         </div>
