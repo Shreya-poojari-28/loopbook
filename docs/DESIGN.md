@@ -148,7 +148,7 @@ A shop can now hold three kinds of things:
 | Image storage | **Cloudinary** (free tier) | Free storage + on-the-fly resizing/WebP; signed direct uploads from the browser |
 | Auth | JWT (access token + httpOnly refresh cookie), bcrypt | Role-based access: customer / crocheter / admin |
 | Frontend hosting | **Netlify** | As requested |
-| Backend hosting | **Koyeb** (free instance) — or **Railway** / **Fly.io** | Alternatives to Render; check each one's current free-tier limits before choosing |
+| Backend hosting | **Render** (free web service, `render.yaml` Blueprint) | Sleeps after 15 min idle; Koyeb stopped taking new services, Railway / Fly.io need a card or paid plan |
 | Email (optional) | Resend or Brevo free tier | "Your request was accepted" emails |
 
 **Image storage alternatives:** ImageKit (free tier, similar to Cloudinary), Firebase Storage, Supabase Storage. Cloudinary is the most common in portfolios and has the best image transforms.
@@ -160,7 +160,7 @@ A shop can now hold three kinds of things:
 ```
  ┌──────────────────────┐        HTTPS / JSON        ┌───────────────────────┐
  │  React (Vite) SPA    │ ─────────────────────────▶ │  Express API          │
- │  Netlify             │ ◀───────────────────────── │  Koyeb / Railway      │
+ │  Netlify             │ ◀───────────────────────── │  Render               │
  │  Redux + RTK Query   │                            │  JWT auth, RBAC, Zod  │
  └─────────┬────────────┘                            └──────────┬────────────┘
            │ 1. ask API for a signed upload                     │ Mongoose
@@ -419,7 +419,7 @@ Crochet/
 | Piece | Where | Notes |
 |---|---|---|
 | Frontend | Netlify | Build `npm run build`, publish `dist/`; add a `_redirects` rule `/* /index.html 200` for React Router; env `VITE_API_URL` |
-| Backend | Koyeb (or Railway / Fly.io) | Deploy from GitHub; env vars below; health check route `GET /api/v1/health` |
+| Backend | Render (free web service; Koyeb stopped taking new services) | Deploy from GitHub; env vars below; health check route `GET /api/v1/health` |
 | Database | MongoDB Atlas M0 | Allow the backend host's IPs (or 0.0.0.0/0 for a demo) |
 | Images | Cloudinary | One folder per environment, e.g. `loopbook/prod` |
 

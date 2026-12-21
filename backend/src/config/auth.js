@@ -32,7 +32,7 @@ export const JWT_AUDIENCE = 'loopbook-web';
 export const REFRESH_COOKIE = 'refreshToken';
 
 /**
- * Options for the refresh cookie. The frontend (Netlify) and API (Koyeb) are on
+ * Options for the refresh cookie. The frontend (Netlify) and API (Render) are on
  * different sites, so the cookie must be SameSite=None and Secure.
  * Scoped to /api/v1/auth so it is only sent to refresh and logout.
  * clearCookie needs the same path / sameSite / secure to remove it.

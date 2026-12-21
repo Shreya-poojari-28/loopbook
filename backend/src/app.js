@@ -47,7 +47,7 @@ function corsOptions(allowedOrigins, ownOrigin) {
  *
  * @param {object} [options]
  * @param {string} [options.clientUrl]  frontend URL allowed by CORS (env CLIENT_URL)
- * @param {boolean} [options.trustProxy] true behind a host's proxy (Koyeb) so req.ip is the real client
+ * @param {boolean} [options.trustProxy] true behind a host's proxy (Render) so req.ip is the real client
  * @param {boolean} [options.docsIncludeHidden] list the hidden admin routes in /api/docs (never in production)
  */
 export function createApp({ clientUrl, trustProxy = false, docsIncludeHidden = false } = {}) {

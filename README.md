@@ -5,7 +5,7 @@ A crochet design library: customers pick designs from pictures and send a reques
 | Folder | What goes here |
 |---|---|
 | [frontend/](frontend/) | React (Vite) + Redux Toolkit app, deployed to Netlify |
-| [backend/](backend/) | Node.js + Express REST API with MongoDB, deployed to Koyeb (or Railway / Fly.io) |
+| [backend/](backend/) | Node.js + Express REST API with MongoDB, deployed to Render |
 | [docs/](docs/) | [Project design](docs/DESIGN.md) and the clickable [prototype](docs/prototype.html) |
 
 The backend API is built and tested (see [backend/README.md](backend/README.md)); the frontend comes next. The design is in [docs/DESIGN.md](docs/DESIGN.md) and the ticket plan in [docs/TICKETS.md](docs/TICKETS.md).

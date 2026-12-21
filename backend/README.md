@@ -2,7 +2,7 @@
 
 Node.js · Express · MongoDB Atlas + Mongoose · JWT (access + refresh cookie) · Zod · Cloudinary (signed uploads)
 
-Hosted on **Koyeb** (alternatives: Railway, Fly.io).
+Hosted on **Render** (see [docs/DEPLOY.md](docs/DEPLOY.md)).
 
 ## Getting started
 

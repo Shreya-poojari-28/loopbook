@@ -40,7 +40,7 @@ Labels = roadmap phase from [DESIGN.md](DESIGN.md) section 11. Priority: P1 urge
 | BE-29 | Seed script | 5 Polish | P2 | Categories, sample designs with patterns, one demo shop, demo accounts |
 | BE-30 | API tests with Supertest | 5 Polish | P2 | Auth, role guards, request flow, custom request upload limits |
 | BE-31 | Swagger / OpenAPI docs | 5 Polish | P3 | Served at `/api/docs` |
-| BE-32 | Deploy backend to Koyeb | 5 Polish | P1 | Deploy from GitHub, env vars set, health check, Atlas network access |
+| BE-32 | Deploy backend to Render | 5 Polish | P1 | Deploy from GitHub, env vars set, health check, Atlas network access |
 
 ## Frontend (FE)
 
