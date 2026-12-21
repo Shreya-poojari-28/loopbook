@@ -23,6 +23,7 @@ busy, Vite stops instead of picking another port.
 | `npm run dev`          | Dev server on port 2500                     |
 | `npm run build`        | Production build into `dist/`               |
 | `npm run preview`      | Serve the build on port 2501                |
+| `npm test`             | Vitest unit tests (`test:watch` to watch)   |
 | `npm run lint`         | ESLint (`lint:fix` to fix)                  |
 | `npm run format`       | Prettier write (sorts Tailwind classes too) |
 | `npm run format:check` | Prettier check (for CI)                     |
@@ -59,8 +60,23 @@ account), `crocheterRoutes` and `adminRoutes`, assembled in `router.jsx`.
   are lazy-loaded chunks downloaded only after that check. Admin pages and `/admin/login` set
   `noindex`; nothing links to `/admin/login`.
 
-Until real sign-in arrives (FE-4/FE-5), a **Preview as** switch in the footer (development
-only) shows the site as a customer, crocheter or admin.
+A **Preview as** switch in the footer (development only) shows the pages as a customer,
+crocheter or admin without signing in. The fake user has no token, so API calls that need one
+fail; sign in for real to test those.
+
+## State and API
+
+- **Store** ([src/app/store.js](src/app/store.js)): `auth` (user, access token, status),
+  `ui` (theme preference) and the RTK Query cache. Toasts stay in `<ToastProvider>`.
+- **API** ([src/app/api.js](src/app/api.js)): one RTK Query API; features add endpoints with
+  `api.injectEndpoints` (see [authApi.js](src/features/auth/authApi.js)). Results are the
+  response's `data`; pagination `meta` reaches `transformResponse` as `meta.page`. Errors are
+  `{ status, code, message, fields? }`.
+- **Tokens:** the access token is kept in memory only. The refresh token is an httpOnly cookie.
+  On `401 TOKEN_EXPIRED` the base query calls `/auth/refresh` once (shared by requests that
+  fail together) and retries; if that fails the user is signed out.
+- **On load:** the session is restored from the cookie, but only in browsers that have signed
+  in before, so new visitors don't send a refresh request.
 
 ## Environment
 

@@ -1,19 +1,26 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { Provider } from 'react-redux';
+import { restoreSession } from '@/app/session.js';
+import { makeStore } from '@/app/store.js';
 import { ToastProvider } from '@/components/ui/index.js';
-import { AuthProvider } from '@/features/auth/AuthProvider.jsx';
-import { ThemeProvider } from '@/theme/ThemeProvider.jsx';
+import { resumePreview } from '@/features/auth/preview.js';
+import { ThemeSync } from '@/theme/ThemeSync.jsx';
 import App from './App.jsx';
 import './index.css';
 
+const store = makeStore();
+
+// Sign back in from the refresh cookie (once, before React's StrictMode double effects).
+if (!resumePreview(store.dispatch)) restoreSession(store.dispatch);
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <ThemeProvider>
+    <Provider store={store}>
+      <ThemeSync />
       <ToastProvider>
-        <AuthProvider>
-          <App />
-        </AuthProvider>
+        <App />
       </ToastProvider>
-    </ThemeProvider>
+    </Provider>
   </StrictMode>,
 );

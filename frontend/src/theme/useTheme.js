@@ -1,9 +1,12 @@
-import { use } from 'react';
-import { ThemeContext } from './ThemeContext.js';
+import { useCallback } from 'react';
+import { useAppDispatch, useAppSelector } from '@/app/hooks.js';
+import { selectThemePreference, themePreferenceChanged } from '@/app/uiSlice.js';
+import { resolveTheme } from './theme.js';
 
 /** `{ preference, theme, setPreference }`; preference is 'system' | 'light' | 'dark'. */
 export function useTheme() {
-  const ctx = use(ThemeContext);
-  if (!ctx) throw new Error('useTheme must be used inside <ThemeProvider>');
-  return ctx;
+  const preference = useAppSelector(selectThemePreference);
+  const dispatch = useAppDispatch();
+  const setPreference = useCallback((next) => dispatch(themePreferenceChanged(next)), [dispatch]);
+  return { preference, theme: resolveTheme(preference), setPreference };
 }
