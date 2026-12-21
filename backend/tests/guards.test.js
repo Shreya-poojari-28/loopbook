@@ -80,6 +80,7 @@ describe('hidden admin area', () => {
     ['get', '/api/v1/admin/users'],
     ['get', '/api/v1/admin/reviews'],
     ['get', '/api/v1/admin/actions'],
+    ['get', '/api/v1/admin/designs/000000000000000000000000'],
     ['get', '/api/v1/admin/does-not-exist'],
   ];
 
@@ -100,6 +101,22 @@ describe('hidden admin area', () => {
     for (const [method, path] of adminRoutes.slice(0, 4)) {
       assert.equal((await as(method, path, admin.auth)).status, 200, path);
     }
+  });
+
+  it('gives admins a design with its video and pattern, drafts included', async () => {
+    const admin = await makeUser('admin');
+    const design = await makeDesign({
+      status: 'draft',
+      video: { youtubeId: 'dQw4w9WgXcQ', chapters: [{ seconds: 134, label: 'Head' }] },
+    });
+    const res = await as('get', `/api/v1/admin/designs/${design._id}`, admin.auth).expect(200);
+    const data = res.body.data;
+    assert.equal(data.id, String(design._id));
+    assert.equal(data.status, 'draft');
+    assert.equal(data.video.youtubeId, 'dQw4w9WgXcQ');
+    assert.deepEqual(data.video.chapters, [{ seconds: 134, label: 'Head' }]);
+    assert.equal(data.pattern.sections[0].title, 'Body');
+    await as('get', '/api/v1/admin/designs/000000000000000000000000', admin.auth).expect(404);
   });
 
   it('admins can change a customer into a crocheter, never into an admin', async () => {

@@ -40,6 +40,17 @@ async function findLibraryDesign(id) {
   return design;
 }
 
+/**
+ * GET /admin/designs/:id: everything the design editor needs, in the stored shape
+ * (video.youtubeId, chapters in seconds). Any status, library designs and originals alike;
+ * the editor itself refuses to edit originals, as PATCH /designs/:id does.
+ */
+export async function getDesignForEditing(id) {
+  const design = await Design.findById(id).populate('owner', 'name');
+  if (!design) throw ApiError.notFound('Design not found');
+  return design;
+}
+
 /** POST /designs: a new library design. The slug comes from the title unless one is given. */
 export async function createDesign(admin, body) {
   return buildDesign(body, { createdBy: admin._id, owner: null });

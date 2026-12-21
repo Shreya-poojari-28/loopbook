@@ -593,6 +593,14 @@ function hiddenPaths() {
         },
       }),
     },
+    '/admin/designs/{id}': {
+      get: admin({
+        summary: 'One design with its video and pattern, for the design editor',
+        description: 'Any status. Stored shape: video.youtubeId, chapters and sections in seconds.',
+        params: [ID],
+        responses: { ...ok('The design'), ...errors.notFound },
+      }),
+    },
     '/admin/designs/{id}/hide': {
       patch: admin({
         summary: 'Hide (with a reason) or unhide any design',

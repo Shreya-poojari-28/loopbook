@@ -28,6 +28,7 @@ router.get('/stats', validate({ query: statsQuery }), admin.stats);
 router.get('/users', validate({ query: usersQuery }), admin.users);
 router.patch('/users/:id/role', validate({ params: idParams, body: roleSchema }), admin.role);
 
+router.get('/designs/:id', validate({ params: idParams }), admin.design);
 router.patch('/designs/:id/hide', validate({ params: idParams, body: hideSchema }), admin.hide);
 
 // Originals shared with the library.

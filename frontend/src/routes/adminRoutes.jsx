@@ -8,7 +8,7 @@ const page = (name) =>
 
 const Dashboard = page('AdminDashboardPage');
 const Designs = page('AdminDesignsPage');
-const DesignEditor = page('AdminDesignEditorPage');
+const DesignEditor = lazy(() => import('@/features/admin/designEditor/DesignEditorPage.jsx'));
 const Categories = page('AdminCategoriesPage');
 const Reviews = page('AdminReviewsPage');
 const Requests = page('AdminRequestsPage');

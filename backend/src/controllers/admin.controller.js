@@ -1,5 +1,6 @@
 import { listAdminActions, logAdminAction } from '../services/adminLog.service.js';
 import { changeRole, listUsers } from '../services/adminUsers.service.js';
+import { getDesignForEditing } from '../services/design.service.js';
 import { setHidden } from '../services/moderation.service.js';
 import { getStats } from '../services/stats.service.js';
 import { ok } from '../utils/respond.js';
@@ -27,6 +28,11 @@ export async function role(req, res) {
     );
   }
   ok(res, result.user);
+}
+
+/** GET /api/v1/admin/designs/:id (for the design editor) */
+export async function design(req, res) {
+  ok(res, await getDesignForEditing(req.params.id));
 }
 
 /** PATCH /api/v1/admin/designs/:id/hide */
