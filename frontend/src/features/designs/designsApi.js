@@ -18,6 +18,11 @@ export const designsApi = api.injectEndpoints({
         ...(result?.items ?? []).map((d) => ({ type: 'Design', id: d.id })),
       ],
     }),
+    /** Design page: details plus `kit` (what the make kit holds) and `original` (its maker). */
+    getDesign: build.query({
+      query: (slug) => `/designs/${encodeURIComponent(slug)}`,
+      providesTags: (result) => (result ? [{ type: 'Design', id: result.id }] : []),
+    }),
     listCategories: build.query({
       query: () => '/categories',
       providesTags: [{ type: 'Category', id: 'LIST' }],
@@ -26,4 +31,4 @@ export const designsApi = api.injectEndpoints({
   }),
 });
 
-export const { useListDesignsQuery, useListCategoriesQuery } = designsApi;
+export const { useListDesignsQuery, useGetDesignQuery, useListCategoriesQuery } = designsApi;

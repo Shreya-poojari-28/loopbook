@@ -1,18 +1,19 @@
 import HomePage from '@/pages/HomePage.jsx';
+import PlaceholderPage from '@/pages/PlaceholderPage.jsx';
 import { GuestOnlyRoute } from './GuestOnlyRoute.jsx';
 import { lazyPage } from './lazyPage.jsx';
 
-// Sign-in pages carry the form libraries, so they load on their own.
+// Pages load on their own chunks (sign-in pages carry the form libraries).
 const AuthPage = lazyPage(() => import('@/features/auth/AuthPage.jsx'));
 const DesignLibraryPage = lazyPage(() => import('@/features/designs/DesignLibraryPage.jsx'));
+const DesignPage = lazyPage(() => import('@/features/designs/DesignPage.jsx'));
 const AdminLoginPage = lazyPage(() => import('@/features/auth/AdminLoginPage.jsx'));
-import PlaceholderPage from '@/pages/PlaceholderPage.jsx';
 
 /** Anyone, signed in or not. */
 export const publicRoutes = [
   { index: true, element: <HomePage /> },
   { path: 'designs', element: <DesignLibraryPage /> },
-  { path: 'designs/:slug', element: <PlaceholderPage title="Design" ticket="FE-9" /> },
+  { path: 'designs/:slug', element: <DesignPage /> },
   {
     element: <GuestOnlyRoute />,
     children: [

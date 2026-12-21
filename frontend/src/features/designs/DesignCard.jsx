@@ -6,12 +6,13 @@ import { imageSrcSet, imageUrl } from '@/utils/cloudinary.js';
 const hours = (h) => (h == null ? null : h < 1 ? `${Math.round(h * 60)} min` : `${h} h`);
 
 /** Gallery card: cover, title, difficulty or "Original by", category and time. */
-export function DesignCard({ design, eager = false }) {
+export function DesignCard({ design, eager = false, librarySearch = '' }) {
   const level = DIFFICULTY[design.difficulty];
   const time = hours(design.estimatedHours);
   return (
     <Link
       to={`/designs/${design.slug}`}
+      state={librarySearch ? { librarySearch } : undefined}
       className="group flex flex-col overflow-hidden rounded-card border border-line bg-surface text-ink no-underline hover:border-accent focus-visible:border-accent"
     >
       <div className="aspect-[4/3] bg-sunk">

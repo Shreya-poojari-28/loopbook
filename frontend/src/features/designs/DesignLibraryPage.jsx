@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { Alert, Button } from '@/components/ui/index.js';
 import { useAuth } from '@/features/auth/useAuth.js';
 import { DesignCard, DesignCardSkeleton } from './DesignCard.jsx';
@@ -43,6 +43,7 @@ function resultsLabel(total, q) {
 /** /designs: the public design library with search, filters and pages, all in the URL. */
 export default function DesignLibraryPage() {
   const { user } = useAuth();
+  const location = useLocation();
   const { filters, update } = useLibraryFilters();
   const categories = useListCategoriesQuery();
   const designs = useListDesignsQuery(toApiParams(filters));
@@ -134,7 +135,7 @@ export default function DesignLibraryPage() {
           >
             {items.map((d, i) => (
               <li key={d.id} className="grid">
-                <DesignCard design={d} eager={i < 4} />
+                <DesignCard design={d} eager={i < 4} librarySearch={location.search} />
               </li>
             ))}
           </ul>
