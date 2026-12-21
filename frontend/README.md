@@ -47,6 +47,21 @@ On Windows PowerShell, use `npm.cmd` (e.g. `npm.cmd run dev`) if `npm` is blocke
 - **Preview:** with `npm run dev`, open http://localhost:2500/ui to see every token and component.
   The page is left out of production builds.
 
+## Routes and guards
+
+Routes are grouped in [src/routes](src/routes): `publicRoutes`, `customerRoutes` (any signed-in
+account), `crocheterRoutes` and `adminRoutes`, assembled in `router.jsx`.
+
+- `ProtectedRoute`: signed-out visitors go to `/login?next=…` and return afterwards (`safeNext`
+  only allows same-site paths).
+- `RoleRoute`: other roles see “This page is for crocheters”.
+- `AdminRoute`: anyone who isn't a signed-in admin gets the normal 404, and the admin pages
+  are lazy-loaded chunks downloaded only after that check. Admin pages and `/admin/login` set
+  `noindex`; nothing links to `/admin/login`.
+
+Until real sign-in arrives (FE-4/FE-5), a **Preview as** switch in the footer (development
+only) shows the site as a customer, crocheter or admin.
+
 ## Environment
 
 | Variable       | Example                                                                                   |

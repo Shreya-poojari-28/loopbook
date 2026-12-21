@@ -22,6 +22,11 @@ export default [
     },
   },
   {
+    // Route tables, not components: Fast Refresh reloads them as a whole.
+    files: ['src/routes/**'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
+  {
     files: ['*.config.js'],
     languageOptions: { globals: globals.node },
   },
