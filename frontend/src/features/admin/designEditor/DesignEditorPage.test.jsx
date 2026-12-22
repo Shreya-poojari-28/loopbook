@@ -2,6 +2,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fill } from '@/test/fill.js';
 import { jsonResponse, renderApp } from '@/test/renderApp.jsx';
 
 const CATEGORIES = [
@@ -82,24 +83,27 @@ const sent = (method) =>
   calls.filter((c) => c.method === method && c.path.startsWith('/api/v1/designs'));
 
 describe('admin design editor', () => {
-  it('creates a draft and moves to its edit page', async () => {
+  // A whole flow through the real app in React's dev build: about 1.5 s alone, but 3.5–5.5 s while
+  // every other test file runs too, which is at or past the 5 s default.
+  it('creates a draft and moves to its edit page', { timeout: 15_000 }, async () => {
     const user = userEvent.setup();
     const { router } = renderApp('/admin/designs/new', admin);
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'New library design' }),
     ).toBeInTheDocument();
-    await user.type(screen.getByLabelText(/^Title/), 'Honey Bear');
+    await fill(user, screen.getByLabelText(/^Title/), 'Honey Bear');
     await waitFor(() => expect(screen.getByRole('option', { name: 'Bags' })).toBeInTheDocument());
     await user.selectOptions(screen.getByLabelText(/^Category/), 'Bags');
     await user.selectOptions(screen.getByLabelText(/^Difficulty/), 'Easy');
-    await user.type(screen.getByLabelText('Part 1 name'), 'Head');
-    await user.type(screen.getByLabelText('Row 1 instructions'), '6 sc in magic ring{Enter}');
+    await fill(user, screen.getByLabelText('Part 1 name'), 'Head');
+    await fill(user, screen.getByLabelText('Row 1 instructions'), '6 sc in magic ring');
+    await user.keyboard('{Enter}');
     // Enter adds the next row, numbered, with the cursor in it.
     expect(screen.getByLabelText('Row 2 label')).toHaveValue('R2');
     expect(screen.getByLabelText('Row 2 instructions')).toHaveFocus();
-    await user.type(screen.getByLabelText('Row 2 instructions'), 'inc x6');
-    await user.type(screen.getByLabelText('Row 2 stitch count'), '12');
+    await user.paste('inc x6');
+    await fill(user, screen.getByLabelText('Row 2 stitch count'), '12');
 
     await user.click(screen.getByRole('button', { name: 'Save draft' }));
 

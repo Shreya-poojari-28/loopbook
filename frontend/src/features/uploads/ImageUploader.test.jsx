@@ -3,6 +3,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeXhr } from '@/test/fakeXhr.js';
+import { fill } from '@/test/fill.js';
 import { jsonResponse, renderApp } from '@/test/renderApp.jsx';
 
 const SIGNATURE = {
@@ -75,61 +76,67 @@ async function openEditor() {
 }
 
 describe('photo uploader in the design editor', () => {
-  it('uploads with progress, then asks for alt text and saves the photos', async () => {
-    const user = userEvent.setup();
-    await openEditor();
+  // A whole flow through the real app in React's dev build: about 1.5 s alone, but 3.5–5.5 s while
+  // every other test file runs too, which is at or past the 5 s default.
+  it(
+    'uploads with progress, then asks for alt text and saves the photos',
+    { timeout: 15_000 },
+    async () => {
+      const user = userEvent.setup();
+      await openEditor();
 
-    choose(photo('bee.jpg'), photo('bee-side.png', 'image/png'));
-    await waitFor(() => expect(FakeXhr.requests).toHaveLength(2));
-    expect(calls.filter((c) => c.path === '/api/v1/uploads/signature')).toHaveLength(2);
+      choose(photo('bee.jpg'), photo('bee-side.png', 'image/png'));
+      await waitFor(() => expect(FakeXhr.requests).toHaveLength(2));
+      expect(calls.filter((c) => c.path === '/api/v1/uploads/signature')).toHaveLength(2);
 
-    act(() => FakeXhr.requests[0].progress(40));
-    expect(screen.getByRole('progressbar', { name: 'Uploading bee.jpg' })).toHaveAttribute(
-      'aria-valuenow',
-      '40',
-    );
-    expect(screen.getByText('Waiting for photos to upload…')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Save draft' })).toBeDisabled();
+      act(() => FakeXhr.requests[0].progress(40));
+      expect(screen.getByRole('progressbar', { name: 'Uploading bee.jpg' })).toHaveAttribute(
+        'aria-valuenow',
+        '40',
+      );
+      expect(screen.getByText('Waiting for photos to upload…')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Save draft' })).toBeDisabled();
 
-    finish(FakeXhr.requests[0], 1);
-    finish(FakeXhr.requests[1], 2);
+      finish(FakeXhr.requests[0], 1);
+      finish(FakeXhr.requests[1], 2);
 
-    const photos = await screen.findByRole('list', { name: 'Photos' });
-    expect(within(photos).getAllByRole('listitem')).toHaveLength(2);
-    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
-    expect(screen.getByText('1 more can be added.', { exact: false })).toBeInTheDocument();
+      const photos = await screen.findByRole('list', { name: 'Photos' });
+      expect(within(photos).getAllByRole('listitem')).toHaveLength(2);
+      expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+      expect(screen.getByText('1 more can be added.', { exact: false })).toBeInTheDocument();
 
-    await user.type(screen.getByLabelText(/^Title/), 'Bee');
-    await user.selectOptions(screen.getByLabelText(/^Category/), 'Amigurumi');
-    await user.selectOptions(screen.getByLabelText(/^Difficulty/), 'Easy');
-    await user.click(screen.getByRole('button', { name: 'Publish' }));
-    // Alt text is required for each photo.
-    expect(
-      await screen.findAllByText('Describe the photo for people who can’t see it'),
-    ).toHaveLength(2);
+      await fill(user, screen.getByLabelText(/^Title/), 'Bee');
+      await user.selectOptions(screen.getByLabelText(/^Category/), 'Amigurumi');
+      await user.selectOptions(screen.getByLabelText(/^Difficulty/), 'Easy');
+      await user.click(screen.getByRole('button', { name: 'Publish' }));
+      // Alt text is required for each photo.
+      expect(
+        await screen.findAllByText('Describe the photo for people who can’t see it'),
+      ).toHaveLength(2);
 
-    await user.type(screen.getByLabelText('Alt text for photo 1'), 'Yellow crochet bee');
-    await user.type(screen.getByLabelText('Alt text for photo 2'), 'The bee from the side');
-    await user.click(screen.getByRole('button', { name: 'Make photo 2 the cover' }));
-    await user.click(screen.getByRole('button', { name: 'Publish' }));
+      await fill(user, screen.getByLabelText('Alt text for photo 1'), 'Yellow crochet bee');
+      await fill(user, screen.getByLabelText('Alt text for photo 2'), 'The bee from the side');
+      await user.click(screen.getByRole('button', { name: 'Make photo 2 the cover' }));
+      await user.click(screen.getByRole('button', { name: 'Publish' }));
 
-    await waitFor(() =>
-      expect(calls.some((c) => c.method === 'POST' && c.path === '/api/v1/designs')).toBe(true),
-    );
-    const post = calls.find((c) => c.method === 'POST' && c.path === '/api/v1/designs');
-    expect(post.body.images).toEqual([
-      {
-        url: 'https://res.cloudinary.com/demo/image/upload/v1/loopbook/test/p2.jpg',
-        publicId: 'loopbook/test/p2',
-        alt: 'The bee from the side',
-      },
-      {
-        url: 'https://res.cloudinary.com/demo/image/upload/v1/loopbook/test/p1.jpg',
-        publicId: 'loopbook/test/p1',
-        alt: 'Yellow crochet bee',
-      },
-    ]);
-  });
+      await waitFor(() =>
+        expect(calls.some((c) => c.method === 'POST' && c.path === '/api/v1/designs')).toBe(true),
+      );
+      const post = calls.find((c) => c.method === 'POST' && c.path === '/api/v1/designs');
+      expect(post.body.images).toEqual([
+        {
+          url: 'https://res.cloudinary.com/demo/image/upload/v1/loopbook/test/p2.jpg',
+          publicId: 'loopbook/test/p2',
+          alt: 'The bee from the side',
+        },
+        {
+          url: 'https://res.cloudinary.com/demo/image/upload/v1/loopbook/test/p1.jpg',
+          publicId: 'loopbook/test/p1',
+          alt: 'Yellow crochet bee',
+        },
+      ]);
+    },
+  );
 
   it('refuses wrong files and keeps to 3 photos', async () => {
     await openEditor();
