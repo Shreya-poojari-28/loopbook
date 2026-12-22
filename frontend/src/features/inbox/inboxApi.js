@@ -14,10 +14,17 @@ export const inboxApi = api.injectEndpoints({
         url: '/requests/inbox',
         params: { status: tab, ...(page > 1 ? { page } : {}), limit: 20 },
       }),
-      transformResponse: (items, meta) => ({ items, page: meta?.page ?? null }),
+      // Anything but a list (an unexpected answer) counts as no requests.
+      transformResponse: (items, meta) => ({
+        items: Array.isArray(items) ? items : [],
+        page: meta?.page ?? null,
+      }),
       providesTags: (result) => [
         LIST,
-        ...(result?.items ?? []).map((r) => ({ type: 'Request', id: r.id })),
+        ...(Array.isArray(result?.items) ? result.items : []).map((r) => ({
+          type: 'Request',
+          id: r.id,
+        })),
       ],
     }),
     /**

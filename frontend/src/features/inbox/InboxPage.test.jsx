@@ -55,6 +55,7 @@ const item = (over) => ({
 let requests;
 let patches;
 let conflict;
+let oddAnswer;
 
 const withNext = (r) => ({ ...r, allowedNext: NEXT[r.status] });
 
@@ -88,6 +89,7 @@ beforeEach(() => {
   ];
   patches = [];
   conflict = false;
+  oddAnswer = false;
   vi.stubGlobal(
     'fetch',
     vi.fn(async (input) => {
@@ -97,6 +99,9 @@ beforeEach(() => {
           success: true,
           data: { handle: 'meera-loops', shopPath: '/c/meera-loops' },
         });
+      }
+      if (url.pathname.endsWith('/requests/inbox') && oddAnswer) {
+        return jsonResponse(200, { success: true, data: { accessToken: 't' } });
       }
       if (url.pathname.endsWith('/requests/inbox')) {
         const tab = url.searchParams.get('status');
@@ -272,6 +277,14 @@ describe('InboxPage', () => {
     renderApp('/inbox?tab=done', crocheter);
     expect(
       await screen.findByText('Finished, declined and cancelled requests show up here.'),
+    ).toBeInTheDocument();
+  });
+
+  it('shows an empty tab when the answer is not a list', async () => {
+    oddAnswer = true;
+    renderApp('/inbox', crocheter);
+    expect(
+      await screen.findByText('No new requests. Share your shop link so customers can find you.'),
     ).toBeInTheDocument();
   });
 });
