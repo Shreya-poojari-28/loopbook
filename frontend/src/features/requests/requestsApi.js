@@ -15,6 +15,17 @@ export const requestsApi = api.injectEndpoints({
       }),
     }),
     /**
+     * POST /shops/:handle/custom-requests (no login), multipart with up to 3 photos.
+     * Returns the same confirmation as sendRequest.
+     */
+    sendCustomRequest: build.mutation({
+      query: ({ handle, formData }) => ({
+        url: `/shops/${encodeURIComponent(handle)}/custom-requests`,
+        method: 'POST',
+        body: formData,
+      }),
+    }),
+    /**
      * GET /track/:code (no login; the code is the key). Status steps, timeline, the shop's
      * contact links with a prefilled message, and the payment note once accepted.
      */
@@ -25,4 +36,5 @@ export const requestsApi = api.injectEndpoints({
   }),
 });
 
-export const { useSendRequestMutation, useGetTrackingQuery } = requestsApi;
+export const { useSendRequestMutation, useSendCustomRequestMutation, useGetTrackingQuery } =
+  requestsApi;

@@ -1,5 +1,4 @@
 import HomePage from '@/pages/HomePage.jsx';
-import PlaceholderPage from '@/pages/PlaceholderPage.jsx';
 import { GuestOnlyRoute } from './GuestOnlyRoute.jsx';
 import { lazyPage } from './lazyPage.jsx';
 
@@ -10,6 +9,7 @@ const DesignPage = lazyPage(() => import('@/features/designs/DesignPage.jsx'));
 const AdminLoginPage = lazyPage(() => import('@/features/auth/AdminLoginPage.jsx'));
 const ShopPage = lazyPage(() => import('@/features/shops/ShopPage.jsx'));
 const TrackPage = lazyPage(() => import('@/features/requests/TrackPage.jsx'));
+const CustomRequestPage = lazyPage(() => import('@/features/requests/CustomRequestPage.jsx'));
 
 /** Anyone, signed in or not. */
 export const publicRoutes = [
@@ -26,9 +26,6 @@ export const publicRoutes = [
   // Not linked from anywhere; see DESIGN.md "Keeping the admin site hidden".
   { path: 'admin/login', element: <AdminLoginPage /> },
   { path: 'c/:handle', element: <ShopPage /> },
-  {
-    path: 'c/:handle/custom',
-    element: <PlaceholderPage title="Request something custom" ticket="FE-20" />,
-  },
+  { path: 'c/:handle/custom', element: <CustomRequestPage /> },
   { path: 'track/:code', element: <TrackPage /> },
 ];
