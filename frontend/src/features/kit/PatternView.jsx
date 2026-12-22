@@ -1,27 +1,38 @@
+import { RowToggle, TrackerBar } from './RowTracker.jsx';
+import { rowKey } from './trackerSlice.js';
+
 const TERMS = { US: 'US crochet terms', UK: 'UK crochet terms' };
 
-function Section({ section, index }) {
+function Section({ section, index, tracker }) {
   const headingId = `pattern-section-${index}`;
+  const count = tracker?.summary.sections[index];
   return (
     <section aria-labelledby={headingId} className="grid gap-1.5">
-      <h3 id={headingId} className="text-[1rem]">
-        {section.title}
-      </h3>
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 id={headingId} className="text-[1rem]">
+          {section.title}
+        </h3>
+        {count?.total > 0 && (
+          <span className="font-mono text-[12.5px] text-muted tabular-nums">
+            {count.done}/{count.total}
+            <span className="sr-only"> rows done</span>
+          </span>
+        )}
+      </div>
       {section.rows.length ? (
         <ol className="grid">
           {section.rows.map((row, i) => (
             <li
               // Labels repeat ("Rnd 3-5" twice is allowed), so the position keeps keys unique.
               key={i}
-              className="grid grid-cols-[4.5rem_1fr_auto] gap-3 border-b border-line py-2 text-[14.5px] last:border-b-0"
+              className="border-b border-line last:border-b-0"
             >
-              <span className="font-mono text-[13px] text-muted">{row.label}</span>
-              <span>{row.text}</span>
-              {row.stitchCount != null && (
-                <span className="font-mono text-[13px] text-muted tabular-nums">
-                  <span className="sr-only">Stitch count: </span>({row.stitchCount})
-                </span>
-              )}
+              <RowToggle
+                row={row}
+                done={tracker.done.has(rowKey(section, row))}
+                disabled={!tracker.ready}
+                onToggle={() => tracker.toggle(rowKey(section, row))}
+              />
             </li>
           ))}
         </ol>
@@ -32,8 +43,11 @@ function Section({ section, index }) {
   );
 }
 
-/** Written pattern: parts with their rows, stitch abbreviations and notes. */
-export function PatternView({ pattern, terminology }) {
+/**
+ * Written pattern: parts with their rows (tap to tick, see useRowTracker), stitch
+ * abbreviations and notes.
+ */
+export function PatternView({ pattern, terminology, tracker }) {
   const sections = pattern?.sections ?? [];
   const abbreviations = pattern?.abbreviations ?? [];
   const rows = sections.reduce((n, s) => n + s.rows.length, 0);
@@ -55,13 +69,16 @@ export function PatternView({ pattern, terminology }) {
           This design has no written pattern yet. Follow the video instead.
         </p>
       ) : (
-        sections.map((s, i) => <Section key={`${i}-${s.title}`} section={s} index={i} />)
-      )}
-
-      {rows > 0 && (
-        <p className="text-[12.5px] text-muted">
-          Numbers in brackets are the stitch count at the end of the row.
-        </p>
+        <>
+          <TrackerBar tracker={tracker} />
+          {sections.map((s, i) => (
+            <Section key={`${i}-${s.title}`} section={s} index={i} tracker={tracker} />
+          ))}
+          <p className="text-[12.5px] text-muted">
+            Tap a row to tick it off. Numbers in brackets are the stitch count at the end of the
+            row.
+          </p>
+        </>
       )}
 
       {abbreviations.length > 0 && (

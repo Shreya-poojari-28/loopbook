@@ -101,7 +101,7 @@ describe('make kit page', () => {
     const body = within(pattern.getByRole('region', { name: 'Body' }));
     const rows = body.getAllByRole('listitem');
     expect(rows).toHaveLength(2);
-    expect(rows[0]).toHaveTextContent('R16 sc in magic ringStitch count: (6)');
+    expect(rows[0]).toHaveTextContent('R1 6 sc in magic ring Stitch count: (6)');
     expect(
       within(pattern.getByRole('region', { name: 'Wings' })).getByText('ch 4, sl st to join'),
     ).toBeInTheDocument();

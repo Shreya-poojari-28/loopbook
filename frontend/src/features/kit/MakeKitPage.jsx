@@ -1,10 +1,11 @@
-import { Link, useParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
 import { Alert, Button, Chip, Spinner } from '@/components/ui/index.js';
 import { DIFFICULTY } from '@/components/ui/chipLabels.js';
 import { Facts, Materials } from '@/features/designs/DesignFacts.jsx';
 import { useGetMakeKitQuery } from '@/features/designs/designsApi.js';
 import NotFoundPage from '@/pages/NotFoundPage.jsx';
 import { PatternView } from './PatternView.jsx';
+import { useRowTracker } from './useRowTracker.js';
 import { VideoPlayer } from './VideoPlayer.jsx';
 
 function BackLink({ slug }) {
@@ -30,9 +31,14 @@ function Problem({ slug, title, children, onRetry }) {
   );
 }
 
-/** /designs/:slug/kit: video with chapters, materials and the written pattern. */
+/**
+ * /designs/:slug/kit: video with chapters, materials and the written pattern with a row
+ * tracker. `?request=<id>` (from the inbox) saves ticks to that order as well.
+ */
 export default function MakeKitPage() {
   const { slug } = useParams();
+  const [params] = useSearchParams();
+  const requestId = params.get('request');
   const { data: kit, isLoading, isError, error, refetch } = useGetMakeKitQuery(slug);
 
   if (isLoading) {
@@ -60,6 +66,11 @@ export default function MakeKitPage() {
     );
   }
 
+  return <Kit kit={kit} requestId={/^[a-f0-9]{24}$/.test(requestId ?? '') ? requestId : null} />;
+}
+
+function Kit({ kit, requestId }) {
+  const tracker = useRowTracker({ kit, requestId });
   const level = DIFFICULTY[kit.difficulty];
 
   return (
@@ -91,7 +102,7 @@ export default function MakeKitPage() {
             <Facts design={kit} />
           </div>
         </div>
-        <PatternView pattern={kit.pattern} terminology={kit.terminology} />
+        <PatternView pattern={kit.pattern} terminology={kit.terminology} tracker={tracker} />
       </div>
     </>
   );

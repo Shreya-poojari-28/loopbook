@@ -1,5 +1,6 @@
 import { combineReducers, configureStore, createListenerMiddleware } from '@reduxjs/toolkit';
 import authReducer, { credentialsReceived, signedOut } from '@/features/auth/authSlice.js';
+import trackerReducer, { saveTracker } from '@/features/kit/trackerSlice.js';
 import { savePreference } from '@/theme/theme.js';
 import { api } from './api.js';
 import { rememberAdminSessionEnd, rememberSessionHint } from './session.js';
@@ -8,6 +9,7 @@ import uiReducer, { themePreferenceChanged } from './uiSlice.js';
 const rootReducer = combineReducers({
   auth: authReducer,
   ui: uiReducer,
+  tracker: trackerReducer,
   [api.reducerPath]: api.reducer,
 });
 
@@ -26,6 +28,11 @@ function sideEffects() {
       rememberSessionHint(false);
       rememberAdminSessionEnd(null);
     },
+  });
+  // Ticked rows survive reloads and going offline.
+  listener.startListening({
+    predicate: (action) => action.type.startsWith('tracker/'),
+    effect: (_action, { getState }) => saveTracker(getState().tracker.byKey),
   });
   listener.startListening({
     actionCreator: themePreferenceChanged,

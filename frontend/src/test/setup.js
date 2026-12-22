@@ -2,7 +2,11 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vitest';
 
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  // Saved ticks, theme and session hints must not leak into the next test.
+  if (typeof localStorage !== 'undefined') localStorage.clear();
+});
 
 // Lazy pages load their chunks on first use, which can take over a second when every
 // test file runs at once.
