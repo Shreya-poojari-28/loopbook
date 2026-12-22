@@ -23,6 +23,14 @@ export const designsApi = api.injectEndpoints({
       query: (slug) => `/designs/${encodeURIComponent(slug)}`,
       providesTags: (result) => (result ? [{ type: 'Design', id: result.id }] : []),
     }),
+    /**
+     * Make kit: video (youtubeId + chapters in seconds), full pattern, materials.
+     * 403 PATTERN_PRIVATE when the maker keeps it to themselves.
+     */
+    getMakeKit: build.query({
+      query: (slug) => `/designs/${encodeURIComponent(slug)}/kit`,
+      providesTags: (result) => (result ? [{ type: 'Design', id: result.id }] : []),
+    }),
     listCategories: build.query({
       query: () => '/categories',
       providesTags: [{ type: 'Category', id: 'LIST' }],
@@ -31,4 +39,9 @@ export const designsApi = api.injectEndpoints({
   }),
 });
 
-export const { useListDesignsQuery, useGetDesignQuery, useListCategoriesQuery } = designsApi;
+export const {
+  useListDesignsQuery,
+  useGetDesignQuery,
+  useGetMakeKitQuery,
+  useListCategoriesQuery,
+} = designsApi;

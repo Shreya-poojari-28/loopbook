@@ -113,11 +113,15 @@ describe('design page', () => {
     );
   });
 
-  it('lets admins edit library designs', async () => {
+  it('lets admins edit library designs and open the make kit', async () => {
     renderApp('/designs/little-bee', as({ id: 'a1', name: 'Admin', role: 'admin' }));
     expect(await screen.findByRole('link', { name: 'Edit design' })).toHaveAttribute(
       'href',
       '/admin/designs/d1/edit',
+    );
+    expect(screen.getByRole('link', { name: 'Open make kit' })).toHaveAttribute(
+      'href',
+      '/designs/little-bee/kit',
     );
   });
 

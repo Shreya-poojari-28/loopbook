@@ -4,51 +4,9 @@ import { DESIGN_STATUS, DIFFICULTY } from '@/components/ui/chipLabels.js';
 import { useAuth } from '@/features/auth/useAuth.js';
 import NotFoundPage from '@/pages/NotFoundPage.jsx';
 import { DesignActions } from './DesignActions.jsx';
+import { Facts, Materials } from './DesignFacts.jsx';
 import { useGetDesignQuery } from './designsApi.js';
 import { ImageCarousel } from './ImageCarousel.jsx';
-
-const formatHours = (h) =>
-  h == null ? null : h < 1 ? `About ${Math.round(h * 60)} minutes` : `About ${h} hours`;
-
-function Facts({ design }) {
-  const rows = [
-    ['Yarn weight', design.yarnWeight],
-    ['Hook', design.hookSize],
-    ['Time', formatHours(design.estimatedHours)],
-    ['Finished size', design.finishedSize],
-    ['Terms', design.terminology && `${design.terminology} crochet terms`],
-  ].filter(([, v]) => v);
-  if (!rows.length) return null;
-  return (
-    <dl className="grid grid-cols-[max-content_1fr] gap-x-5 gap-y-2 text-[14.5px]">
-      {rows.map(([k, v]) => (
-        <div key={k} className="contents">
-          <dt className="text-muted">{k}</dt>
-          <dd>{v}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-function Materials({ items }) {
-  if (!items?.length) return null;
-  return (
-    <section aria-labelledby="materials" className="grid gap-2">
-      <h2 id="materials" className="text-[1.05rem]">
-        Materials
-      </h2>
-      <ul className="grid gap-1.5 text-[14.5px]">
-        {items.map((m) => (
-          <li key={m.item} className="flex justify-between gap-4 border-b border-line pb-1.5">
-            <span>{m.item}</span>
-            {m.quantity && <span className="shrink-0 text-muted">{m.quantity}</span>}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
 
 /** What the make kit holds, for people who can open it. */
 function KitPreview({ kit }) {

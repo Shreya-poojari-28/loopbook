@@ -21,7 +21,7 @@ function CopyLinkButton() {
  * What the viewer can do with a design:
  * - crocheters: open the make kit (unless the pattern is private) and offer it in their shop;
  *   the maker of an original edits it instead
- * - admins: edit library designs
+ * - admins: edit library designs (or review originals) and open any make kit
  * - customers and guests: designs are ordered from a crocheter's shop link, so explain that
  */
 export function DesignActions({ design, user }) {
@@ -74,6 +74,9 @@ export function DesignActions({ design, user }) {
             Edit design
           </Button>
         )}
+        <Button as={Link} to={`/designs/${design.slug}/kit`}>
+          Open make kit
+        </Button>
         <CopyLinkButton />
       </div>
     );

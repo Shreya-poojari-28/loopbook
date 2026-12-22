@@ -1,0 +1,10 @@
+/**
+ * Privacy-enhanced embed (no YouTube cookies until the viewer presses play).
+ * `start` in seconds; `autoplay` only after the viewer picked a chapter.
+ */
+export function embedUrl(youtubeId, { start = 0, autoplay = false } = {}) {
+  const params = new URLSearchParams({ rel: '0', modestbranding: '1' });
+  if (start > 0) params.set('start', String(Math.floor(start)));
+  if (autoplay) params.set('autoplay', '1');
+  return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtubeId)}?${params}`;
+}

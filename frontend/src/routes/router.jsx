@@ -5,7 +5,7 @@ import AppLayout from '@/layouts/AppLayout.jsx';
 import NotFoundPage from '@/pages/NotFoundPage.jsx';
 import RouteErrorPage from '@/pages/RouteErrorPage.jsx';
 import { adminRoutes } from './adminRoutes.jsx';
-import { crocheterRoutes } from './crocheterRoutes.jsx';
+import { crocheterRoutes, makerRoutes } from './crocheterRoutes.jsx';
 import { signedInRoutes } from './customerRoutes.jsx';
 import { AdminRoute, ProtectedRoute, RoleRoute } from './guards.jsx';
 import { publicRoutes } from './publicRoutes.jsx';
@@ -26,6 +26,10 @@ export const routes = [
             element: <ProtectedRoute />,
             children: [
               ...signedInRoutes,
+              {
+                element: <RoleRoute roles={[ROLES.crocheter, ROLES.admin]} />,
+                children: makerRoutes,
+              },
               {
                 element: <RoleRoute roles={[ROLES.crocheter]} />,
                 children: crocheterRoutes,
