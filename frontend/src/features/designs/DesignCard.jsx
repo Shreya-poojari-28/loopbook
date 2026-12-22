@@ -8,16 +8,20 @@ const hours = (h) => (h == null ? null : h < 1 ? `${Math.round(h * 60)} min` : `
 
 /**
  * Gallery card: cover, title, difficulty or "Original by", category and time.
- * In a shop, `offer` ({ price, deliveryDays }) adds the crocheter's price, and `linkState`
- * tells the design page where the reader came from.
+ * In a shop, `offer` ({ price, deliveryDays }) adds the crocheter's price, and `shopHandle`
+ * opens the design in that shop (with its price and request button).
  */
-export function DesignCard({ design, eager = false, librarySearch = '', offer, linkState }) {
+export function DesignCard({ design, eager = false, librarySearch = '', offer, shopHandle }) {
   const level = DIFFICULTY[design.difficulty];
   const time = hours(design.estimatedHours);
   return (
     <Link
-      to={`/designs/${design.slug}`}
-      state={linkState ?? (librarySearch ? { librarySearch } : undefined)}
+      to={
+        shopHandle
+          ? `/designs/${design.slug}?shop=${encodeURIComponent(shopHandle)}`
+          : `/designs/${design.slug}`
+      }
+      state={librarySearch ? { librarySearch } : undefined}
       className="group flex flex-col overflow-hidden rounded-card border border-line bg-surface text-ink no-underline hover:border-accent focus-visible:border-accent"
     >
       <div className="aspect-[4/3] bg-sunk">

@@ -97,7 +97,7 @@ describe('ShopPage', () => {
 
     const designs = within(screen.getByRole('region', { name: 'Designs' }));
     const bee = designs.getByRole('link', { name: /Little Bee/ });
-    expect(bee).toHaveAttribute('href', '/designs/little-bee');
+    expect(bee).toHaveAttribute('href', '/designs/little-bee?shop=meera-loops');
     expect(within(bee).getByText('₹449')).toBeInTheDocument();
     expect(within(bee).getByText('Ready in 6 days')).toBeInTheDocument();
     const lotus = designs.getByRole('link', { name: /Lotus Keychain/ });

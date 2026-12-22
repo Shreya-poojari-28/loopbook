@@ -135,7 +135,6 @@ export default function ShopPage() {
   }
 
   const maker = firstName(shop.displayName);
-  const fromShop = { fromShop: { handle: shop.handle, name: shop.displayName } };
   const empty = shop.designs.length === 0;
 
   return (
@@ -161,7 +160,7 @@ export default function ShopPage() {
                   design={d}
                   eager={i < 4}
                   offer={{ price: d.price, deliveryDays: d.deliveryDays }}
-                  linkState={fromShop}
+                  shopHandle={shop.handle}
                 />
               </li>
             ))}
