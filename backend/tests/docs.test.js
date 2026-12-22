@@ -77,6 +77,7 @@ describe('API docs', () => {
     const fill = (path) =>
       path
         .replace('{id}', '0123456789abcdef01234567')
+        .replace('{designId}', '0123456789abcdef01234567')
         .replace('{slug}', 'no-such-design')
         .replace('{handle}', 'no-such-shop')
         .replace('{code}', 'rq-1-abcdefgh');

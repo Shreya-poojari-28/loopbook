@@ -8,6 +8,8 @@ const AuthPage = lazyPage(() => import('@/features/auth/AuthPage.jsx'));
 const DesignLibraryPage = lazyPage(() => import('@/features/designs/DesignLibraryPage.jsx'));
 const DesignPage = lazyPage(() => import('@/features/designs/DesignPage.jsx'));
 const AdminLoginPage = lazyPage(() => import('@/features/auth/AdminLoginPage.jsx'));
+const ShopPage = lazyPage(() => import('@/features/shops/ShopPage.jsx'));
+const TrackPage = lazyPage(() => import('@/features/requests/TrackPage.jsx'));
 
 /** Anyone, signed in or not. */
 export const publicRoutes = [
@@ -23,10 +25,10 @@ export const publicRoutes = [
   },
   // Not linked from anywhere; see DESIGN.md "Keeping the admin site hidden".
   { path: 'admin/login', element: <AdminLoginPage /> },
-  { path: 'c/:handle', element: <PlaceholderPage title="Shop" ticket="FE-17" /> },
+  { path: 'c/:handle', element: <ShopPage /> },
   {
     path: 'c/:handle/custom',
     element: <PlaceholderPage title="Request something custom" ticket="FE-20" />,
   },
-  { path: 'track/:code', element: <PlaceholderPage title="Your request" ticket="FE-19" /> },
+  { path: 'track/:code', element: <TrackPage /> },
 ];

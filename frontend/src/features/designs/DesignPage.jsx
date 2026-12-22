@@ -1,7 +1,9 @@
-import { Link, useLocation, useParams } from 'react-router';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router';
 import { Alert, Button, Chip, Spinner } from '@/components/ui/index.js';
 import { DESIGN_STATUS, DIFFICULTY } from '@/components/ui/chipLabels.js';
 import { useAuth } from '@/features/auth/useAuth.js';
+import { ShopOffer } from '@/features/requests/ShopOffer.jsx';
+import { useGetShopQuery } from '@/features/shops/shopsApi.js';
 import NotFoundPage from '@/pages/NotFoundPage.jsx';
 import { DesignActions } from './DesignActions.jsx';
 import { Facts, Materials } from './DesignFacts.jsx';
@@ -32,8 +34,16 @@ function KitPreview({ kit }) {
   );
 }
 
-function BackLink() {
+function BackLink({ shop }) {
   const { state } = useLocation();
+  // Opened from a crocheter's shop: go back there, not to the library.
+  if (shop) {
+    return (
+      <Button as={Link} to={`/c/${encodeURIComponent(shop.handle)}`} size="sm" className="mb-5">
+        ← {shop.displayName}
+      </Button>
+    );
+  }
   // Cards pass the library's filters along, so going back keeps them.
   const search = typeof state?.librarySearch === 'string' ? state.librarySearch : '';
   return (
@@ -48,6 +58,12 @@ export default function DesignPage() {
   const { slug } = useParams();
   const { user } = useAuth();
   const { data: design, isLoading, isError, error, refetch } = useGetDesignQuery(slug);
+  // ?shop=handle: opened from that crocheter's shop. If the shop doesn't (or no longer)
+  // offer this design, the page is just the library page.
+  const handle = useSearchParams()[0].get('shop');
+  const { data: shopData } = useGetShopQuery(handle, { skip: !handle });
+  const shop = shopData && handle ? shopData : null;
+  const offer = shop && design ? shop.designs.find((d) => d.id === design.id) : null;
 
   if (isLoading) {
     return (
@@ -60,7 +76,7 @@ export default function DesignPage() {
   if (isError) {
     return (
       <>
-        <BackLink />
+        <BackLink shop={shop} />
         <Alert>
           <span className="flex flex-wrap items-center justify-between gap-3">
             {error?.message ?? 'Something went wrong.'}
@@ -81,7 +97,7 @@ export default function DesignPage() {
     <>
       <title>{`${design.title} · Loopbook`}</title>
       <meta name="description" content={design.description?.slice(0, 160)} />
-      <BackLink />
+      <BackLink shop={shop} />
       <article className="grid items-start gap-8 md:grid-cols-[minmax(0,520px)_1fr]">
         <ImageCarousel images={design.images ?? []} title={design.title} />
 
@@ -112,7 +128,11 @@ export default function DesignPage() {
           <Facts design={design} />
           <Materials items={design.materials} />
           {canMake && design.kit && <KitPreview kit={design.kit} />}
-          <DesignActions design={design} user={user} />
+          {offer && <ShopOffer shop={shop} offer={offer} design={design} />}
+          {/* Customers in a shop only need the request button. */}
+          {!(offer && user?.role !== 'crocheter' && user?.role !== 'admin') && (
+            <DesignActions design={design} user={user} />
+          )}
 
           {design.tags?.length > 0 && (
             <ul aria-label="Tags" className="flex flex-wrap gap-1.5">

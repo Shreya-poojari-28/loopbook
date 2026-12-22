@@ -35,6 +35,7 @@ import {
 } from '../validators/request.validators.js';
 import { reviewDecisionSchema, reviewListQuery } from '../validators/review.validators.js';
 import { offeringsSchema, updateShopSchema } from '../validators/shop.validators.js';
+import { listFavouritesQuery } from '../validators/user.validators.js';
 
 /** Zod → JSON Schema (OpenAPI 3.1 uses JSON Schema 2020-12 as is). */
 function schema(zodSchema) {
@@ -68,6 +69,7 @@ const path = (name, description, extra = {}) => ({
 });
 const ID = path('id', 'Database id', { pattern: '^[a-f0-9]{24}$' });
 const SLUG = path('slug', 'Design slug, e.g. little-bee-amigurumi');
+const DESIGN_ID = path('designId', 'Design id', { pattern: '^[a-f0-9]{24}$' });
 const HANDLE = path('handle', 'Shop handle, e.g. meera-loops');
 
 const ref = (name) => ({ $ref: `#/components/responses/${name}` });
@@ -457,6 +459,52 @@ function publicPaths() {
       }),
     },
 
+    // ---------- Favourites ----------
+    '/users/me/favourites': {
+      get: op({
+        tag: 'Favourites',
+        summary: 'My saved designs',
+        roles: 'signed in',
+        description:
+          'Design cards, most recently saved first. Drafts and hidden designs are left out (they stay saved and come back if published again). GET /auth/me also lists the ids of every saved design.',
+        params: query(listFavouritesQuery),
+        responses: {
+          ...ok('Design cards; meta has page, limit, total, pages'),
+          ...errors.validation,
+          ...errors.auth,
+        },
+      }),
+    },
+    '/users/me/favourites/{designId}': {
+      post: op({
+        tag: 'Favourites',
+        summary: 'Save a design',
+        roles: 'signed in',
+        description:
+          'Only published designs can be saved. Saving one that is already saved changes nothing. 409 FAVOURITES_FULL after 500 saved designs.',
+        params: [DESIGN_ID],
+        responses: {
+          ...ok("{ designId, saved: true, favourites } (the design's new count)"),
+          ...errors.validation,
+          ...errors.auth,
+          ...errors.notFound,
+          ...errors.conflict,
+        },
+      }),
+      delete: op({
+        tag: 'Favourites',
+        summary: 'Remove a saved design',
+        roles: 'signed in',
+        description: 'Removing a design that is not saved changes nothing.',
+        params: [DESIGN_ID],
+        responses: {
+          ...ok('{ designId, saved: false, favourites }'),
+          ...errors.validation,
+          ...errors.auth,
+        },
+      }),
+    },
+
     // ---------- Inbox ----------
     '/requests/inbox': {
       get: op({
@@ -675,6 +723,7 @@ export function buildOpenApi({ includeHidden = false, serverUrl = '/api/v1' } = 
       { name: 'Shops' },
       { name: 'Requests', description: 'Ordering without an account, and tracking' },
       { name: 'Inbox', description: "A crocheter's requests" },
+      { name: 'Favourites', description: 'Saved designs, for any signed-in account' },
       ...(includeHidden
         ? [{ name: 'Admin (hidden)', description: 'Not in the production docs' }]
         : []),
