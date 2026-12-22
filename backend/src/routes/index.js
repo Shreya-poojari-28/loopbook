@@ -9,6 +9,7 @@ import requestRoutes from './request.routes.js';
 import shopRoutes from './shop.routes.js';
 import trackRoutes from './track.routes.js';
 import uploadRoutes from './upload.routes.js';
+import userRoutes from './user.routes.js';
 
 const router = Router();
 
@@ -20,6 +21,7 @@ router.use('/uploads', uploadRoutes);
 router.use('/shops', shopRoutes);
 router.use('/track', trackRoutes);
 router.use('/requests', requestRoutes);
+router.use('/users', userRoutes);
 router.use('/admin', adminRoutes);
 
 export default router;
