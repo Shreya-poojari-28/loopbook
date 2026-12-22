@@ -1,9 +1,38 @@
+import { useMemo, useState } from 'react';
 import { RowToggle, TrackerBar } from './RowTracker.jsx';
+import { StitchText } from './StitchText.jsx';
+import { glossaryFor, loadTermsPreference, saveTermsPreference } from './terms.js';
 import { rowKey } from './trackerSlice.js';
 
-const TERMS = { US: 'US crochet terms', UK: 'UK crochet terms' };
+/** US / UK switch. The pattern is converted in the browser; the stored pattern never changes. */
+function TermsToggle({ written, shown, onChange }) {
+  return (
+    <div className="grid justify-items-end gap-1">
+      <div
+        role="group"
+        aria-label="Crochet terms"
+        className="flex rounded-full border border-line bg-sunk p-0.5 text-[13px] font-semibold"
+      >
+        {['US', 'UK'].map((t) => (
+          <button
+            key={t}
+            type="button"
+            aria-pressed={shown === t}
+            onClick={() => onChange(t)}
+            className="rounded-full px-3 py-1 text-muted aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-sm"
+          >
+            {t} terms
+          </button>
+        ))}
+      </div>
+      <p className="text-[12px] text-muted">
+        {shown === written ? `Written in ${written} terms` : `Converted from ${written} terms`}
+      </p>
+    </div>
+  );
+}
 
-function Section({ section, index, tracker }) {
+function Section({ section, index, tracker, terms }) {
   const headingId = `pattern-section-${index}`;
   const count = tracker?.summary.sections[index];
   return (
@@ -29,6 +58,7 @@ function Section({ section, index, tracker }) {
             >
               <RowToggle
                 row={row}
+                text={<StitchText text={row.text} {...terms} />}
                 done={tracker.done.has(rowKey(section, row))}
                 disabled={!tracker.ready}
                 onToggle={() => tracker.toggle(rowKey(section, row))}
@@ -49,8 +79,22 @@ function Section({ section, index, tracker }) {
  */
 export function PatternView({ pattern, terminology, tracker }) {
   const sections = pattern?.sections ?? [];
-  const abbreviations = pattern?.abbreviations ?? [];
   const rows = sections.reduce((n, s) => n + s.rows.length, 0);
+  const written = terminology === 'UK' ? 'UK' : 'US';
+  const [shown, setShown] = useState(() => loadTermsPreference() ?? written);
+  const choose = (t) => {
+    setShown(t);
+    saveTermsPreference(t);
+  };
+  const own = useMemo(
+    () =>
+      Object.fromEntries(
+        (pattern?.abbreviations ?? []).map((a) => [a.code.toLowerCase(), a.meaning]),
+      ),
+    [pattern],
+  );
+  const terms = { from: written, to: shown, own };
+  const glossary = useMemo(() => glossaryFor(pattern, written, shown), [pattern, written, shown]);
 
   return (
     <section
@@ -61,7 +105,7 @@ export function PatternView({ pattern, terminology, tracker }) {
         <h2 id="pattern" className="text-[1.15rem]">
           Written pattern
         </h2>
-        {terminology && <span className="text-[13px] text-muted">{TERMS[terminology]}</span>}
+        {rows > 0 && <TermsToggle written={written} shown={shown} onChange={choose} />}
       </div>
 
       {rows === 0 ? (
@@ -72,22 +116,29 @@ export function PatternView({ pattern, terminology, tracker }) {
         <>
           <TrackerBar tracker={tracker} />
           {sections.map((s, i) => (
-            <Section key={`${i}-${s.title}`} section={s} index={i} tracker={tracker} />
+            <Section
+              key={`${i}-${s.title}`}
+              section={s}
+              index={i}
+              tracker={tracker}
+              terms={terms}
+            />
           ))}
           <p className="text-[12.5px] text-muted">
-            Tap a row to tick it off. Numbers in brackets are the stitch count at the end of the
-            row.
+            Tap a row to tick it off. Tap or point at an underlined stitch to see what it means.
+            Numbers in brackets are the stitch count at the end of the row.
           </p>
         </>
       )}
 
-      {abbreviations.length > 0 && (
+      {glossary.length > 0 && (
         <section aria-labelledby="abbreviations" className="grid gap-2">
           <h3 id="abbreviations" className="text-[1rem]">
-            Abbreviations
+            Abbreviations{' '}
+            <span className="text-[13px] font-normal text-muted">({shown} terms)</span>
           </h3>
           <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-[14px]">
-            {abbreviations.map((a) => (
+            {glossary.map((a) => (
               <div key={a.code} className="contents">
                 <dt className="font-mono font-semibold">{a.code}</dt>
                 <dd>{a.meaning}</dd>
@@ -102,7 +153,9 @@ export function PatternView({ pattern, terminology, tracker }) {
           <h3 id="notes" className="text-[1rem]">
             Notes
           </h3>
-          <p className="text-[14.5px] whitespace-pre-line">{pattern.notes}</p>
+          <p className="text-[14.5px] whitespace-pre-line">
+            <StitchText text={pattern.notes} {...terms} />
+          </p>
         </section>
       )}
     </section>

@@ -83,8 +83,8 @@ export function TrackerBar({ tracker }) {
   );
 }
 
-/** One pattern row as a toggle: tap to tick it off. */
-export function RowToggle({ row, done, disabled, onToggle }) {
+/** One pattern row as a toggle: tap to tick it off. `text`: the row text to show. */
+export function RowToggle({ row, text, done, disabled, onToggle }) {
   return (
     <button
       type="button"
@@ -108,7 +108,7 @@ export function RowToggle({ row, done, disabled, onToggle }) {
       </span>
       {/* Spaces keep the accessible name readable; grids ignore them for layout. */}{' '}
       <span className="font-mono text-[13px] text-muted">{row.label}</span>{' '}
-      <span className={cn(done && 'line-through decoration-muted/60')}>{row.text}</span>{' '}
+      <span className={cn(done && 'line-through decoration-muted/60')}>{text ?? row.text}</span>{' '}
       {row.stitchCount != null ? (
         <span className="font-mono text-[13px] text-muted tabular-nums">
           <span className="sr-only">Stitch count: </span>({row.stitchCount})

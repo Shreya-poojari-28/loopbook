@@ -103,10 +103,13 @@ describe('make kit page', () => {
     expect(rows).toHaveLength(2);
     expect(rows[0]).toHaveTextContent('R1 6 sc in magic ring Stitch count: (6)');
     expect(
-      within(pattern.getByRole('region', { name: 'Wings' })).getByText('ch 4, sl st to join'),
+      within(pattern.getByRole('region', { name: 'Wings' })).getByRole('button', {
+        name: /R1 ch 4, sl st to join/,
+      }),
     ).toBeInTheDocument();
-    expect(pattern.getByText('US crochet terms')).toBeInTheDocument();
-    const abbr = within(pattern.getByRole('region', { name: 'Abbreviations' }));
+    expect(pattern.getByRole('group', { name: 'Crochet terms' })).toBeInTheDocument();
+    expect(pattern.getByText('Written in US terms')).toBeInTheDocument();
+    const abbr = within(pattern.getByRole('region', { name: /Abbreviations/ }));
     expect(abbr.getByText('single crochet')).toBeInTheDocument();
     expect(pattern.getByText('Stuff firmly before closing.')).toBeInTheDocument();
   });
