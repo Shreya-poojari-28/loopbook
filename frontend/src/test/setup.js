@@ -1,8 +1,12 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vitest';
 
 afterEach(() => cleanup());
+
+// Lazy pages load their chunks on first use, which can take over a second when every
+// test file runs at once.
+configure({ asyncUtilTimeout: 3000 });
 
 // jsdom doesn't lay pages out, so it has no scrolling methods.
 if (typeof Element !== 'undefined' && !Element.prototype.scrollIntoView) {
@@ -18,4 +22,11 @@ if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.sho
     this.open = false;
     this.dispatchEvent(new Event('close'));
   };
+}
+
+// Object URLs for photo previews: jsdom has none, and the one Vitest adds can't read jsdom files.
+if (typeof document !== 'undefined') {
+  let n = 0;
+  URL.createObjectURL = () => `blob:test/${(n += 1)}`;
+  URL.revokeObjectURL = () => {};
 }

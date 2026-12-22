@@ -60,6 +60,9 @@ export function DesignForm({ design, defaultValues }) {
   const saving = createState.isLoading || updateState.isLoading;
   const [formError, setFormError] = useState(null);
   const [savingAs, setSavingAs] = useState(null);
+  // Saving while a photo is still uploading would leave it out.
+  const [uploading, setUploading] = useState(false);
+  const blocked = saving || uploading;
   const allowLeave = useRef(false);
 
   const form = useForm({
@@ -138,6 +141,7 @@ export function DesignForm({ design, defaultValues }) {
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
+          if (blocked) return;
           submitAs(hidden || !published ? 'draft' : 'published');
         }}
         className="grid gap-5"
@@ -257,7 +261,7 @@ export function DesignForm({ design, defaultValues }) {
           title="Photos"
           description={`Up to ${LIMITS.images}. The first one is the cover. Publishing needs at least one.`}
         >
-          <PhotoList />
+          <PhotoList onUploadingChange={setUploading} />
         </Panel>
 
         <Panel title="Materials" description="What a crocheter needs besides the hook.">
@@ -366,17 +370,25 @@ export function DesignForm({ design, defaultValues }) {
 
         <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center justify-end gap-2 border-t border-line bg-bg/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-card sm:border">
           <p className="mr-auto text-[13px] text-muted" aria-live="polite">
-            {saving ? 'Saving…' : isDirty ? 'Unsaved changes' : isNew ? '' : 'All changes saved'}
+            {saving
+              ? 'Saving…'
+              : uploading
+                ? 'Waiting for photos to upload…'
+                : isDirty
+                  ? 'Unsaved changes'
+                  : isNew
+                    ? ''
+                    : 'All changes saved'}
           </p>
           {hidden ? (
-            <Button type="submit" variant="primary" loading={saving}>
+            <Button type="submit" variant="primary" loading={saving} disabled={uploading}>
               Save changes
             </Button>
           ) : published ? (
             <>
               <Button
                 loading={savingAs === 'draft'}
-                disabled={saving}
+                disabled={blocked}
                 onClick={() => submitAs('draft')}
               >
                 Move to drafts
@@ -384,7 +396,7 @@ export function DesignForm({ design, defaultValues }) {
               <Button
                 variant="primary"
                 loading={savingAs === 'published'}
-                disabled={saving}
+                disabled={blocked}
                 onClick={() => submitAs('published')}
               >
                 Save changes
@@ -394,7 +406,7 @@ export function DesignForm({ design, defaultValues }) {
             <>
               <Button
                 loading={savingAs === 'draft'}
-                disabled={saving}
+                disabled={blocked}
                 onClick={() => submitAs('draft')}
               >
                 Save draft
@@ -402,7 +414,7 @@ export function DesignForm({ design, defaultValues }) {
               <Button
                 variant="primary"
                 loading={savingAs === 'published'}
-                disabled={saving}
+                disabled={blocked}
                 onClick={() => submitAs('published')}
               >
                 Publish

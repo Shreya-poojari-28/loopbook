@@ -1,9 +1,9 @@
 import { z } from 'zod';
 import { formatTime, parseTime, parseYouTubeId } from './patternText.js';
 
-/** Same limits as the API (backend models/Design.js). */
+/** Same limits as the API (backend models/Design.js), except photos: 3 per design (FE-11). */
 export const LIMITS = Object.freeze({
-  images: 6,
+  images: 3,
   tags: 15,
   materials: 40,
   sections: 50,

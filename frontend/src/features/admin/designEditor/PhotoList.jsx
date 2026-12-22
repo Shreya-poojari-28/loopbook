@@ -1,25 +1,22 @@
 import { useFieldArray, useFormContext } from 'react-hook-form';
 import { Button } from '@/components/ui/index.js';
+import { ImageUploader } from '@/features/uploads/ImageUploader.jsx';
 import { imageUrl } from '@/utils/cloudinary.js';
+import { LIMITS } from './designForm.js';
 import { GroupError, MiniField } from './EditorParts.jsx';
 
 /**
- * The design's photos: alt text, cover choice and removal. Removed photos are deleted from
- * Cloudinary when the design is saved. Uploading new ones comes with the photo uploader (FE-11).
+ * The design's photos: upload, alt text, cover choice and removal. Removed photos are deleted
+ * from Cloudinary when the design is saved. `onUploadingChange(true)` while uploads run.
  */
-export function PhotoList() {
+export function PhotoList({ onUploadingChange }) {
   const { control } = useFormContext();
-  const { fields, move, remove } = useFieldArray({ control, name: 'images' });
+  const { fields, append, move, remove } = useFieldArray({ control, name: 'images' });
 
   return (
     <div className="grid gap-3">
-      {fields.length === 0 ? (
-        <p className="rounded-md border border-dashed border-field-line px-3 py-4 text-[13.5px] text-muted">
-          No photos yet. Uploading arrives with the photo uploader; until then you can save this as
-          a draft.
-        </p>
-      ) : (
-        <ul className="grid gap-3">
+      {fields.length > 0 && (
+        <ul className="grid gap-3" aria-label="Photos">
           {fields.map((photo, index) => (
             <li key={photo.id} className="grid grid-cols-[72px_minmax(0,1fr)] gap-3">
               <img
@@ -36,16 +33,26 @@ export function PhotoList() {
                 <MiniField
                   name={`images.${index}.alt`}
                   label={`Alt text for photo ${index + 1}`}
-                  placeholder="e.g. Mustard crochet bear with round ears"
+                  placeholder="Describe the photo, e.g. Mustard crochet bear with round ears"
                   maxLength={200}
                 />
                 <div className="flex flex-wrap gap-1">
                   {index > 0 && (
-                    <Button size="sm" variant="ghost" onClick={() => move(index, 0)}>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      aria-label={`Make photo ${index + 1} the cover`}
+                      onClick={() => move(index, 0)}
+                    >
                       Make cover
                     </Button>
                   )}
-                  <Button size="sm" variant="ghost" onClick={() => remove(index)}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    aria-label={`Remove photo ${index + 1}`}
+                    onClick={() => remove(index)}
+                  >
                     Remove
                   </Button>
                 </div>
@@ -54,6 +61,12 @@ export function PhotoList() {
           ))}
         </ul>
       )}
+      <ImageUploader
+        count={fields.length}
+        max={LIMITS.images}
+        onUploaded={(image) => append(image, { shouldFocus: false })}
+        onBusyChange={onUploadingChange}
+      />
       <GroupError name="images" />
     </div>
   );
