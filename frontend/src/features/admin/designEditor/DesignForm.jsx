@@ -1,10 +1,30 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useRef, useState } from 'react';
-import { FormProvider, get, useForm } from 'react-hook-form';
+import { FormProvider, get, useForm, useWatch } from 'react-hook-form';
 import { useBlocker, useNavigate } from 'react-router';
 import { useAppDispatch } from '@/app/hooks.js';
-import { Alert, Button, Input, Modal, Select, Textarea, useToast } from '@/components/ui/index.js';
+import {
+  Alert,
+  Button,
+  Checkbox,
+  Input,
+  Modal,
+  Select,
+  Textarea,
+  useToast,
+} from '@/components/ui/index.js';
 import { useListCategoriesQuery } from '@/features/designs/designsApi.js';
+import {
+  isShared,
+  originalFormSchema,
+  toOriginalValues,
+} from '@/features/originals/originalForm.js';
+import {
+  originalsApi,
+  useCreateMyDesignMutation,
+  useShareMyDesignMutation,
+  useUpdateMyDesignMutation,
+} from '@/features/originals/originalsApi.js';
 import {
   adminDesignsApi,
   useCreateDesignMutation,
@@ -18,6 +38,7 @@ import {
   TERMINOLOGY_OPTIONS,
   toFormValues,
 } from './designForm.js';
+import { ShareChoice } from '@/features/originals/ShareChoice.jsx';
 import { Panel } from './EditorParts.jsx';
 import { ListEditor } from './ListEditor.jsx';
 import { PatternEditor } from './PatternEditor.jsx';
@@ -43,11 +64,17 @@ function useLeaveGuard(dirty, allowLeave) {
   return blocker;
 }
 
+// API problems that aren't about one field of the form.
+const NOT_FIELDS = ['shop', 'offerings', 'status'];
+
 /**
- * The library design form. `design` is the saved design (stored shape) or null for a new one.
+ * The design form. `design` is the saved design (stored shape) or null for a new one.
  * Draft / publish is chosen by the button; hidden designs keep their status.
+ * `variant="original"`: a crocheter's own design (price, days, library sharing, pattern
+ * privacy; no link name or credit), saved through /designs/mine.
  */
-export function DesignForm({ design, defaultValues }) {
+export function DesignForm({ design, defaultValues, variant = 'library' }) {
+  const isOriginal = variant === 'original';
   const isNew = !design;
   const hidden = design?.status === 'hidden';
   const published = design?.status === 'published';
@@ -57,7 +84,15 @@ export function DesignForm({ design, defaultValues }) {
   const categories = useListCategoriesQuery();
   const [createDesign, createState] = useCreateDesignMutation();
   const [updateDesign, updateState] = useUpdateDesignMutation();
-  const saving = createState.isLoading || updateState.isLoading;
+  const [createOriginal, createOriginalState] = useCreateMyDesignMutation();
+  const [updateOriginal, updateOriginalState] = useUpdateMyDesignMutation();
+  const [shareOriginal, shareState] = useShareMyDesignMutation();
+  const saving =
+    createState.isLoading ||
+    updateState.isLoading ||
+    createOriginalState.isLoading ||
+    updateOriginalState.isLoading ||
+    shareState.isLoading;
   const [formError, setFormError] = useState(null);
   const [savingAs, setSavingAs] = useState(null);
   // Saving while a photo is still uploading would leave it out.
@@ -66,7 +101,7 @@ export function DesignForm({ design, defaultValues }) {
   const allowLeave = useRef(false);
 
   const form = useForm({
-    resolver: zodResolver(designFormSchema),
+    resolver: zodResolver(isOriginal ? originalFormSchema : designFormSchema),
     defaultValues,
     mode: 'onTouched',
   });
@@ -76,13 +111,76 @@ export function DesignForm({ design, defaultValues }) {
     setValue,
     setError,
     reset,
+    control,
     formState: { errors, isDirty },
   } = form;
+  const share = useWatch({ control, name: 'share' });
+  const shared = isShared(design);
   const errorOf = (name) => get(errors, name)?.message;
   const blocker = useLeaveGuard(isDirty && !saving, allowLeave);
 
+  /** Saves an original, then sends it for review when sharing was chosen. */
+  const saveOriginal = async ({ share: choice, ...body }, status) => {
+    let saved = isNew
+      ? await createOriginal(body).unwrap()
+      : await updateOriginal({ id: design.id, body }).unwrap();
+    let message = isNew
+      ? status === 'published'
+        ? 'Design published in your shop'
+        : 'Draft saved'
+      : status === 'published'
+        ? published
+          ? 'Changes saved'
+          : 'Design published in your shop'
+        : published
+          ? 'Moved to drafts. It’s out of your shop for now.'
+          : 'Draft saved';
+    if (choice === 'library' && !isShared(saved)) {
+      if (saved.status === 'published') {
+        try {
+          saved = await shareOriginal({ id: saved.id }).unwrap();
+          message = `${message}. Sent to the admin for review.`;
+        } catch (err) {
+          toast(err?.message ?? 'Couldn’t send it for review. Try again.', { tone: 'error' });
+        }
+      } else {
+        message = `${message}. It goes to the library review once you publish it.`;
+      }
+    }
+    dispatch(originalsApi.util.upsertQueryData('getMyDesign', saved.id, saved));
+    toast(message);
+    if (isNew) {
+      allowLeave.current = true;
+      navigate(`/shop/designs/${saved.id}/edit`, { replace: true });
+      return;
+    }
+    reset({ ...toOriginalValues(saved), share: isShared(saved) ? 'library' : choice });
+  };
+
   const save = async (body, status) => {
     setFormError(null);
+    if (isOriginal) {
+      try {
+        await saveOriginal(body, status);
+      } catch (error) {
+        const entries = Object.entries(error?.fields ?? {});
+        const general = entries.filter(([key]) => NOT_FIELDS.includes(key));
+        const onFields = entries.filter(([key]) => !NOT_FIELDS.includes(key));
+        for (const [key, message] of onFields) {
+          setError(formPathFor(key), { type: 'server', message: upperFirst(message) });
+        }
+        setFormError(
+          general.length
+            ? general.map(([, m]) => upperFirst(m)).join('. ')
+            : onFields.length
+              ? 'Couldn’t save. Check the fields marked in red.'
+              : (error?.message ?? 'Couldn’t save the design. Try again.'),
+        );
+      } finally {
+        setSavingAs(null);
+      }
+      return;
+    }
     if (hidden) delete body.status; // only Unhide changes a hidden design's status
     try {
       if (isNew) {
@@ -242,20 +340,64 @@ export function DesignForm({ design, defaultValues }) {
               error={errorOf('tags')}
               {...register('tags')}
             />
-            <Input
-              label="Link name"
-              optional
-              hint={
-                isNew
-                  ? 'Leave empty to make one from the title.'
-                  : 'Changing it breaks links people already have.'
-              }
-              placeholder="honey-bear"
-              error={errorOf('slug')}
-              {...register('slug')}
-            />
+            {!isOriginal && (
+              <Input
+                label="Link name"
+                optional
+                hint={
+                  isNew
+                    ? 'Leave empty to make one from the title.'
+                    : 'Changing it breaks links people already have.'
+                }
+                placeholder="honey-bear"
+                error={errorOf('slug')}
+                {...register('slug')}
+              />
+            )}
           </div>
         </Panel>
+
+        {isOriginal && (
+          <Panel
+            title="In your shop"
+            description="Your price and who can see the design. It shows with an “Original by you” badge."
+          >
+            <div className="grid items-start gap-4 sm:grid-cols-2">
+              <Input
+                label="Your price (₹)"
+                required
+                inputMode="numeric"
+                placeholder="e.g. 699"
+                error={errorOf('price')}
+                {...register('price')}
+              />
+              <Input
+                label="Days to make"
+                required
+                inputMode="numeric"
+                placeholder="e.g. 5"
+                error={errorOf('deliveryDays')}
+                {...register('deliveryDays')}
+              />
+            </div>
+            <ShareChoice design={design} register={register} />
+            {share === 'library' || shared ? (
+              <Checkbox
+                label="Keep my video and pattern private"
+                hint="Designs in the library show their video and pattern to the crocheters who make them."
+                disabled
+                checked={false}
+                readOnly
+              />
+            ) : (
+              <Checkbox
+                label="Keep my video and pattern private"
+                hint="Only you see them in the make kit. Customers see the photos and details either way."
+                {...register('patternPrivate')}
+              />
+            )}
+          </Panel>
+        )}
 
         <Panel
           title="Photos"
@@ -309,24 +451,26 @@ export function DesignForm({ design, defaultValues }) {
               ]}
             />
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Input
-              label="Credit"
-              optional
-              hint="Who made the video, if it isn’t yours."
-              placeholder="@LoopLane"
-              error={errorOf('credit.name')}
-              {...register('credit.name')}
-            />
-            <Input
-              label="Credit link"
-              optional
-              inputMode="url"
-              placeholder="https://youtube.com/@…"
-              error={errorOf('credit.url')}
-              {...register('credit.url')}
-            />
-          </div>
+          {!isOriginal && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input
+                label="Credit"
+                optional
+                hint="Who made the video, if it isn’t yours."
+                placeholder="@LoopLane"
+                error={errorOf('credit.name')}
+                {...register('credit.name')}
+              />
+              <Input
+                label="Credit link"
+                optional
+                inputMode="url"
+                placeholder="https://youtube.com/@…"
+                error={errorOf('credit.url')}
+                {...register('credit.url')}
+              />
+            </div>
+          )}
         </Panel>
 
         <Panel

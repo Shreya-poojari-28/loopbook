@@ -148,7 +148,7 @@ export const splitTags = (value) => [
   ),
 ];
 
-const fields = z.object({
+export const fields = z.object({
   title: text(100).min(1, 'Give the design a title'),
   slug: z
     .string()
@@ -189,7 +189,7 @@ const fields = z.object({
 });
 
 /** Checks that need more than one field (half-filled list rows, video times, publishing). */
-function checkTogether(v, ctx) {
+export function checkTogether(v, ctx) {
   const issue = (path, message) => ctx.addIssue({ code: 'custom', path, message });
 
   const tags = splitTags(v.tags);
@@ -261,7 +261,7 @@ function checkTogether(v, ctx) {
 const optional = (value) => (value === '' ? undefined : value);
 
 /** Valid form values → the API body for POST / PATCH /designs. Empty list rows are dropped. */
-function toApiBody(v) {
+export function toApiBody(v) {
   const youtube = v.video.youtube.trim();
   return {
     title: v.title,

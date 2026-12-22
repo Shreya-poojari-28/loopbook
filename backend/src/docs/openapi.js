@@ -291,7 +291,7 @@ function publicPaths() {
         summary: 'Add an original design',
         roles: 'crocheter',
         description:
-          'Live in your shop at once (unless saved as a draft), with the given price and delivery days. The pattern stays private.',
+          'Live in your shop at once (unless saved as a draft), with the given price and delivery days. The video and pattern stay private unless patternPrivate is false.',
         body: json(createOriginalSchema),
         responses: { ...ok('Created', 201), ...errors.validation, ...errors.role },
       }),
@@ -308,7 +308,8 @@ function publicPaths() {
         tag: 'My designs',
         summary: 'Edit my design',
         roles: 'crocheter',
-        description: 'Editing a design shared with the library sends it back for review.',
+        description:
+          'Editing a design shared with the library sends it back for review (changing only status or patternPrivate does not). Library designs cannot make their pattern private.',
         params: [ID],
         body: json(updateOriginalSchema),
         responses: {

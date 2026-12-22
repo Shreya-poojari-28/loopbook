@@ -194,7 +194,7 @@ export const slugParams = z.object({
 
 // ---------- crocheters' original designs ----------
 
-/** Stored on the crocheter's shop offering, not on the design. */
+/** Price and delivery live on the shop offering; patternPrivate on the design. */
 const shopFields = {
   price: z
     .number({ error: (issue) => (issue.input === undefined ? 'Enter a price' : 'Enter a number') })
@@ -208,12 +208,15 @@ const shopFields = {
     .int('Use whole days')
     .min(1, 'At least 1 day')
     .max(365, 'At most 365 days'),
+  // Only the owner sees the video + pattern. Library designs always share them.
+  patternPrivate: z.boolean({ error: 'Choose true or false' }),
 };
 
 /** POST /designs/mine. Crocheters can't pick a slug; it comes from the title. Live by default. */
 export const createOriginalSchema = createDesignSchema.omit({ slug: true }).extend({
   ...shopFields,
   status: designFields.status.default('published'),
+  patternPrivate: shopFields.patternPrivate.default(true),
 });
 
 /** PATCH /designs/mine/:id */

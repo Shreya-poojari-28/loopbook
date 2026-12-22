@@ -85,7 +85,7 @@ export async function listMine(user) {
   const [designs, profile] = await Promise.all([
     Design.find({ owner: user._id })
       .select(
-        'title slug images category difficulty estimatedHours tags owner publishedAt status visibility review reviewReason hidden.reason hidden.at updatedAt',
+        'title slug images category difficulty estimatedHours tags owner publishedAt status visibility review reviewReason patternPrivate hidden.reason hidden.at updatedAt',
       )
       .slice('images', 1)
       .sort({ updatedAt: -1 })
@@ -101,6 +101,7 @@ export async function listMine(user) {
     visibility: d.visibility,
     review: d.review,
     reviewReason: d.reviewReason ?? null,
+    patternPrivate: Boolean(d.patternPrivate),
     hidden: d.hidden ? { reason: d.hidden.reason, at: d.hidden.at } : null,
     updatedAt: d.updatedAt,
     ...withOffering(d, profile),
@@ -123,14 +124,14 @@ export async function getMine(user, id) {
  */
 export async function createMine(user, body) {
   await requireShop(user);
-  const { price, deliveryDays, ...fields } = body;
+  const { price, deliveryDays, patternPrivate = true, ...fields } = body;
 
   const design = await buildDesign(fields, {
     createdBy: user._id,
     owner: user._id,
     visibility: 'shop',
     review: 'none',
-    patternPrivate: true,
+    patternPrivate,
   });
   let profile;
   try {
@@ -162,9 +163,18 @@ export async function updateMine(user, id, body) {
   );
   const fields = Object.fromEntries(Object.entries(body).filter(([k]) => !SHOP_FIELDS.includes(k)));
 
+  if (fields.patternPrivate === true && design.visibility === 'library') {
+    throw ApiError.validation({
+      patternPrivate:
+        'Designs shared with the library show their video and pattern to the crocheters who make them',
+    });
+  }
+
   let profile = await requireShop(user);
   if (Object.keys(fields).length) {
-    const contentChanged = Object.keys(fields).some((k) => k !== 'status');
+    const contentChanged = Object.keys(fields).some(
+      (k) => !['status', 'patternPrivate'].includes(k),
+    );
     if (contentChanged && design.visibility === 'library' && design.review !== 'none') {
       design.set({
         review: 'pending',
