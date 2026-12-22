@@ -10,6 +10,7 @@ import { z } from 'zod';
 
 import {
   actionsQuery,
+  adminDesignsQuery,
   hideSchema,
   roleSchema,
   statsQuery,
@@ -591,6 +592,16 @@ function hiddenPaths() {
           403: ref('Forbidden'),
           ...errors.conflict,
         },
+      }),
+    },
+    '/admin/designs': {
+      get: admin({
+        summary: 'All designs for the admin table',
+        description:
+          'Drafts, hidden designs and originals included. q searches title and slug; ' +
+          'status=review lists originals waiting for a decision.',
+        params: query(adminDesignsQuery),
+        responses: { ...ok('Designs; meta has paging'), ...errors.validation },
       }),
     },
     '/admin/designs/{id}': {

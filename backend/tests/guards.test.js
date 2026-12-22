@@ -80,6 +80,7 @@ describe('hidden admin area', () => {
     ['get', '/api/v1/admin/users'],
     ['get', '/api/v1/admin/reviews'],
     ['get', '/api/v1/admin/actions'],
+    ['get', '/api/v1/admin/designs'],
     ['get', '/api/v1/admin/designs/000000000000000000000000'],
     ['get', '/api/v1/admin/does-not-exist'],
   ];
@@ -98,7 +99,7 @@ describe('hidden admin area', () => {
 
   it('is open to admins', async () => {
     const admin = await makeUser('admin');
-    for (const [method, path] of adminRoutes.slice(0, 4)) {
+    for (const [method, path] of adminRoutes.slice(0, 5)) {
       assert.equal((await as(method, path, admin.auth)).status, 200, path);
     }
   });
@@ -117,6 +118,47 @@ describe('hidden admin area', () => {
     assert.deepEqual(data.video.chapters, [{ seconds: 134, label: 'Head' }]);
     assert.equal(data.pattern.sections[0].title, 'Body');
     await as('get', '/api/v1/admin/designs/000000000000000000000000', admin.auth).expect(404);
+  });
+
+  it('lists every design for admins, with search, status, source and paging', async () => {
+    const admin = await makeUser('admin');
+    const crocheter = await makeUser('crocheter');
+    const published = await makeDesign({ title: 'Honey Bear' });
+    const draft = await makeDesign({ title: 'Draft Bunny', status: 'draft' });
+    const original = await makeDesign({
+      title: 'Meera Bear',
+      owner: crocheter.user._id,
+      visibility: 'library',
+      review: 'pending',
+      patternPrivate: true,
+    });
+    await as('patch', `/api/v1/admin/designs/${draft._id}/hide`, admin.auth)
+      .send({ hidden: true, reason: 'Wrong photos for this design' })
+      .expect(200);
+
+    const all = await as('get', '/api/v1/admin/designs', admin.auth).expect(200);
+    assert.equal(all.body.meta.total, 3);
+    const row = all.body.data.find((d) => d.id === String(original._id));
+    assert.equal(row.owner.name, crocheter.user.name);
+    assert.equal(row.category.slug, 'test-cat');
+    assert.equal(row.review, 'pending');
+
+    const ids = async (qs) =>
+      (await as('get', `/api/v1/admin/designs?${qs}`, admin.auth).expect(200)).body.data.map(
+        (d) => d.id,
+      );
+    assert.deepEqual(await ids('q=bear&source=library'), [String(published._id)]);
+    assert.deepEqual(await ids('status=hidden'), [String(draft._id)]);
+    assert.deepEqual(await ids('status=review'), [String(original._id)]);
+    assert.equal(
+      (await as('get', '/api/v1/admin/designs?status=hidden', admin.auth)).body.data[0]
+        .hiddenReason,
+      'Wrong photos for this design',
+    );
+    const paged = await as('get', '/api/v1/admin/designs?limit=2&page=2', admin.auth).expect(200);
+    assert.equal(paged.body.data.length, 1);
+    assert.equal(paged.body.meta.pages, 2);
+    await as('get', '/api/v1/admin/designs?status=gone', admin.auth).expect(400);
   });
 
   it('admins can change a customer into a crocheter, never into an admin', async () => {

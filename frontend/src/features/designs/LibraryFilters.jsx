@@ -12,7 +12,12 @@ const pill = (on) =>
   );
 
 /** Search box. Keyed by the URL's search so back/forward refills it. */
-export function SearchBox({ value, onSearch }) {
+export function SearchBox({
+  value,
+  onSearch,
+  label = 'Search designs',
+  placeholder = 'Search bears, bags, granny squares…',
+}) {
   return (
     <form
       role="search"
@@ -28,8 +33,8 @@ export function SearchBox({ value, onSearch }) {
         type="search"
         defaultValue={value}
         maxLength={100}
-        placeholder="Search bears, bags, granny squares…"
-        aria-label="Search designs"
+        placeholder={placeholder}
+        aria-label={label}
         enterKeyHint="search"
         className={cn(controlClass, 'flex-1')}
       />

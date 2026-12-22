@@ -30,6 +30,19 @@ export const usersQuery = z.object({
   limit,
 });
 
+/** Status chips on the admin designs table. "review" = originals waiting for a decision. */
+export const ADMIN_DESIGN_STATUSES = Object.freeze(['draft', 'published', 'hidden', 'review']);
+
+export const adminDesignsQuery = z.object({
+  q: optional(z.string().trim().max(100, 'Search is too long')),
+  status: optional(
+    z.enum(ADMIN_DESIGN_STATUSES, { error: `Use ${ADMIN_DESIGN_STATUSES.join(', ')}` }),
+  ),
+  source: optional(z.enum(['library', 'original'], { error: 'Use library or original' })),
+  page,
+  limit,
+});
+
 export const roleSchema = z.object({
   role: z.enum(['customer', 'crocheter'], { error: 'Choose customer or crocheter' }),
 });

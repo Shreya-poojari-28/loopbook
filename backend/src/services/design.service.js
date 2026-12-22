@@ -51,6 +51,61 @@ export async function getDesignForEditing(id) {
   return design;
 }
 
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * GET /admin/designs: every design (drafts, hidden, originals), newest change first.
+ * `q` matches title or slug; `status` is draft / published / hidden or review (pending
+ * originals); `source` is library (admin uploads) or original (a crocheter's).
+ */
+export async function listAdminDesigns({ q, status, source, page, limit }) {
+  const filter = {
+    ...(status === 'review' ? { review: 'pending' } : status ? { status } : {}),
+    ...(source === 'library'
+      ? { owner: null }
+      : source === 'original'
+        ? { owner: { $ne: null } }
+        : {}),
+    ...(q
+      ? {
+          $or: [
+            { title: new RegExp(escapeRegex(q), 'i') },
+            { slug: new RegExp(escapeRegex(q), 'i') },
+          ],
+        }
+      : {}),
+  };
+  const [designs, total] = await Promise.all([
+    Design.find(filter)
+      .select('title slug status visibility review images category owner video hidden updatedAt')
+      .populate('category', 'name slug')
+      .populate('owner', 'name')
+      .sort({ updatedAt: -1, _id: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .lean(),
+    Design.countDocuments(filter),
+  ]);
+
+  return {
+    items: designs.map((d) => ({
+      id: String(d._id),
+      title: d.title,
+      slug: d.slug,
+      status: d.status,
+      visibility: d.visibility,
+      review: d.review,
+      cover: d.images?.[0] ? { url: d.images[0].url, alt: d.images[0].alt } : null,
+      category: d.category ? { name: d.category.name, slug: d.category.slug } : null,
+      owner: d.owner ? { id: String(d.owner._id), name: d.owner.name } : null,
+      hasVideo: Boolean(d.video?.youtubeId),
+      hiddenReason: d.hidden?.reason ?? null,
+      updatedAt: d.updatedAt,
+    })),
+    meta: { page, limit, total, pages: Math.ceil(total / limit) },
+  };
+}
+
 /** POST /designs: a new library design. The slug comes from the title unless one is given. */
 export async function createDesign(admin, body) {
   return buildDesign(body, { createdBy: admin._id, owner: null });

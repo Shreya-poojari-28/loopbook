@@ -5,11 +5,14 @@ import { filtersToSearch, pageList } from './libraryFilters.js';
 const box =
   'grid min-w-10 place-items-center rounded-md border px-3 py-2 text-sm font-medium no-underline';
 
-/** Links (not buttons), so every page has its own address. */
-export function Pagination({ filters, pages }) {
+/**
+ * Links (not buttons), so every page has its own address. `toSearch(filters)` builds the
+ * query string; it defaults to the library's.
+ */
+export function Pagination({ filters, pages, toSearch = filtersToSearch }) {
   if (!pages || pages < 2) return null;
   const current = Math.min(filters.page, pages);
-  const href = (page) => filtersToSearch({ ...filters, page }) || '?';
+  const href = (page) => toSearch({ ...filters, page }) || '?';
   return (
     <nav aria-label="Pages" className="mt-8 flex flex-wrap items-center justify-center gap-1.5">
       {current > 1 && (

@@ -6,6 +6,7 @@ import { requireAdmin } from '../middleware/requireAuth.js';
 import { validate } from '../middleware/validate.js';
 import {
   actionsQuery,
+  adminDesignsQuery,
   hideSchema,
   roleSchema,
   statsQuery,
@@ -28,6 +29,7 @@ router.get('/stats', validate({ query: statsQuery }), admin.stats);
 router.get('/users', validate({ query: usersQuery }), admin.users);
 router.patch('/users/:id/role', validate({ params: idParams, body: roleSchema }), admin.role);
 
+router.get('/designs', validate({ query: adminDesignsQuery }), admin.designs);
 router.get('/designs/:id', validate({ params: idParams }), admin.design);
 router.patch('/designs/:id/hide', validate({ params: idParams, body: hideSchema }), admin.hide);
 
