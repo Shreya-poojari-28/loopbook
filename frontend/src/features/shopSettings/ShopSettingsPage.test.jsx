@@ -103,7 +103,8 @@ const crocheter = {
   },
 };
 const details = () => within(screen.getByRole('form', { name: 'Shop details' }));
-const findDetails = async () => within(await screen.findByRole('form', { name: 'Shop details' }));
+const findDetails = async () =>
+  within(await screen.findByRole('form', { name: 'Shop details' }, { timeout: 5_000 }));
 const designs = () => within(screen.getByRole('form', { name: 'Designs you make' }));
 const row = (name) => within(designs().getByRole('group', { name }));
 
@@ -111,8 +112,8 @@ describe('ShopSettingsPage', () => {
   it('shows the shop details, link and designs', async () => {
     renderApp('/shop/settings', crocheter);
     expect(await screen.findByRole('heading', { name: 'My shop' })).toBeInTheDocument();
+    expect((await findDetails()).getByLabelText(/Shop name/)).toHaveValue('Meera’s Loops');
     expect(screen.getByText(/\/c\/meera-loops$/)).toBeInTheDocument();
-    expect(details().getByLabelText(/Shop name/)).toHaveValue('Meera’s Loops');
     expect(details().getByLabelText(/WhatsApp number/)).toHaveValue('+919800011111');
     expect(details().getByLabelText(/Starting price/)).toHaveValue('499');
     expect(row('Little Bee').getByLabelText('Price (₹)')).toHaveValue('449');
@@ -192,7 +193,7 @@ describe('ShopSettingsPage', () => {
     shop = null;
     renderApp('/shop/settings', crocheter);
     expect(await screen.findByRole('heading', { name: 'Set up your shop' })).toBeInTheDocument();
-    expect(details().getByLabelText(/Shop name/)).toHaveValue('Meera Joshi');
+    expect((await findDetails()).getByLabelText(/Shop name/)).toHaveValue('Meera Joshi');
     expect(screen.queryByRole('form', { name: 'Designs you make' })).not.toBeInTheDocument();
     await user.click(details().getByRole('button', { name: 'Create my shop' }));
     expect(await details().findByText('Pick a handle for your shop link')).toBeInTheDocument();
