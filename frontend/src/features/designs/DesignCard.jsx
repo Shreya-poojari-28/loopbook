@@ -2,17 +2,22 @@ import { Link } from 'react-router';
 import { Chip } from '@/components/ui/index.js';
 import { DIFFICULTY } from '@/components/ui/chipLabels.js';
 import { imageSrcSet, imageUrl } from '@/utils/cloudinary.js';
+import { formatRupees } from '@/utils/money.js';
 
 const hours = (h) => (h == null ? null : h < 1 ? `${Math.round(h * 60)} min` : `${h} h`);
 
-/** Gallery card: cover, title, difficulty or "Original by", category and time. */
-export function DesignCard({ design, eager = false, librarySearch = '' }) {
+/**
+ * Gallery card: cover, title, difficulty or "Original by", category and time.
+ * In a shop, `offer` ({ price, deliveryDays }) adds the crocheter's price, and `linkState`
+ * tells the design page where the reader came from.
+ */
+export function DesignCard({ design, eager = false, librarySearch = '', offer, linkState }) {
   const level = DIFFICULTY[design.difficulty];
   const time = hours(design.estimatedHours);
   return (
     <Link
       to={`/designs/${design.slug}`}
-      state={librarySearch ? { librarySearch } : undefined}
+      state={linkState ?? (librarySearch ? { librarySearch } : undefined)}
       className="group flex flex-col overflow-hidden rounded-card border border-line bg-surface text-ink no-underline hover:border-accent focus-visible:border-accent"
     >
       <div className="aspect-[4/3] bg-sunk">
@@ -47,6 +52,16 @@ export function DesignCard({ design, eager = false, librarySearch = '' }) {
             </span>
           )}
         </div>
+        {offer && (
+          <div className="mt-1 flex items-baseline justify-between gap-2">
+            <span className="font-display text-[1.1rem] font-bold tabular-nums">
+              {formatRupees(offer.price)}
+            </span>
+            <span className="text-[12.5px] text-muted">
+              Ready in {offer.deliveryDays} {offer.deliveryDays === 1 ? 'day' : 'days'}
+            </span>
+          </div>
+        )}
       </div>
     </Link>
   );

@@ -34,6 +34,15 @@ function KitPreview({ kit }) {
 
 function BackLink() {
   const { state } = useLocation();
+  // Opened from a crocheter's shop: go back there, not to the library.
+  const shop = state?.fromShop;
+  if (typeof shop?.handle === 'string' && typeof shop?.name === 'string') {
+    return (
+      <Button as={Link} to={`/c/${encodeURIComponent(shop.handle)}`} size="sm" className="mb-5">
+        ← {shop.name}
+      </Button>
+    );
+  }
   // Cards pass the library's filters along, so going back keeps them.
   const search = typeof state?.librarySearch === 'string' ? state.librarySearch : '';
   return (
