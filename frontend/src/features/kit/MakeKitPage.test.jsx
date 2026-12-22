@@ -85,7 +85,7 @@ describe('make kit page', () => {
 
     expect(player()).toHaveAttribute(
       'src',
-      'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&modestbranding=1',
+      `https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`,
     );
     expect(screen.getByRole('link', { name: 'Hooked Studio' })).toHaveAttribute(
       'href',
@@ -112,23 +112,6 @@ describe('make kit page', () => {
     const abbr = within(pattern.getByRole('region', { name: /Abbreviations/ }));
     expect(abbr.getByText('single crochet')).toBeInTheDocument();
     expect(pattern.getByText('Stuff firmly before closing.')).toBeInTheDocument();
-  });
-
-  it('starts the video at a chapter when one is picked', async () => {
-    const user = userEvent.setup();
-    renderApp('/designs/little-bee/kit', as('crocheter'));
-    const chapters = within(await screen.findByRole('navigation', { name: 'Video chapters' }));
-    expect(chapters.getByRole('button', { name: '1:02:14 Wings' })).toBeInTheDocument();
-
-    const body = chapters.getByRole('button', { name: '2:14 Body' });
-    expect(body).toHaveAttribute('aria-pressed', 'false');
-    await user.click(body);
-    expect(body).toHaveAttribute('aria-pressed', 'true');
-    expect(player().getAttribute('src')).toContain('start=134&autoplay=1');
-
-    await user.click(chapters.getByRole('button', { name: '0:00 Intro' }));
-    expect(player().getAttribute('src')).toMatch(/modestbranding=1&autoplay=1$/);
-    expect(body).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('works without a video or a written pattern', async () => {

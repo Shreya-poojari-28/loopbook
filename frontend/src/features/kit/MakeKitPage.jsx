@@ -6,6 +6,7 @@ import { useGetMakeKitQuery } from '@/features/designs/designsApi.js';
 import NotFoundPage from '@/pages/NotFoundPage.jsx';
 import { PatternView } from './PatternView.jsx';
 import { useRowTracker } from './useRowTracker.js';
+import { useVideoSync } from './useVideoSync.js';
 import { VideoPlayer } from './VideoPlayer.jsx';
 
 function BackLink({ slug }) {
@@ -71,6 +72,7 @@ export default function MakeKitPage() {
 
 function Kit({ kit, requestId }) {
   const tracker = useRowTracker({ kit, requestId });
+  const sync = useVideoSync();
   const level = DIFFICULTY[kit.difficulty];
 
   return (
@@ -91,7 +93,7 @@ function Kit({ kit, requestId }) {
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <div className="grid gap-6">
           {kit.video ? (
-            <VideoPlayer video={kit.video} title={kit.title} credit={kit.credit} />
+            <VideoPlayer video={kit.video} title={kit.title} credit={kit.credit} sync={sync} />
           ) : (
             <p className="rounded-card border border-dashed border-line px-4 py-6 text-center text-muted">
               This design has no video tutorial. The written pattern has everything you need.
@@ -102,7 +104,12 @@ function Kit({ kit, requestId }) {
             <Facts design={kit} />
           </div>
         </div>
-        <PatternView pattern={kit.pattern} terminology={kit.terminology} tracker={tracker} />
+        <PatternView
+          pattern={kit.pattern}
+          terminology={kit.terminology}
+          tracker={tracker}
+          video={kit.video ? sync : null}
+        />
       </div>
     </>
   );

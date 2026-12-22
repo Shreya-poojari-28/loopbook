@@ -3,6 +3,8 @@ import { RowToggle, TrackerBar } from './RowTracker.jsx';
 import { StitchText } from './StitchText.jsx';
 import { glossaryFor, loadTermsPreference, saveTermsPreference } from './terms.js';
 import { rowKey } from './trackerSlice.js';
+import { indexAt } from './useVideoSync.js';
+import { formatTime } from '@/utils/time.js';
 
 /** US / UK switch. The pattern is converted in the browser; the stored pattern never changes. */
 function TermsToggle({ written, shown, onChange }) {
@@ -32,15 +34,36 @@ function TermsToggle({ written, shown, onChange }) {
   );
 }
 
-function Section({ section, index, tracker, terms }) {
+function Section({ section, index, tracker, terms, video, playing }) {
+  const seconds = video ? section.videoSeconds : null;
   const headingId = `pattern-section-${index}`;
   const count = tracker?.summary.sections[index];
   return (
     <section aria-labelledby={headingId} className="grid gap-1.5">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 id={headingId} className="text-[1rem]">
-          {section.title}
-        </h3>
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 id={headingId} className="text-[1rem]">
+            {section.title}
+          </h3>
+          {seconds != null && (
+            <button
+              type="button"
+              onClick={() => {
+                video.reveal();
+                video.seek(seconds);
+              }}
+              aria-label={`Play the video from ${formatTime(seconds)} (${section.title})`}
+              className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5 font-mono text-[12px] text-accent hover:border-field-line"
+            >
+              <span aria-hidden="true">▶</span> {formatTime(seconds)}
+            </button>
+          )}
+          {playing && (
+            <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11.5px] font-semibold text-accent">
+              In the video now
+            </span>
+          )}
+        </div>
         {count?.total > 0 && (
           <span className="font-mono text-[12.5px] text-muted tabular-nums">
             {count.done}/{count.total}
@@ -75,9 +98,10 @@ function Section({ section, index, tracker, terms }) {
 
 /**
  * Written pattern: parts with their rows (tap to tick, see useRowTracker), stitch
- * abbreviations and notes.
+ * abbreviations and notes. With `video` (useVideoSync), parts that start somewhere in the
+ * video get a button that plays it from there, and the part being shown is marked.
  */
-export function PatternView({ pattern, terminology, tracker }) {
+export function PatternView({ pattern, terminology, tracker, video }) {
   const sections = pattern?.sections ?? [];
   const rows = sections.reduce((n, s) => n + s.rows.length, 0);
   const written = terminology === 'UK' ? 'UK' : 'US';
@@ -95,6 +119,13 @@ export function PatternView({ pattern, terminology, tracker }) {
   );
   const terms = { from: written, to: shown, own };
   const glossary = useMemo(() => glossaryFor(pattern, written, shown), [pattern, written, shown]);
+  // Only after the reader used the video controls: before that, time is unknown.
+  const playing = video
+    ? indexAt(
+        sections.map((s) => s.videoSeconds),
+        video.time,
+      )
+    : -1;
 
   return (
     <section
@@ -122,6 +153,8 @@ export function PatternView({ pattern, terminology, tracker }) {
               index={i}
               tracker={tracker}
               terms={terms}
+              video={video}
+              playing={playing === i}
             />
           ))}
           <p className="text-[12.5px] text-muted">
