@@ -10,7 +10,12 @@ export const shopsApi = api.injectEndpoints({
       query: (handle) => `/shops/${encodeURIComponent(handle)}`,
       providesTags: (result) => (result ? [{ type: 'Shop', id: result.handle }] : []),
     }),
+    /** GET /shops/me: the crocheter's own shop with private fields, or null before setup. */
+    getMyShop: build.query({
+      query: () => '/shops/me',
+      providesTags: [{ type: 'Shop', id: 'ME' }],
+    }),
   }),
 });
 
-export const { useGetShopQuery } = shopsApi;
+export const { useGetShopQuery, useGetMyShopQuery } = shopsApi;
