@@ -3,6 +3,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeXhr } from '@/test/fakeXhr.js';
+import { fill } from '@/test/fill.js';
 import { jsonResponse, renderApp } from '@/test/renderApp.jsx';
 
 const SIGNATURE = {
@@ -68,13 +69,6 @@ const finish = (xhr, n) =>
       public_id: `loopbook/test/p${n}`,
     }),
   );
-
-// Pastes the text instead of typing it key by key: each key re-renders the form, which adds up
-// to seconds when every test file runs at once.
-const fill = async (user, field, text) => {
-  await user.click(field);
-  await user.paste(text);
-};
 
 async function openEditor() {
   renderApp('/admin/designs/new', admin);

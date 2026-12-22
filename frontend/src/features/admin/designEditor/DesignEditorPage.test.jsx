@@ -2,6 +2,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fill } from '@/test/fill.js';
 import { jsonResponse, renderApp } from '@/test/renderApp.jsx';
 
 const CATEGORIES = [
@@ -77,12 +78,6 @@ beforeEach(() => {
 
 const admin = {
   auth: { status: 'signedIn', user: { id: 'a1', name: 'Shreya', role: 'admin' }, accessToken: 't' },
-};
-// Pastes the text instead of typing it key by key: each key re-renders the form, which adds up
-// to seconds when every test file runs at once. Use user.type where the keys themselves matter.
-const fill = async (user, field, text) => {
-  await user.click(field);
-  await user.paste(text);
 };
 const sent = (method) =>
   calls.filter((c) => c.method === method && c.path.startsWith('/api/v1/designs'));

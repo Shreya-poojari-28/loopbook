@@ -2,6 +2,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fill } from '@/test/fill.js';
 import { jsonResponse, renderApp } from '@/test/renderApp.jsx';
 
 const DESIGN = {
@@ -92,47 +93,53 @@ const openDialog = async (user) => {
 };
 
 describe('requesting a design from a shop', () => {
-  it('shows the shop’s price on the design and sends a request without an account', async () => {
-    const user = userEvent.setup();
-    renderApp('/designs/little-bee?shop=meera-loops', guest);
-    const offer = within(
-      await screen.findByRole('region', { name: /Made to order by Meera’s Loops/ }),
-    );
-    expect(offer.getByText('₹449')).toBeInTheDocument();
-    expect(offer.getByText(/ready in about 6 days/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: '← Meera’s Loops' })).toHaveAttribute(
-      'href',
-      '/c/meera-loops',
-    );
-    // The "find a crocheter's shop" box for guests isn't needed here.
-    expect(screen.queryByText('Want this made for you?')).not.toBeInTheDocument();
+  // A whole flow through the real app in React's dev build: about 1.5 s alone, but 2.5–4.7 s while
+  // every other test file runs too, which is too close to the 5 s default.
+  it(
+    'shows the shop’s price on the design and sends a request without an account',
+    { timeout: 15_000 },
+    async () => {
+      const user = userEvent.setup();
+      renderApp('/designs/little-bee?shop=meera-loops', guest);
+      const offer = within(
+        await screen.findByRole('region', { name: /Made to order by Meera’s Loops/ }),
+      );
+      expect(offer.getByText('₹449')).toBeInTheDocument();
+      expect(offer.getByText(/ready in about 6 days/)).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: '← Meera’s Loops' })).toHaveAttribute(
+        'href',
+        '/c/meera-loops',
+      );
+      // The "find a crocheter's shop" box for guests isn't needed here.
+      expect(screen.queryByText('Want this made for you?')).not.toBeInTheDocument();
 
-    await user.click(offer.getByRole('button', { name: 'Request this design' }));
-    const dialog = within(await screen.findByRole('dialog', { name: 'Request Little Bee' }));
-    expect(
-      dialog.getByText(/From Meera’s Loops · ₹449 · ready in about 6 days/),
-    ).toBeInTheDocument();
-    expect(dialog.getByLabelText(/Size/)).toHaveAttribute('placeholder', 'Standard: 8 cm tall');
-    expect(dialog.getByLabelText(/Your name/)).toHaveFocus();
+      await user.click(offer.getByRole('button', { name: 'Request this design' }));
+      const dialog = within(await screen.findByRole('dialog', { name: 'Request Little Bee' }));
+      expect(
+        dialog.getByText(/From Meera’s Loops · ₹449 · ready in about 6 days/),
+      ).toBeInTheDocument();
+      expect(dialog.getByLabelText(/Size/)).toHaveAttribute('placeholder', 'Standard: 8 cm tall');
+      expect(dialog.getByLabelText(/Your name/)).toHaveFocus();
 
-    await user.type(dialog.getByLabelText(/Your name/), 'Ananya');
-    await user.type(dialog.getByLabelText(/WhatsApp or Instagram/), '+91 98000 11111');
-    await user.type(dialog.getByLabelText(/Colour/), 'Yellow and black');
-    await user.type(dialog.getByLabelText(/Notes for Meera/), 'A birthday gift');
-    await user.click(dialog.getByRole('button', { name: 'Send request' }));
+      await fill(user, dialog.getByLabelText(/Your name/), 'Ananya');
+      await fill(user, dialog.getByLabelText(/WhatsApp or Instagram/), '+91 98000 11111');
+      await fill(user, dialog.getByLabelText(/Colour/), 'Yellow and black');
+      await fill(user, dialog.getByLabelText(/Notes for Meera/), 'A birthday gift');
+      await user.click(dialog.getByRole('button', { name: 'Send request' }));
 
-    expect(
-      await screen.findByRole('region', { name: 'Request sent to Meera' }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1, name: 'Little Bee' })).toBeInTheDocument();
-    expect(sent).toEqual([
-      {
-        design: 'd1',
-        customer: { name: 'Ananya', whatsapp: '919800011111' },
-        options: { colour: 'Yellow and black', notes: 'A birthday gift' },
-      },
-    ]);
-  });
+      expect(
+        await screen.findByRole('region', { name: 'Request sent to Meera' }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 1, name: 'Little Bee' })).toBeInTheDocument();
+      expect(sent).toEqual([
+        {
+          design: 'd1',
+          customer: { name: 'Ananya', whatsapp: '919800011111' },
+          options: { colour: 'Yellow and black', notes: 'A birthday gift' },
+        },
+      ]);
+    },
+  );
 
   it('checks the form before sending', async () => {
     const user = userEvent.setup();
