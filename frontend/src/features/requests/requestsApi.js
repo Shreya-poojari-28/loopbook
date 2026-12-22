@@ -14,7 +14,15 @@ export const requestsApi = api.injectEndpoints({
         body,
       }),
     }),
+    /**
+     * GET /track/:code (no login; the code is the key). Status steps, timeline, the shop's
+     * contact links with a prefilled message, and the payment note once accepted.
+     */
+    getTracking: build.query({
+      query: (code) => `/track/${encodeURIComponent(code)}`,
+      providesTags: (result) => (result ? [{ type: 'Request', id: result.trackingCode }] : []),
+    }),
   }),
 });
 
-export const { useSendRequestMutation } = requestsApi;
+export const { useSendRequestMutation, useGetTrackingQuery } = requestsApi;

@@ -9,6 +9,7 @@ const DesignLibraryPage = lazyPage(() => import('@/features/designs/DesignLibrar
 const DesignPage = lazyPage(() => import('@/features/designs/DesignPage.jsx'));
 const AdminLoginPage = lazyPage(() => import('@/features/auth/AdminLoginPage.jsx'));
 const ShopPage = lazyPage(() => import('@/features/shops/ShopPage.jsx'));
+const TrackPage = lazyPage(() => import('@/features/requests/TrackPage.jsx'));
 
 /** Anyone, signed in or not. */
 export const publicRoutes = [
@@ -29,5 +30,5 @@ export const publicRoutes = [
     path: 'c/:handle/custom',
     element: <PlaceholderPage title="Request something custom" ticket="FE-20" />,
   },
-  { path: 'track/:code', element: <PlaceholderPage title="Your request" ticket="FE-19" /> },
+  { path: 'track/:code', element: <TrackPage /> },
 ];

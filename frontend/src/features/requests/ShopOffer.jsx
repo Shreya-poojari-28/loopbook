@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/index.js';
 import { formatRupees } from '@/utils/money.js';
 import { RequestDialog } from './RequestDialog.jsx';
 
-const firstName = (name) => name.replace(/[’']s\b.*$/, '').split(/\s+/)[0] || name;
+import { firstName } from './trackingText.js';
 
 /** On a design opened from a shop: that crocheter's price and the request button. */
 export function ShopOffer({ shop, offer, design }) {

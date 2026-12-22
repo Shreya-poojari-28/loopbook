@@ -36,6 +36,24 @@ const CONFIRMATION = {
   status: 'sent',
 };
 
+const TRACKED = {
+  ...CONFIRMATION,
+  type: 'design',
+  trackingUrl: 'https://loopbook.netlify.app/track/RQ-1042-x7k2',
+  createdAt: '2026-12-20T10:00:00.000Z',
+  customerName: 'Ananya',
+  design: { id: 'd1', title: 'Little Bee', slug: 'little-bee', cover: null },
+  custom: null,
+  options: {},
+  price: 449,
+  expectedBy: null,
+  steps: [{ status: 'sent', done: true, current: true, at: null }],
+  closed: null,
+  shop: { handle: 'meera-loops', displayName: 'Meera’s Loops' },
+  contact: { whatsappUrl: 'https://wa.me/1', instagramUrl: null, message: 'Hi Meera’s Loops!' },
+  paymentNote: null,
+};
+
 let shop;
 let post;
 let sent;
@@ -55,6 +73,9 @@ beforeEach(() => {
       }
       if (url.includes('/shops/meera-loops'))
         return jsonResponse(200, { success: true, data: shop });
+      if (url.includes('/track/RQ-1042-x7k2')) {
+        return jsonResponse(200, { success: true, data: TRACKED });
+      }
       if (url.includes('/designs/little-bee')) {
         return jsonResponse(200, { success: true, data: DESIGN });
       }
@@ -101,8 +122,9 @@ describe('requesting a design from a shop', () => {
     await user.click(dialog.getByRole('button', { name: 'Send request' }));
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Your request' }),
+      await screen.findByRole('region', { name: 'Request sent to Meera' }),
     ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Little Bee' })).toBeInTheDocument();
     expect(sent).toEqual([
       {
         design: 'd1',

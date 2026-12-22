@@ -7,7 +7,7 @@ import { formatRupees } from '@/utils/money.js';
 import { emptyRequest, requestSchema, SERVER_FIELDS, toRequestBody } from './requestForm.js';
 import { useSendRequestMutation } from './requestsApi.js';
 
-const firstName = (name) => name.replace(/[’']s\b.*$/, '').split(/\s+/)[0] || name;
+import { firstName } from './trackingText.js';
 
 /**
  * "Request this design" form for a shop's design. No account: name, WhatsApp or
