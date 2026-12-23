@@ -545,8 +545,58 @@ export function DesignForm({ design, defaultValues, variant = 'library', fromReq
           />
         </Panel>
 
-        <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center justify-end gap-2 border-t border-line bg-bg/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-card sm:border">
-          <p className="mr-auto text-[13px] text-muted" aria-live="polite">
+        {/*
+          Netlify pins a badge (196 × 63 px) to the bottom right of the screen, above everything.
+          Keep the buttons clear of it: on the left, or on phones above it, with the status line below.
+        */}
+        <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-2 border-t border-line bg-bg/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-card sm:border md:flex-row md:items-center md:gap-4">
+          <div className="flex flex-wrap items-center gap-2">
+            {hidden ? (
+              <Button type="submit" variant="primary" loading={saving} disabled={uploading}>
+                Save changes
+              </Button>
+            ) : published ? (
+              <>
+                <Button
+                  loading={savingAs === 'draft'}
+                  disabled={blocked}
+                  onClick={() => submitAs('draft')}
+                >
+                  Move to drafts
+                </Button>
+                <Button
+                  variant="primary"
+                  loading={savingAs === 'published'}
+                  disabled={blocked}
+                  onClick={() => submitAs('published')}
+                >
+                  Save changes
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  loading={savingAs === 'draft'}
+                  disabled={blocked}
+                  onClick={() => submitAs('draft')}
+                >
+                  Save draft
+                </Button>
+                <Button
+                  variant="primary"
+                  loading={savingAs === 'published'}
+                  disabled={blocked}
+                  onClick={() => submitAs('published')}
+                >
+                  Publish
+                </Button>
+              </>
+            )}
+          </div>
+          <p
+            className="flex min-h-12 max-w-[45%] items-center text-[13px] text-muted md:min-h-0 md:max-w-none"
+            aria-live="polite"
+          >
             {saving
               ? 'Saving…'
               : uploading
@@ -557,47 +607,6 @@ export function DesignForm({ design, defaultValues, variant = 'library', fromReq
                     ? ''
                     : 'All changes saved'}
           </p>
-          {hidden ? (
-            <Button type="submit" variant="primary" loading={saving} disabled={uploading}>
-              Save changes
-            </Button>
-          ) : published ? (
-            <>
-              <Button
-                loading={savingAs === 'draft'}
-                disabled={blocked}
-                onClick={() => submitAs('draft')}
-              >
-                Move to drafts
-              </Button>
-              <Button
-                variant="primary"
-                loading={savingAs === 'published'}
-                disabled={blocked}
-                onClick={() => submitAs('published')}
-              >
-                Save changes
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button
-                loading={savingAs === 'draft'}
-                disabled={blocked}
-                onClick={() => submitAs('draft')}
-              >
-                Save draft
-              </Button>
-              <Button
-                variant="primary"
-                loading={savingAs === 'published'}
-                disabled={blocked}
-                onClick={() => submitAs('published')}
-              >
-                Publish
-              </Button>
-            </>
-          )}
         </div>
       </form>
 
