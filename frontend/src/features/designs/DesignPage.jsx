@@ -2,6 +2,7 @@ import { Link, useLocation, useParams, useSearchParams } from 'react-router';
 import { Alert, Button, Chip, LoadError, LoadingShape, Skeleton } from '@/components/ui/index.js';
 import { DESIGN_STATUS, DIFFICULTY } from '@/components/ui/chipLabels.js';
 import { useAuth } from '@/features/auth/useAuth.js';
+import { FavouriteButton } from '@/features/favourites/FavouriteButton.jsx';
 import { ShopOffer } from '@/features/requests/ShopOffer.jsx';
 import { useGetShopQuery } from '@/features/shops/shopsApi.js';
 import NotFoundPage from '@/pages/NotFoundPage.jsx';
@@ -124,7 +125,11 @@ export default function DesignPage() {
                 </Link>
               </p>
             )}
-            <h1 className="text-[clamp(1.6rem,3.4vw,2.3rem)]">{design.title}</h1>
+            <div className="flex items-start justify-between gap-3">
+              <h1 className="min-w-0 text-[clamp(1.6rem,3.4vw,2.3rem)]">{design.title}</h1>
+              {/* Only published designs can be saved. */}
+              {!status && <FavouriteButton design={design} labelled className="mt-1 shrink-0" />}
+            </div>
             <div className="flex flex-wrap gap-2">
               {status && <Chip tone={status.tone}>{status.label}</Chip>}
               {design.original && <Chip tone="info">Original by {design.original.name}</Chip>}
