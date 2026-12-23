@@ -4,6 +4,8 @@ import { lazyPage } from './lazyPage.jsx';
 
 // Pages load on their own chunks (sign-in pages carry the form libraries).
 const AuthPage = lazyPage(() => import('@/features/auth/AuthPage.jsx'));
+const ForgotPasswordPage = lazyPage(() => import('@/features/auth/ForgotPasswordPage.jsx'));
+const ResetPasswordPage = lazyPage(() => import('@/features/auth/ResetPasswordPage.jsx'));
 const DesignLibraryPage = lazyPage(() => import('@/features/designs/DesignLibraryPage.jsx'));
 const DesignPage = lazyPage(() => import('@/features/designs/DesignPage.jsx'));
 const AdminLoginPage = lazyPage(() => import('@/features/auth/AdminLoginPage.jsx'));
@@ -23,6 +25,9 @@ export const publicRoutes = [
       { path: 'register', element: <AuthPage mode="signup" key="signup" /> },
     ],
   },
+  // Signed-in people can open these too, e.g. from the email on another device.
+  { path: 'forgot-password', element: <ForgotPasswordPage /> },
+  { path: 'reset-password', element: <ResetPasswordPage /> },
   // Not linked from anywhere; see DESIGN.md "Keeping the admin site hidden".
   { path: 'admin/login', element: <AdminLoginPage /> },
   { path: 'c/:handle', element: <ShopPage /> },

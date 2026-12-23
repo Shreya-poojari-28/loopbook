@@ -342,6 +342,8 @@ Base URL: `/api/v1`
 | `/designs/:slug` | Design page | public |
 | `/designs/:slug/kit` | Make kit (video + pattern + row tracker) | crocheter |
 | `/login`, `/register` | Customer and crocheter sign-in / sign-up (choose "I am a customer / crocheter") | public |
+| `/forgot-password` | Ask for a password reset email | public |
+| `/reset-password#token=…` | Choose a new password, from the emailed link | public |
 | `/admin/login` | Admin sign-in (not linked from anywhere) | public URL, hidden |
 | `/c/:handle` | Crocheter's shop (the Instagram bio link) | public |
 | `/track/:code` | Request status + "Continue on WhatsApp" | public |

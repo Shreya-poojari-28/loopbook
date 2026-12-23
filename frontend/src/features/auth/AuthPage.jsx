@@ -1,14 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Link, useNavigate, useSearchParams } from 'react-router';
-import { Alert, Button, Checkbox, Input, Modal } from '@/components/ui/index.js';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { Alert, Button, Checkbox, Input } from '@/components/ui/index.js';
 import { applyApiError } from '@/utils/formErrors.js';
 import { safeNext } from '@/utils/safeNext.js';
 import { useLoginMutation, useRegisterMutation } from './authApi.js';
 import { signInSchema, signUpSchema, SIGNUP_ROLES } from './authSchemas.js';
 import { homeFor } from './homeFor.js';
 import { RoleChoice } from './RoleChoice.jsx';
+import { useSlowHint } from './useSlowHint.js';
 
 const YARN = [
   'bg-yarn-pink',
@@ -30,20 +31,6 @@ const INTRO = {
   },
 };
 
-/** Shows a hint when the request is slow (the free API server may be waking up). */
-function useSlowHint(active, afterMs = 4000) {
-  const [slow, setSlow] = useState(false);
-  useEffect(() => {
-    if (!active) return undefined;
-    const timer = setTimeout(() => setSlow(true), afterMs);
-    return () => {
-      clearTimeout(timer);
-      setSlow(false);
-    };
-  }, [active, afterMs]);
-  return slow;
-}
-
 /**
  * /login and /register for customers and crocheters (admins use the hidden /admin/login).
  * `?as=crocheter` preselects the role, `?next=/path` is where to go afterwards.
@@ -52,6 +39,7 @@ export default function AuthPage({ mode }) {
   const signup = mode === 'signup';
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
+  const { search, state } = useLocation();
   const role = SIGNUP_ROLES.includes(params.get('as')) ? params.get('as') : 'customer';
   const next = params.get('next');
 
@@ -60,7 +48,6 @@ export default function AuthPage({ mode }) {
   const busy = loginState.isLoading || registerState.isLoading;
   const slow = useSlowHint(busy);
   const [formError, setFormError] = useState(null);
-  const [forgotOpen, setForgotOpen] = useState(false);
 
   const form = useForm({
     resolver: zodResolver(signup ? signUpSchema : signInSchema),
@@ -74,6 +61,7 @@ export default function AuthPage({ mode }) {
     handleSubmit,
     setError,
     setValue,
+    getValues,
     formState: { errors },
   } = form;
 
@@ -113,6 +101,10 @@ export default function AuthPage({ mode }) {
     navigate(safeNext(next, homeFor(result.data.user.role)), { replace: true });
   };
 
+  // The email typed here is passed on, outside the address.
+  const openForgotPassword = () =>
+    navigate(`/forgot-password${search}`, { state: { email: getValues('email') } });
+
   const continueAsGuest = () => navigate(safeNext(next, '/designs'));
 
   return (
@@ -150,6 +142,9 @@ export default function AuthPage({ mode }) {
 
         <RoleChoice value={role} onChange={chooseRole} />
 
+        {!signup && state?.passwordChanged && !formError && (
+          <Alert tone="success">Password changed. Sign in with the new one.</Alert>
+        )}
         {formError && <Alert>{formError}</Alert>}
 
         {signup && (
@@ -184,7 +179,7 @@ export default function AuthPage({ mode }) {
           {!signup && (
             <button
               type="button"
-              onClick={() => setForgotOpen(true)}
+              onClick={openForgotPassword}
               className="text-[13.5px] font-semibold text-accent underline underline-offset-3"
             >
               Forgot password?
@@ -227,22 +222,6 @@ export default function AuthPage({ mode }) {
           </>
         )}
       </form>
-
-      <Modal
-        open={forgotOpen}
-        onClose={() => setForgotOpen(false)}
-        title="Forgot your password?"
-        footer={
-          <Button variant="primary" onClick={() => setForgotOpen(false)}>
-            OK
-          </Button>
-        }
-      >
-        <p className="text-[14px] text-muted">
-          Resetting a password by email isn’t available yet. Requests you sent without an account
-          can still be followed with their tracking link.
-        </p>
-      </Modal>
     </section>
   );
 }
