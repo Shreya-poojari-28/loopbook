@@ -95,6 +95,13 @@ export function AccountMenu({ user, preview, onSignOut, signingOut }) {
               </Link>
             </li>
           )}
+          {user.role === 'customer' && (
+            <li>
+              <Link to="/me/requests" className={itemClass}>
+                My requests
+              </Link>
+            </li>
+          )}
           {user.role !== 'admin' && (
             <li>
               <Link to="/me/favourites" className={itemClass}>

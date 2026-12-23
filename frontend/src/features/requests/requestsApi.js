@@ -1,5 +1,7 @@
 import { api } from '@/app/api.js';
 
+const MINE = { type: 'Request', id: 'MINE' };
+
 export const requestsApi = api.injectEndpoints({
   endpoints: (build) => ({
     /**
@@ -13,6 +15,7 @@ export const requestsApi = api.injectEndpoints({
         method: 'POST',
         body,
       }),
+      invalidatesTags: (_result, error) => (error ? [] : [MINE]),
     }),
     /**
      * POST /shops/:handle/custom-requests (no login), multipart with up to 3 photos.
@@ -24,6 +27,16 @@ export const requestsApi = api.injectEndpoints({
         method: 'POST',
         body: formData,
       }),
+      invalidatesTags: (_result, error) => (error ? [] : [MINE]),
+    }),
+    /**
+     * GET /requests/mine: requests this account sent, newest first, as
+     * `{ items, page: { page, limit, total, pages } }`.
+     */
+    listMyRequests: build.query({
+      query: ({ page }) => ({ url: '/requests/mine', params: { page, limit: 20 } }),
+      transformResponse: (items, meta) => ({ items, page: meta?.page ?? null }),
+      providesTags: [MINE],
     }),
     /**
      * GET /track/:code (no login; the code is the key). Status steps, timeline, the shop's
@@ -36,5 +49,9 @@ export const requestsApi = api.injectEndpoints({
   }),
 });
 
-export const { useSendRequestMutation, useSendCustomRequestMutation, useGetTrackingQuery } =
-  requestsApi;
+export const {
+  useSendRequestMutation,
+  useSendCustomRequestMutation,
+  useListMyRequestsQuery,
+  useGetTrackingQuery,
+} = requestsApi;
