@@ -37,7 +37,7 @@ export async function signAccessToken(userId) {
     .sign(accessKey());
 }
 
-/** Returns the user id, or throws 401 (TOKEN_EXPIRED when it only needs a refresh). */
+/** Returns `{ userId, issuedAt }` (issuedAt in seconds), or throws 401 (TOKEN_EXPIRED when it only needs a refresh). */
 export async function verifyAccessToken(token) {
   try {
     const { payload } = await jwtVerify(token, accessKey(), {
@@ -46,7 +46,7 @@ export async function verifyAccessToken(token) {
       audience: JWT_AUDIENCE,
     });
     if (payload.typ !== 'access' || !payload.sub) throw new Error('not an access token');
-    return payload.sub;
+    return { userId: payload.sub, issuedAt: payload.iat };
   } catch (err) {
     if (err instanceof joseErrors.JWTExpired) {
       const expired = new ApiError(401, 'TOKEN_EXPIRED', 'Access token has expired');

@@ -47,6 +47,20 @@ export const adminLoginLimiter = rateLimit({
   message: 'Too many attempts. Please wait 15 minutes and try again.',
 });
 
+/** Asking for a password reset email (BE-37). */
+export const forgotPasswordLimiter = rateLimit({
+  windowMs: HOUR,
+  limit: 5,
+  message: 'Too many reset emails asked for. Please try again in an hour.',
+});
+
+/** Setting a new password with the emailed link (BE-37). */
+export const resetPasswordLimiter = rateLimit({
+  windowMs: 15 * MINUTE,
+  limit: 10,
+  message: 'Too many attempts. Please wait 15 minutes and try again.',
+});
+
 /** Public forms with no login: send request, custom request (BE-19, BE-23). */
 export const publicFormLimiter = rateLimit({
   windowMs: HOUR,
