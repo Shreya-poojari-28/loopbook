@@ -17,6 +17,7 @@
     "format:check": "prettier --check .",
     "create-admin": "node src/scripts/create-admin.js",
     "cleanup-refs": "node src/scripts/cleanup-refs.js",
+    "cleanup-uploads": "node src/scripts/cleanup-uploads.js",
     "seed": "node src/scripts/seed.js",
     "test": "node --test --test-concurrency=1 \"tests/**/*.test.js\""
   },

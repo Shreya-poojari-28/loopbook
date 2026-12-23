@@ -78,21 +78,3 @@ export async function cleanupOldRefs({ now = new Date(), keepDays = KEEP_DAYS, l
   const failed = ours.filter((id) => !gone.has(id)).length;
   return { checked: requests.length, cleaned, photos, failed };
 }
-
-/** Runs now, then every `everyMs`. Errors are logged, never thrown. Returns a stop function. */
-export function scheduleRefCleanup({ everyMs = DAY_MS } = {}) {
-  const run = async () => {
-    try {
-      const result = await cleanupOldRefs();
-      if (result.checked) console.log('[cleanup-refs]', result);
-    } catch (err) {
-      console.error(`[cleanup-refs] run failed: ${err.message}`);
-    }
-  };
-  const first = setTimeout(run, 30_000).unref(); // after start-up settles
-  const timer = setInterval(run, everyMs).unref();
-  return () => {
-    clearTimeout(first);
-    clearInterval(timer);
-  };
-}
