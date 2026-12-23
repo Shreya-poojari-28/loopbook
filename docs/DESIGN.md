@@ -340,6 +340,7 @@ Base URL: `/api/v1`
 | `/shop/designs`, `/shop/designs/new` | My original designs + editor | crocheter |
 | `/admin/reviews` | Review queue for originals shared with the library | admin |
 | `/me/favourites` | Saved designs | logged in |
+| `/me/requests` | My requests: the ones sent while signed in, each opening its tracking page | logged in |
 | `/inbox` | Crocheter inbox | crocheter |
 | `/admin` | Dashboard (stats) | admin |
 | `/admin/designs` | Design table (search, status, edit, delete) | admin |
