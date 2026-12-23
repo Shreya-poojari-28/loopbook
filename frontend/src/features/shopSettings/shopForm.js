@@ -19,6 +19,7 @@ export const shopSchema = z.object({
     .min(1, 'Pick a handle for your shop link')
     .regex(HANDLE_PATTERN, 'Use 3–30 lowercase letters, numbers and single hyphens'),
   displayName: z.string().trim().min(1, 'Enter your shop name').max(60, 'At most 60 characters'),
+  listed: z.boolean(),
   city: text(60, 'City'),
   bio: text(500, 'About'),
   whatsapp: text(30, 'WhatsApp number'),
@@ -35,6 +36,7 @@ export const shopSchema = z.object({
 export const SHOP_FIELDS = [
   'handle',
   'displayName',
+  'listed',
   'city',
   'bio',
   'whatsapp',
@@ -62,6 +64,7 @@ export function toShopForm(shop, accountName = '') {
   return {
     handle: shop?.handle ?? '',
     displayName: shop?.displayName ?? accountName,
+    listed: shop?.listed ?? true,
     city: shop?.city ?? '',
     bio: shop?.bio ?? '',
     whatsapp: shop?.whatsapp ? `+${shop.whatsapp}` : '',
@@ -81,6 +84,7 @@ export function toShopBody(values) {
   return {
     handle: values.handle,
     displayName: values.displayName,
+    listed: values.listed,
     city: orNull(values.city),
     bio: orNull(values.bio),
     whatsapp: orNull(values.whatsapp),

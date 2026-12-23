@@ -139,6 +139,20 @@ describe('ShopSettingsPage', () => {
     });
   });
 
+  it('can take the shop out of the list of crocheters', async () => {
+    const user = userEvent.setup();
+    renderApp('/shop/settings', crocheter);
+    const listed = (await findDetails()).getByRole('checkbox', {
+      name: /Show my shop in the list/,
+    });
+    expect(listed).toBeChecked(); // shops from before the setting are listed
+    await user.click(listed);
+    await user.click(details().getByRole('button', { name: 'Save shop details' }));
+    expect(await screen.findByText('Shop saved')).toBeInTheDocument();
+    expect(calls[0].body.listed).toBe(false);
+    expect(listed).not.toBeChecked();
+  });
+
   it('puts the API’s field errors under their fields', async () => {
     const user = userEvent.setup();
     nextError = {

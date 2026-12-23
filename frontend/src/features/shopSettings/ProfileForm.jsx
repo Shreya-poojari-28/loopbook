@@ -117,6 +117,11 @@ export function ProfileForm({ shop, accountName }) {
           error={errorOf('bio')}
           {...register('bio')}
         />
+        <Checkbox
+          label="Show my shop in the list of crocheters"
+          hint="New customers can find you there and on the designs you offer, once you’ve added a way to contact you. Your shop link works either way."
+          {...register('listed')}
+        />
       </Section>
 
       <Section

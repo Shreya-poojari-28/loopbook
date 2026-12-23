@@ -47,6 +47,8 @@ beforeEach(() => {
       const path = new URL(req.url).pathname;
       if (path === '/api/v1/designs/little-bee')
         return jsonResponse(200, { success: true, data: design });
+      if (path === '/api/v1/designs/little-bee/shops')
+        return jsonResponse(200, { success: true, data: [] });
       return jsonResponse(404, {
         success: false,
         error: { code: 'NOT_FOUND', message: 'Design not found' },
@@ -79,7 +81,7 @@ describe('design page', () => {
 
   it('tells guests how to order and hides the make kit', async () => {
     renderApp('/designs/little-bee');
-    expect(await screen.findByText('Want this made for you?')).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'Who can make this' })).toBeInTheDocument();
     expect(screen.queryByText('In the make kit')).toBeNull();
     expect(screen.queryByRole('link', { name: 'Open make kit' })).toBeNull();
     expect(screen.getByRole('link', { name: 'I crochet: open a shop' })).toHaveAttribute(

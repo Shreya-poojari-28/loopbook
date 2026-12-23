@@ -41,7 +41,11 @@ import {
   toDesignSchema,
 } from '../validators/request.validators.js';
 import { reviewDecisionSchema, reviewListQuery } from '../validators/review.validators.js';
-import { offeringsSchema, updateShopSchema } from '../validators/shop.validators.js';
+import {
+  listShopsQuery,
+  offeringsSchema,
+  updateShopSchema,
+} from '../validators/shop.validators.js';
 import { listFavouritesQuery } from '../validators/user.validators.js';
 
 /** Zod → JSON Schema (OpenAPI 3.1 uses JSON Schema 2020-12 as is). */
@@ -274,6 +278,16 @@ function publicPaths() {
         responses: { ...ok('The design, with a preview of its make kit'), ...errors.notFound },
       }),
     },
+    '/designs/{slug}/shops': {
+      get: op({
+        tag: 'Designs',
+        summary: 'Who can make this design, cheapest first',
+        description:
+          "Listed shops offering it, with their price and delivery time. Empty for an original that isn't in the library: only its maker sells it.",
+        params: [SLUG],
+        responses: { ...ok('Shops with price and deliveryDays'), ...errors.notFound },
+      }),
+    },
     '/designs/{slug}/kit': {
       get: op({
         tag: 'Designs',
@@ -393,6 +407,19 @@ function publicPaths() {
     },
 
     // ---------- Shops ----------
+    '/shops': {
+      get: op({
+        tag: 'Shops',
+        summary: 'Shops ready to take orders',
+        description:
+          'Shops with a design showing or custom orders open, and a WhatsApp number or Instagram handle. Shops that switched `listed` off are left out; their link still works.',
+        params: query(listShopsQuery),
+        responses: {
+          ...ok('Shop cards; meta has page, limit, total, pages'),
+          ...errors.validation,
+        },
+      }),
+    },
     '/shops/me': {
       get: op({
         tag: 'Shops',

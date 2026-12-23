@@ -77,6 +77,9 @@ beforeEach(() => {
       if (url.includes('/track/RQ-1042-x7k2')) {
         return jsonResponse(200, { success: true, data: TRACKED });
       }
+      if (url.includes('/designs/little-bee/shops')) {
+        return jsonResponse(200, { success: true, data: [] });
+      }
       if (url.includes('/designs/little-bee')) {
         return jsonResponse(200, { success: true, data: DESIGN });
       }
@@ -206,7 +209,7 @@ describe('requesting a design from a shop', () => {
   it('is a normal library page when the shop doesn’t offer the design', async () => {
     shop.designs = [];
     renderApp('/designs/little-bee?shop=meera-loops', guest);
-    expect(await screen.findByText('Want this made for you?')).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'Who can make this' })).toBeInTheDocument();
     await waitFor(() =>
       expect(screen.getByRole('link', { name: '← Meera’s Loops' })).toBeInTheDocument(),
     );

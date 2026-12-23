@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { HANDLE_PATTERN, MAX_OFFERINGS, RESERVED_HANDLES } from '../models/CrocheterProfile.js';
 
-import { objectId } from './common.validators.js';
+import { objectId, pageQuery } from './common.validators.js';
 
 export const handleField = z
   .string()
@@ -62,6 +62,7 @@ const shopFields = {
   displayName: z.string().trim().min(1, 'Shop name is required').max(60),
   bio: clearable(500, 'Bio'),
   city: clearable(60, 'City'),
+  listed: z.boolean(),
   whatsapp,
   instagram,
   paymentNote: clearable(300, 'Payment note'),
@@ -80,6 +81,8 @@ export const updateShopSchema = z
   .refine((body) => Object.values(body).some((value) => value !== undefined), {
     message: 'Send at least one field to change',
   });
+
+export const listShopsQuery = z.object(pageQuery({ default: 12, max: 50 }));
 
 export const offeringsSchema = z.object({
   offerings: z

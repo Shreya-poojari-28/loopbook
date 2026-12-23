@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Button, useToast } from '@/components/ui/index.js';
+import { WhoCanMake } from '@/features/shops/WhoCanMake.jsx';
 
 function CopyLinkButton() {
   const toast = useToast();
@@ -22,7 +23,7 @@ function CopyLinkButton() {
  * - crocheters: open the make kit (unless the pattern is private) and offer it in their shop;
  *   the maker of an original edits it instead
  * - admins: edit library designs (or review originals) and open any make kit
- * - customers and guests: designs are ordered from a crocheter's shop link, so explain that
+ * - customers and guests: choose a crocheter who makes it
  */
 export function DesignActions({ design, user }) {
   const role = user?.role;
@@ -83,13 +84,8 @@ export function DesignActions({ design, user }) {
   }
 
   return (
-    <div className="grid gap-3 rounded-card border border-line bg-sunk p-4">
-      <p className="font-medium">Want this made for you?</p>
-      <p className="text-[14px] text-muted">
-        Crocheters offer designs in their own shops. Open your crocheter’s shop link (it’s often in
-        their Instagram bio) to request it, then you’ll agree the details and payment with them
-        directly. You won’t pay on this site.
-      </p>
+    <div className="grid gap-3">
+      <WhoCanMake design={design} />
       <div className="flex flex-wrap gap-2">
         <CopyLinkButton />
         {!user && (

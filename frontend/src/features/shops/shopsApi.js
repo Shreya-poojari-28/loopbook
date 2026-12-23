@@ -2,6 +2,17 @@ import { api } from '@/app/api.js';
 
 export const shopsApi = api.injectEndpoints({
   endpoints: (build) => ({
+    /** Shops taking orders: `{ items, page: { page, limit, total, pages } }`. */
+    listShops: build.query({
+      query: ({ page = 1 } = {}) => ({ url: '/shops', params: { page } }),
+      transformResponse: (items, meta) => ({ items, page: meta?.page ?? null }),
+      providesTags: [{ type: 'Shop', id: 'PUBLIC' }],
+    }),
+    /** Who makes a library design: shops with price and deliveryDays, cheapest first. */
+    listDesignShops: build.query({
+      query: (slug) => `/designs/${encodeURIComponent(slug)}/shops`,
+      providesTags: [{ type: 'Shop', id: 'PUBLIC' }],
+    }),
     /**
      * Public shop: displayName, bio, city, instagram, custom ({ accepting, startingPrice,
      * note }) and designs (cards with price and deliveryDays, in the crocheter's order).
@@ -32,7 +43,7 @@ export const shopsApi = api.injectEndpoints({
           // The form shows the error.
         }
       },
-      invalidatesTags: (result) => (result ? [{ type: 'Shop', id: result.handle }] : []),
+      invalidatesTags: (result) => (result ? [{ type: 'Shop', id: 'PUBLIC' }] : []),
     }),
     /** PUT /shops/me/offerings: replaces the whole list. Returns the offerings with their cards. */
     setMyOfferings: build.mutation({
@@ -55,6 +66,8 @@ export const shopsApi = api.injectEndpoints({
 });
 
 export const {
+  useListShopsQuery,
+  useListDesignShopsQuery,
   useGetShopQuery,
   useGetMyShopQuery,
   useUpdateMyShopMutation,

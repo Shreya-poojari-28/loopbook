@@ -1,5 +1,12 @@
 import { getMyShop, getShop, setMyOfferings, updateMyShop } from '../services/shop.service.js';
+import { listShops } from '../services/shopList.service.js';
 import { ok } from '../utils/respond.js';
+
+/** GET /api/v1/shops (public) */
+export async function list(req, res) {
+  const { items, meta } = await listShops(req.query);
+  ok(res, items, { meta });
+}
 
 /** GET /api/v1/shops/me (crocheter) */
 export async function mine(req, res) {

@@ -65,6 +65,8 @@ const crocheterProfileSchema = new mongoose.Schema(
     },
     displayName: { type: String, required: true, trim: true, maxlength: 60 },
     bio: { type: String, trim: true, maxlength: 500 },
+    // Off: only people with the shop link find this shop.
+    listed: { type: Boolean, default: true },
     city: { type: String, trim: true, maxlength: 60 },
     // Digits with country code, no "+", ready for wa.me/<number>. Private until a request is sent.
     whatsapp: { type: String, match: [/^\d{8,15}$/, 'Not a phone number'] },

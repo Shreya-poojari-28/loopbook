@@ -47,11 +47,21 @@ A **customer** browses a picture gallery of crochet designs (amigurumi, bags, to
 
 ---
 
-## 2b. How customers reach the right crocheter (v1: keep it simple)
+## 2b. How customers reach the right crocheter
 
-**Rule:** the site doesn't match strangers. Each crocheter brings their own customers (from Instagram, WhatsApp, word of mouth) using **their own shop link**. Chat and payment stay where the crocheter already talks to customers. The site only handles *choosing the design* and *tracking the order*.
+**With a shop link** (the main way): each crocheter brings their own customers (from Instagram, WhatsApp, word of mouth) using **their own shop link**. Chat and payment stay where the crocheter already talks to customers. The site only handles *choosing the design* and *tracking the order*.
 
-### Step by step
+**Without a link**, the customer chooses a crocheter first. Both ways end on that crocheter's offer:
+- **Crocheter first:** `/crocheters` lists the shops, and picking one opens it
+- **Design first:** a library design lists who can make it, with each crocheter's price and delivery time
+
+Rules for both lists:
+- A shop is listed when it has a design showing or takes custom orders, and has a WhatsApp number or Instagram handle
+- Crocheters can switch "Show my shop in the list" off; their link keeps working
+- Originals that aren't in the library are only sold in their maker's shop
+- A shared link (`/c/:handle` or `/designs/:slug?shop=handle`) never offers other crocheters
+
+### Step by step (with a shop link)
 1. **Crocheter signs up** and picks a handle → gets a shop link: `loop-book.netlify.app/c/priya`
 2. Crocheter adds **contact details** to their profile: WhatsApp number and/or Instagram handle, plus a UPI ID or payment note (shown only after a request is sent)
 3. Crocheter **chooses which designs they offer** from the shared library and can set their own price and delivery time for each
@@ -72,7 +82,7 @@ A **customer** browses a picture gallery of crochet designs (amigurumi, bags, to
 - The crocheter's link means a request can never go to the wrong person
 
 ### Later (talk about these in interviews as "next steps")
-- **Discovery page** of crocheters filtered by city, design and price, so customers without a link can find someone
+- **Filters on the list of crocheters** (city, price) once there are enough shops to need them
 - **In-app chat** (Socket.IO) to keep everything in one place
 - **Online payments** with Razorpay or Stripe, including a deposit before work starts
 - **Reviews and ratings** after an order is finished
@@ -205,6 +215,7 @@ A shop can now hold three kinds of things:
 | user | ObjectId → users | unique |
 | handle | String | unique, used in the shop link `/c/:handle` |
 | displayName, bio, city | String | |
+| listed | Boolean | default true; off = only people with the link find the shop |
 | whatsapp | String | for the "Continue on WhatsApp" button (`wa.me/<number>?text=...`) |
 | custom | { accepting: Boolean, startingPrice: Number, note: String } | "Request something custom" settings |
 | instagram | String | handle, for the Instagram link |
@@ -304,6 +315,8 @@ Base URL: `/api/v1`
 | GET | /categories | public | List |
 | POST/PATCH/DELETE | /categories(/:id) | admin | Manage |
 | POST | /uploads/signature | admin | Cloudinary signed-upload params |
+| GET | /shops | public | Shops taking orders, for customers without a link (paged) |
+| GET | /designs/:slug/shops | public | Who can make a library design, cheapest first |
 | GET | /shops/:handle | public | Crocheter's shop: profile + offered designs with prices |
 | GET/PATCH | /shops/me | crocheter | Edit own profile, contact details, payment note |
 | PUT | /shops/me/offerings | crocheter | Choose designs, price, delivery days |
@@ -345,6 +358,7 @@ Base URL: `/api/v1`
 | `/forgot-password` | Ask for a password reset email | public |
 | `/reset-password#token=…` | Choose a new password, from the emailed link | public |
 | `/admin/login` | Admin sign-in (not linked from anywhere) | public URL, hidden |
+| `/crocheters` | Choose a crocheter, for customers without a shop link | public |
 | `/c/:handle` | Crocheter's shop (the Instagram bio link) | public |
 | `/track/:code` | Request status + "Continue on WhatsApp" | public |
 | `/shop/settings` | Crocheter profile, contact, payment note, offerings, custom-order settings | crocheter |

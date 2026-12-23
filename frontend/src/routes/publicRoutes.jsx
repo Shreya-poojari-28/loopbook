@@ -9,6 +9,7 @@ const ResetPasswordPage = lazyPage(() => import('@/features/auth/ResetPasswordPa
 const DesignLibraryPage = lazyPage(() => import('@/features/designs/DesignLibraryPage.jsx'));
 const DesignPage = lazyPage(() => import('@/features/designs/DesignPage.jsx'));
 const AdminLoginPage = lazyPage(() => import('@/features/auth/AdminLoginPage.jsx'));
+const CrocheterListPage = lazyPage(() => import('@/features/shops/CrocheterListPage.jsx'));
 const ShopPage = lazyPage(() => import('@/features/shops/ShopPage.jsx'));
 const TrackPage = lazyPage(() => import('@/features/requests/TrackPage.jsx'));
 const CustomRequestPage = lazyPage(() => import('@/features/requests/CustomRequestPage.jsx'));
@@ -30,6 +31,7 @@ export const publicRoutes = [
   { path: 'reset-password', element: <ResetPasswordPage /> },
   // Not linked from anywhere; see DESIGN.md "Keeping the admin site hidden".
   { path: 'admin/login', element: <AdminLoginPage /> },
+  { path: 'crocheters', element: <CrocheterListPage /> },
   { path: 'c/:handle', element: <ShopPage /> },
   { path: 'c/:handle/custom', element: <CustomRequestPage /> },
   { path: 'track/:code', element: <TrackPage /> },

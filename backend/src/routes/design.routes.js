@@ -1,7 +1,7 @@
 import { Router } from 'express';
 
 import { create, remove, update } from '../controllers/design.controller.js';
-import { kit, list, show } from '../controllers/gallery.controller.js';
+import { kit, list, shops, show } from '../controllers/gallery.controller.js';
 import * as originals from '../controllers/original.controller.js';
 import { optionalAuth, requireAuth, requireRole } from '../middleware/requireAuth.js';
 import { validate } from '../middleware/validate.js';
@@ -35,6 +35,7 @@ router.post('/mine/:id/share', ...crocheterOnly, validate({ params: idParams }),
 // Public gallery and design page.
 router.get('/', validate({ query: listDesignsQuery }), list);
 router.get('/:slug', optionalAuth, validate({ params: slugParams }), show);
+router.get('/:slug/shops', validate({ params: slugParams }), shops);
 router.get('/:slug/kit', optionalAuth, validate({ params: slugParams }), kit);
 
 // Admin: library designs.

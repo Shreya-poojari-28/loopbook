@@ -20,10 +20,10 @@ const navLabels = () =>
     .map((a) => a.textContent);
 
 describe('app bar', () => {
-  it('shows guests the library and a sign-in link', async () => {
+  it('shows guests the crocheters, the library and a sign-in link', async () => {
     renderApp('/designs');
     expect(await screen.findByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
-    expect(navLabels()).toEqual(['Designs']);
+    expect(navLabels()).toEqual(['Crocheters', 'Designs']);
     expect(mainNav().getByRole('link', { name: 'Designs' })).toHaveAttribute(
       'aria-current',
       'page',

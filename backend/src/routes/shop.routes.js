@@ -1,16 +1,22 @@
 import { Router } from 'express';
 
 import { sendCustomRequest, sendRequest } from '../controllers/request.controller.js';
-import { mine, putOfferings, show, updateMine } from '../controllers/shop.controller.js';
+import { list, mine, putOfferings, show, updateMine } from '../controllers/shop.controller.js';
 import { publicFormLimiter } from '../middleware/rateLimit.js';
 import { refUpload } from '../middleware/refUpload.js';
 import { optionalAuth, requireAuth, requireRole } from '../middleware/requireAuth.js';
 import { validate } from '../middleware/validate.js';
 import { createRequestSchema, customRequestSchema } from '../validators/request.validators.js';
-import { offeringsSchema, updateShopSchema } from '../validators/shop.validators.js';
+import {
+  listShopsQuery,
+  offeringsSchema,
+  updateShopSchema,
+} from '../validators/shop.validators.js';
 
 const router = Router();
 const crocheterOnly = [requireAuth, requireRole('crocheter')];
+
+router.get('/', validate({ query: listShopsQuery }), list);
 
 // /me before /:handle ("me" is also a reserved handle).
 router.get('/me', ...crocheterOnly, mine);

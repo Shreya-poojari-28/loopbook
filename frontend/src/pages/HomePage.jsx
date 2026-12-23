@@ -32,15 +32,20 @@ export default function HomePage() {
       <title>Loopbook · Crochet designs, made for you</title>
       <h1>Loopbook</h1>
       <p className="text-lg text-muted">
-        Pick a crochet design, send a request, and a crocheter makes it for you.
+        Choose a crocheter, pick a design from their shop, and they make it for you.
       </p>
       <p role="status" className="flex items-center gap-2 text-sm">
         <span aria-hidden="true" className={`size-2.5 rounded-full ${STATUS[status].dot}`} />
         {STATUS[status].text}
       </p>
-      <Button as={Link} to="/designs" variant="primary" className="justify-self-start">
-        Browse designs
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button as={Link} to="/crocheters" variant="primary">
+          Choose a crocheter
+        </Button>
+        <Button as={Link} to="/designs">
+          Browse designs
+        </Button>
+      </div>
     </section>
   );
 }

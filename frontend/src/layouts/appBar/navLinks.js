@@ -1,7 +1,12 @@
+const CUSTOMER_LINKS = [
+  { to: '/crocheters', label: 'Crocheters' },
+  { to: '/designs', label: 'Designs' },
+];
+
 /** Main links in the app bar for each kind of visitor. `end` = only exact matches are current. */
 export const NAV_LINKS = {
-  guest: [{ to: '/designs', label: 'Designs' }],
-  customer: [{ to: '/designs', label: 'Designs' }],
+  guest: CUSTOMER_LINKS,
+  customer: CUSTOMER_LINKS,
   crocheter: [
     { to: '/inbox', label: 'Inbox' },
     { to: '/shop/designs', label: 'My designs' },

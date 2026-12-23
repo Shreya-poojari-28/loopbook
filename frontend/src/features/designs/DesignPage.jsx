@@ -86,11 +86,12 @@ export default function DesignPage() {
   // ?shop=handle: opened from that crocheter's shop. If the shop doesn't (or no longer)
   // offer this design, the page is just the library page.
   const handle = useSearchParams()[0].get('shop');
-  const { data: shopData } = useGetShopQuery(handle, { skip: !handle });
+  const { data: shopData, isLoading: shopLoading } = useGetShopQuery(handle, { skip: !handle });
   const shop = shopData && handle ? shopData : null;
   const offer = shop && design ? shop.designs.find((d) => d.id === design.id) : null;
 
-  if (isLoading) return <DesignPageSkeleton />;
+  // Wait for the shop too, or a shared link would first offer other crocheters.
+  if (isLoading || shopLoading) return <DesignPageSkeleton />;
   if (isError && error?.status === 404) return <NotFoundPage />;
   if (isError) {
     return (
