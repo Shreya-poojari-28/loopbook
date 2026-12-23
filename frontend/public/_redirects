@@ -1,0 +1,4 @@
+# Netlify: React Router handles every path in the browser. Files that exist (assets,
+# favicon, robots.txt) are served first; anything else gets index.html with a 200, so deep
+# links like /designs/lotus-keychain or /track/RQ-1042-x7k2 load on refresh.
+/*    /index.html    200

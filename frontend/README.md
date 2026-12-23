@@ -92,7 +92,61 @@ fail; sign in for real to test those.
 | -------------- | ----------------------------------------------------------------------------------------- |
 | `VITE_API_URL` | `http://localhost:5000/api/v1` (local), `https://loopbook-api.onrender.com/api/v1` (live) |
 
-It's read at build time; the app refuses to start without it.
+It's read at build time; the app refuses to start without it. On Netlify it comes from
+[`netlify.toml`](../netlify.toml), so there is nothing to set in the dashboard.
+
+## Deploying to Netlify
+
+The live site is meant to be **https://loopbook.netlify.app** (tracking links and the
+backend's `CLIENT_URL` use that address). The settings are in the repo:
+
+| File                                       | What it does                                                                                                   |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| [`../netlify.toml`](../netlify.toml)       | Builds in `frontend/` with `npm run build` on Node 24, publishes `dist/`, sets `VITE_API_URL` to the live API  |
+| [`public/_redirects`](public/_redirects)   | `/* /index.html 200`: React Router handles every path, so deep links (`/designs/…`, `/track/…`) work on reload |
+| [`public/_headers`](public/_headers)       | Basic security headers; hashed files in `/assets` cached for a year; `noindex` on `/admin`                     |
+| [`src/deploy.test.js`](src/deploy.test.js) | Checks the three files above, so a typo fails CI                                                               |
+
+Vite copies `public/` into `dist/`, so `_redirects` and `_headers` ship with every build.
+
+### One-time setup (in the Netlify dashboard)
+
+1. Sign in at [netlify.com](https://www.netlify.com) with GitHub. The free plan is enough.
+2. **Add new project → Import an existing project → GitHub**, and give Netlify access to only
+   the `loopbook` repo.
+3. Pick the repo and the `main` branch. Netlify reads `netlify.toml` and fills in base
+   directory `frontend`, build command `npm run build` and publish directory `frontend/dist`;
+   leave them as they are. No environment variables are needed. **Deploy**.
+4. **Project configuration → General → Project details → Change project name** to
+   `loopbook`, so the address is `https://loopbook.netlify.app`. If that name is taken, pick
+   another and use that address everywhere below (and in the tests' tracking links if you like).
+5. Tell the API about it: on Render set `CLIENT_URL` to `https://loopbook.netlify.app` (no
+   trailing slash), and change it in `render.yaml` too (see
+   [backend/docs/DEPLOY.md](../backend/docs/DEPLOY.md#3-check-it)). Until then the site loads
+   but every API call is refused with `ORIGIN_NOT_ALLOWED`.
+6. Open the site, reload on a deep link such as `/designs/<a design's slug>`, and sign in to
+   check the cookie works across the two sites.
+
+Every push to `main` that changes the frontend then deploys it. To roll back: **Deploys** →
+pick an earlier deploy → **Publish deploy**.
+
+### Deploy previews per pull request
+
+Netlify builds a preview of every pull request against `main` (on by default; check under
+**Project configuration → Build & deploy → Continuous deployment → Deploy Previews**) at
+`https://deploy-preview-<PR number>--loopbook.netlify.app`, and links it on the pull request
+next to the CI checks.
+
+Previews use the **live API and database**, from a different address than the live site, so
+the API refuses them until `ALLOW_DEPLOY_PREVIEWS=true` is set on Render (see
+[backend/docs/DEPLOY.md](../backend/docs/DEPLOY.md#netlify-deploy-previews)). Before turning
+that on:
+
+- If the repo is public, make sure Netlify doesn't build pull requests from forks without
+  your approval (the fork / sensitive-variable setting next to Deploy Previews): a preview
+  runs the pull request's code with a signed-in visitor's real session.
+- Anything done on a preview (requests, sign-ups, uploads) changes the live data. Use
+  `@example.com` test accounts and delete what you create.
 
 ## Structure
 

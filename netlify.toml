@@ -1,0 +1,15 @@
+# Netlify build settings for the Loopbook frontend (https://docs.netlify.com/configure-builds/file-based-configuration/).
+# The app lives in frontend/, so Netlify builds there. SPA routing lives in
+# frontend/public/_redirects and response headers in frontend/public/_headers; Vite copies
+# both into dist/. Setup steps: frontend/README.md, "Deploying to Netlify".
+
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+# Used by production, deploy previews and branch deploys alike. Not a secret: it ends up in
+# the JavaScript every visitor downloads.
+[build.environment]
+  NODE_VERSION = "24"
+  VITE_API_URL = "https://loopbook-api.onrender.com/api/v1"

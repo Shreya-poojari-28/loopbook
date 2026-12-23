@@ -16,16 +16,36 @@ import { ApiError } from './utils/ApiError.js';
 export const JSON_BODY_LIMIT = '100kb';
 
 /**
+ * Origins of a Netlify site's deploy previews, e.g. https://deploy-preview-42--loopbook.netlify.app
+ * for CLIENT_URL https://loopbook.netlify.app. Only that one site's previews match: Netlify
+ * site names are unique, so no other account can serve these addresses. Null when CLIENT_URL
+ * is not an https://<site>.netlify.app address (localhost, a custom domain).
+ */
+export function deployPreviewPattern(clientUrl) {
+  if (!clientUrl) return null;
+  const { protocol, hostname } = new URL(clientUrl);
+  const site = /^([a-z0-9-]+)\.netlify\.app$/.exec(hostname)?.[1];
+  if (protocol !== 'https:' || !site) return null;
+  return new RegExp(`^https://deploy-preview-\\d+--${site}\\.netlify\\.app$`);
+}
+
+/**
  * Only the frontend may call the API from a browser.
  * Requests without an Origin header (curl, server-to-server, health checks) are allowed,
- * and so are requests from the API's own origin (Swagger UI's "Try it out" at /api/docs).
+ * and so are requests from the API's own origin (Swagger UI's "Try it out" at /api/docs)
+ * and, when switched on, the frontend's Netlify deploy previews (previewPattern).
  * A browser request from any other site is refused with 403, which also stops other
  * sites from posting forms with the user's cookies.
  */
-function corsOptions(allowedOrigins, ownOrigin) {
+function corsOptions(allowedOrigins, ownOrigin, previewPattern) {
   return {
     origin(origin, callback) {
-      if (!origin || origin === ownOrigin || allowedOrigins.has(origin))
+      if (
+        !origin ||
+        origin === ownOrigin ||
+        allowedOrigins.has(origin) ||
+        previewPattern?.test(origin)
+      )
         return callback(null, true);
       return callback(
         new ApiError(403, 'ORIGIN_NOT_ALLOWED', 'This site is not allowed to use the API'),
@@ -47,19 +67,30 @@ function corsOptions(allowedOrigins, ownOrigin) {
  *
  * @param {object} [options]
  * @param {string} [options.clientUrl]  frontend URL allowed by CORS (env CLIENT_URL)
+ * @param {boolean} [options.allowDeployPreviews] also allow CLIENT_URL's Netlify deploy previews (env ALLOW_DEPLOY_PREVIEWS)
  * @param {boolean} [options.trustProxy] true behind a host's proxy (Render) so req.ip is the real client
  * @param {boolean} [options.docsIncludeHidden] list the hidden admin routes in /api/docs (never in production)
  */
-export function createApp({ clientUrl, trustProxy = false, docsIncludeHidden = false } = {}) {
+export function createApp({
+  clientUrl,
+  allowDeployPreviews = false,
+  trustProxy = false,
+  docsIncludeHidden = false,
+} = {}) {
   const app = express();
   const allowedOrigins = new Set(clientUrl ? [new URL(clientUrl).origin] : []);
+  const previewPattern = allowDeployPreviews ? deployPreviewPattern(clientUrl) : null;
 
   app.disable('x-powered-by');
   if (trustProxy) app.set('trust proxy', 1);
 
   app.use(helmet());
   app.use((req, res, next) =>
-    cors(corsOptions(allowedOrigins, `${req.protocol}://${req.get('host')}`))(req, res, next),
+    cors(corsOptions(allowedOrigins, `${req.protocol}://${req.get('host')}`, previewPattern))(
+      req,
+      res,
+      next,
+    ),
   );
   app.use('/api/v1', apiLimiter);
   app.use(express.json({ limit: JSON_BODY_LIMIT }));

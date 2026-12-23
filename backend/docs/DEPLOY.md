@@ -45,6 +45,7 @@ Already set by the Blueprint:
 | `NODE_ENV`                                | `production`                                                                    |
 | `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | Random values Render generates, different from your local ones                  |
 | `CLIENT_URL`                              | `http://localhost:2500` until the frontend is deployed                          |
+| `ALLOW_DEPLOY_PREVIEWS`                   | Not set (`false`); see [Netlify deploy previews](#netlify-deploy-previews)      |
 
 Render sets `PORT` itself. Don't add `DNS_SERVERS` (only for some Windows machines) or
 `DEMO_PASSWORD` (only used by the seed script). If a variable is missing or invalid the
@@ -66,7 +67,25 @@ The API docs are at `/api/docs`.
 
 When the frontend is deployed, change `CLIENT_URL` to its address (Render → the service →
 **Environment**) and save; Render redeploys. The API refuses browser requests from any
-other site, and the sign-in cookie only works with that address.
+other site, and the sign-in cookie only works with that address. Change the `CLIENT_URL`
+value in `render.yaml` to the same address too, so a later Blueprint sync doesn't put
+`http://localhost:2500` back. (While `CLIENT_URL` is the Netlify address, a local dev server
+on port 2500 can no longer use the live API; point it at a local backend instead.)
+
+### Netlify deploy previews
+
+Netlify builds a preview of the frontend for every pull request, at
+`https://deploy-preview-<PR number>--<site>.netlify.app`, and previews use the live API. To
+let them through, add `ALLOW_DEPLOY_PREVIEWS` = `true` under **Environment**. It only
+works when `CLIENT_URL` is a `https://<site>.netlify.app` address, and only that site's
+previews are allowed (not branch deploys or other sites). Without it (the default, `false`)
+the API refuses every request from a preview with `ORIGIN_NOT_ALLOWED`, so previews load no data
+(the browser reports it as a network error, and the app keeps showing "Waking up the server…").
+
+A preview runs the pull request's code with the live database and, for anyone who opens it
+signed in, their real session. Only turn this on if pull requests come from people you trust,
+and keep Netlify's previews for pull requests from forks switched off (see
+[frontend/README.md](../../frontend/README.md#deploying-to-netlify)).
 
 ## Good to know
 

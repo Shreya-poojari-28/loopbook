@@ -21,6 +21,11 @@ const envSchema = z.object({
   JWT_REFRESH_SECRET: required.min(32, 'must be at least 32 characters'),
 
   CLIENT_URL: z.url({ protocol: /^https?$/, error: 'must be an http(s) URL' }),
+  // Optional. "true" also lets CLIENT_URL's Netlify deploy previews call the API.
+  ALLOW_DEPLOY_PREVIEWS: z
+    .enum(['true', 'false'], { error: 'must be true or false' })
+    .default('false')
+    .transform((value) => value === 'true'),
 
   CLOUDINARY_CLOUD_NAME: required,
   CLOUDINARY_API_KEY: required,

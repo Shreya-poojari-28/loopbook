@@ -76,4 +76,6 @@ Copy `.env.example` to `.env` and fill it in. `src/config/env.js` checks every v
 
 `PORT`, `MONGODB_URI`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `CLIENT_URL`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
 
+Optional: `ALLOW_DEPLOY_PREVIEWS` (`true` lets the frontend's Netlify deploy previews call the API, see [docs/DEPLOY.md](docs/DEPLOY.md)), `DNS_SERVERS`, `DEMO_PASSWORD`.
+
 See [../docs/DESIGN.md](../docs/DESIGN.md) sections 5, 6 and 9 for the data model, API endpoints and deployment.
