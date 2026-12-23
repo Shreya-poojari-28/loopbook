@@ -27,6 +27,11 @@ export const inboxApi = api.injectEndpoints({
         })),
       ],
     }),
+    /** GET /requests/:id: one of the crocheter's requests, shaped like an inbox item. */
+    getInboxRequest: build.query({
+      query: (id) => `/requests/${encodeURIComponent(id)}`,
+      providesTags: (result, error, id) => [{ type: 'Request', id }],
+    }),
     /**
      * PATCH /requests/:id/status { status, note?, price?, agreedDate? }. Price and date only
      * when accepting a custom request. Returns the updated request.
@@ -43,4 +48,5 @@ export const inboxApi = api.injectEndpoints({
   }),
 });
 
-export const { useListInboxQuery, useChangeRequestStatusMutation } = inboxApi;
+export const { useListInboxQuery, useGetInboxRequestQuery, useChangeRequestStatusMutation } =
+  inboxApi;

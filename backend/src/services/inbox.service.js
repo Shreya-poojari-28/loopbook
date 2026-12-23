@@ -31,7 +31,7 @@ export const STATUS_GROUPS = Object.freeze({
 const DESIGN_FIELDS = { title: 1, slug: 1, images: { $slice: 1 } };
 
 /** One request as the crocheter sees it: with the customer's contact and the next allowed steps. */
-function toInboxItem(request, shopName) {
+function toInboxItem(request, shopName, madeDesign = null) {
   const { customer } = request;
   const design =
     request.design && typeof request.design === 'object' && request.design.title
@@ -69,6 +69,8 @@ function toInboxItem(request, shopName) {
     options: request.options ?? {},
     price: request.price ?? null,
     deliveryDays: request.deliveryDays ?? null,
+    // The original made from this custom order with "Turn into a design", if any.
+    madeDesign,
     expectedBy: expectedByOf(request),
     completedRows: request.progress?.completedRows ?? [],
     timeline: (request.timeline ?? []).map(({ status, at, by, note }) => ({
@@ -78,6 +80,21 @@ function toInboxItem(request, shopName) {
       note: note ?? null,
     })),
   };
+}
+
+/** Request id → { id, title, status } of the design made from it ("Turn into a design"). */
+async function madeDesignsFor(requests) {
+  const ids = requests.filter((r) => r.type === 'custom').map((r) => r._id);
+  if (!ids.length) return new Map();
+  const designs = await Design.find({ fromRequest: { $in: ids } })
+    .select('title status fromRequest')
+    .lean();
+  return new Map(
+    designs.map((d) => [
+      String(d.fromRequest),
+      { id: String(d._id), title: d.title, status: d.status },
+    ]),
+  );
 }
 
 async function shopNameOf(userId) {
@@ -109,6 +126,7 @@ export async function listInbox(user, { statuses, page, limit }) {
     shopNameOf(user._id),
   ]);
 
+  const made = await madeDesignsFor(docs);
   const byStatus = Object.fromEntries(REQUEST_STATUSES.map((s) => [s, 0]));
   for (const { _id, n } of grouped) byStatus[_id] = n;
   const counts = { ...byStatus };
@@ -118,7 +136,7 @@ export async function listInbox(user, { statuses, page, limit }) {
   counts.all = Object.values(byStatus).reduce((a, b) => a + b, 0);
 
   return {
-    items: docs.map((d) => toInboxItem(d, shopName)),
+    items: docs.map((d) => toInboxItem(d, shopName, made.get(String(d._id)))),
     meta: { page, limit, total, pages: Math.ceil(total / limit), counts },
   };
 }
@@ -135,7 +153,8 @@ async function findOwn(user, id) {
 /** GET /requests/:id */
 export async function getInboxItem(user, id) {
   const [request, shopName] = await Promise.all([findOwn(user, id), shopNameOf(user._id)]);
-  return toInboxItem(request, shopName);
+  const made = await madeDesignsFor([request]);
+  return toInboxItem(request, shopName, made.get(String(request._id)));
 }
 
 /**

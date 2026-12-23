@@ -194,6 +194,20 @@ export function RequestCard({ request, busy, onAction }) {
             Make kit
           </Button>
         )}
+        {custom && request.status === 'finished' && (
+          <Button
+            as={Link}
+            size="sm"
+            variant={request.madeDesign ? 'secondary' : 'primary'}
+            to={
+              request.madeDesign
+                ? `/shop/designs/${request.madeDesign.id}/edit`
+                : `/shop/designs/new?from=${request.id}`
+            }
+          >
+            {request.madeDesign ? 'Open its design' : 'Turn into a design'}
+          </Button>
+        )}
         {!['declined', 'cancelled'].includes(request.status) && (
           <ChatButton customer={request.customer} />
         )}

@@ -68,6 +68,38 @@ export function toOriginalValues(design) {
   };
 }
 
+const DAY_MS = 86_400_000;
+
+/**
+ * "Turn into a design": a finished custom order can become an original. Null when it can't,
+ * or a reason to show instead.
+ */
+export function orderProblem(request) {
+  if (request.type !== 'custom' || request.status !== 'finished') {
+    return 'Only delivered custom orders can be turned into a design.';
+  }
+  return null;
+}
+
+/**
+ * New-design values from a finished custom order: the agreed price and the days it took
+ * (accepted → agreed date), as the API fills them in. Nothing of the customer's (their photos
+ * and description stay theirs).
+ */
+export function fromOrderValues(request) {
+  const acceptedAt = request.timeline?.find((t) => t.status === 'accepted')?.at;
+  const agreed = request.custom?.agreedDate;
+  const took =
+    acceptedAt && agreed
+      ? Math.min(365, Math.max(1, Math.ceil((new Date(agreed) - new Date(acceptedAt)) / DAY_MS)))
+      : (request.deliveryDays ?? null);
+  return {
+    ...emptyOriginal(),
+    price: request.price == null ? '' : String(request.price),
+    deliveryDays: took == null ? '' : String(took),
+  };
+}
+
 /** Where a design stands with the library, for its chip and help text. */
 export function libraryState(design) {
   if (design.visibility !== 'library') {

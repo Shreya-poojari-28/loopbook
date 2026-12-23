@@ -47,6 +47,26 @@ export const originalsApi = api.injectEndpoints({
       query: ({ id }) => ({ url: `/designs/mine/${encodeURIComponent(id)}`, method: 'DELETE' }),
       invalidatesTags: changed,
     }),
+    /**
+     * POST /requests/:id/to-design: a draft original from a finished custom order (one per
+     * order; 409 ALREADY_A_DESIGN after that). Takes the basics only; PATCH the rest after.
+     */
+    createDesignFromRequest: build.mutation({
+      query: ({ requestId, body }) => ({
+        url: `/requests/${encodeURIComponent(requestId)}/to-design`,
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: (result, error, arg) => [
+        ...changed(result, error, {}),
+        ...(error && error.status !== 409
+          ? []
+          : [
+              { type: 'Request', id: 'LIST' },
+              { type: 'Request', id: arg.requestId },
+            ]),
+      ],
+    }),
     /** Sends a published design with a photo to the admin's review queue. */
     shareMyDesign: build.mutation({
       query: ({ id }) => ({ url: `/designs/mine/${encodeURIComponent(id)}/share`, method: 'POST' }),
@@ -62,4 +82,5 @@ export const {
   useUpdateMyDesignMutation,
   useDeleteMyDesignMutation,
   useShareMyDesignMutation,
+  useCreateDesignFromRequestMutation,
 } = originalsApi;

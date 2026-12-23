@@ -21,6 +21,7 @@ import {
 } from '@/features/originals/originalForm.js';
 import {
   originalsApi,
+  useCreateDesignFromRequestMutation,
   useCreateMyDesignMutation,
   useShareMyDesignMutation,
   useUpdateMyDesignMutation,
@@ -73,7 +74,11 @@ const NOT_FIELDS = ['shop', 'offerings', 'status'];
  * `variant="original"`: a crocheter's own design (price, days, library sharing, pattern
  * privacy; no link name or credit), saved through /designs/mine.
  */
-export function DesignForm({ design, defaultValues, variant = 'library' }) {
+/**
+ * `fromRequest`: a finished custom order being turned into a new original. Saving then makes
+ * the draft from the order (linking the two), then saves everything else onto it.
+ */
+export function DesignForm({ design, defaultValues, variant = 'library', fromRequest = null }) {
   const isOriginal = variant === 'original';
   const isNew = !design;
   const hidden = design?.status === 'hidden';
@@ -87,10 +92,12 @@ export function DesignForm({ design, defaultValues, variant = 'library' }) {
   const [createOriginal, createOriginalState] = useCreateMyDesignMutation();
   const [updateOriginal, updateOriginalState] = useUpdateMyDesignMutation();
   const [shareOriginal, shareState] = useShareMyDesignMutation();
+  const [createFromRequest, createFromRequestState] = useCreateDesignFromRequestMutation();
   const saving =
     createState.isLoading ||
     updateState.isLoading ||
     createOriginalState.isLoading ||
+    createFromRequestState.isLoading ||
     updateOriginalState.isLoading ||
     shareState.isLoading;
   const [formError, setFormError] = useState(null);
@@ -119,11 +126,37 @@ export function DesignForm({ design, defaultValues, variant = 'library' }) {
   const errorOf = (name) => get(errors, name)?.message;
   const blocker = useLeaveGuard(isDirty && !saving, allowLeave);
 
+  /**
+   * A new original from a custom order: the API makes the draft from the basics, then the
+   * rest is saved onto it. Null if only the draft got saved (the editor for it opens).
+   */
+  const createFromOrder = async (body) => {
+    const { title, category, difficulty, description, images, price, deliveryDays } = body;
+    const draft = await createFromRequest({
+      requestId: fromRequest.id,
+      body: { title, category, difficulty, description, images, price, deliveryDays },
+    }).unwrap();
+    try {
+      return await updateOriginal({ id: draft.id, body }).unwrap();
+    } catch (err) {
+      toast(
+        `Saved as a draft, but the rest didn’t save${err?.message ? `: ${err.message}` : ''}. Check it and save again.`,
+        { tone: 'error' },
+      );
+      allowLeave.current = true;
+      navigate(`/shop/designs/${draft.id}/edit`, { replace: true });
+      return null;
+    }
+  };
+
   /** Saves an original, then sends it for review when sharing was chosen. */
   const saveOriginal = async ({ share: choice, ...body }, status) => {
-    let saved = isNew
-      ? await createOriginal(body).unwrap()
-      : await updateOriginal({ id: design.id, body }).unwrap();
+    let saved = !isNew
+      ? await updateOriginal({ id: design.id, body }).unwrap()
+      : fromRequest
+        ? await createFromOrder(body)
+        : await createOriginal(body).unwrap();
+    if (!saved) return;
     let message = isNew
       ? status === 'published'
         ? 'Design published in your shop'

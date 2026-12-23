@@ -514,7 +514,9 @@ function publicPaths() {
         roles: 'crocheter',
         params: query(inboxQuery),
         responses: {
-          ...ok('Requests; meta.counts per status and group'),
+          ...ok(
+            'Requests; meta.counts per status and group. Custom orders carry madeDesign ({ id, title, status }) once turned into a design',
+          ),
           ...errors.validation,
           ...errors.role,
         },

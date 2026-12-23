@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import {
   Alert,
   Button,
@@ -10,8 +10,16 @@ import {
   useToast,
 } from '@/components/ui/index.js';
 import { DesignForm } from '@/features/admin/designEditor/DesignForm.jsx';
+import { useGetInboxRequestQuery } from '@/features/inbox/inboxApi.js';
 import { useGetMyShopQuery } from '@/features/shops/shopsApi.js';
-import { emptyOriginal, libraryState, toOriginalValues } from './originalForm.js';
+import { formatRupees } from '@/utils/money.js';
+import {
+  emptyOriginal,
+  fromOrderValues,
+  libraryState,
+  orderProblem,
+  toOriginalValues,
+} from './originalForm.js';
 import { useDeleteMyDesignMutation, useGetMyDesignQuery } from './originalsApi.js';
 
 function Header({ title, design, onDelete }) {
@@ -133,15 +141,80 @@ function EditOriginal({ id }) {
   );
 }
 
+/** What the form starts with when it comes from a custom order, or why it can't. */
+function OrderNote({ request }) {
+  const name = request.customer.name;
+  const values = fromOrderValues(request);
+  const filled = [
+    values.price && `the price you agreed (${formatRupees(Number(values.price))})`,
+    values.deliveryDays &&
+      `the days it took (${values.deliveryDays} day${values.deliveryDays === '1' ? '' : 's'})`,
+  ].filter(Boolean);
+  return (
+    <Alert tone="info">
+      From custom order RQ-{request.number} for {name}.
+      {filled.length > 0 && ` We filled in ${filled.join(' and ')}.`} Add photos of the piece you
+      made: {name}’s reference photos and description aren’t copied, they’re theirs.
+    </Alert>
+  );
+}
+
+function OrderBlocked({ request, error }) {
+  if (request?.madeDesign) {
+    return (
+      <Alert tone="info">
+        <span className="flex flex-wrap items-center justify-between gap-3">
+          This order is already a design: “{request.madeDesign.title}”.
+          <Button as={Link} size="sm" to={`/shop/designs/${request.madeDesign.id}/edit`}>
+            Open it
+          </Button>
+        </span>
+      </Alert>
+    );
+  }
+  const missing = error?.status === 404 || error?.code === 'INVALID_ID';
+  return (
+    <div className="grid gap-3">
+      <Alert>
+        {error
+          ? missing
+            ? 'There’s no order of yours with this link.'
+            : (error.message ?? 'Couldn’t load the order.')
+          : orderProblem(request)}
+      </Alert>
+      <div className="flex flex-wrap gap-2">
+        <Button as={Link} size="sm" to="/inbox?status=done">
+          Back to the inbox
+        </Button>
+        <Button as={Link} size="sm" variant="ghost" to="/shop/designs/new">
+          Start a blank design
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 function NewOriginal() {
+  const [params] = useSearchParams();
+  const from = params.get('from');
   const { data: shop, isLoading } = useGetMyShopQuery();
-  const defaults = useMemo(() => emptyOriginal(), []);
-  if (isLoading) return <Loading />;
+  const order = useGetInboxRequestQuery(from, { skip: !from });
+  const request = from ? order.data : null;
+  // Built once: the form keeps its own state after that.
+  const defaults = useMemo(
+    () => (request ? fromOrderValues(request) : emptyOriginal()),
+    [request?.id], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  if (isLoading || (from && order.isLoading)) return <Loading />;
+  const blocked =
+    from && (order.isError || !request || request.madeDesign || orderProblem(request));
   return (
     <div className="grid gap-5">
       <title>New design · Loopbook</title>
-      <Header title="New design" />
-      {shop === null ? (
+      <Header title={from ? 'Turn an order into a design' : 'New design'} />
+      {blocked ? (
+        <OrderBlocked request={request} error={order.isError ? order.error : null} />
+      ) : shop === null ? (
         <Alert tone="info">
           <span className="flex flex-wrap items-center justify-between gap-3">
             Set up your shop first: your designs are sold there.
@@ -151,7 +224,16 @@ function NewOriginal() {
           </span>
         </Alert>
       ) : (
-        <DesignForm design={null} defaultValues={defaults} variant="original" />
+        <>
+          {request && <OrderNote request={request} />}
+          <DesignForm
+            key={request?.id ?? 'new'}
+            design={null}
+            defaultValues={defaults}
+            variant="original"
+            fromRequest={request}
+          />
+        </>
       )}
     </div>
   );
