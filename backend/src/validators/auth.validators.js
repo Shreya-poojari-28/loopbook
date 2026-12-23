@@ -34,6 +34,14 @@ export const loginSchema = z.object({
   remember: z.boolean({ error: 'Must be true or false' }).default(false),
 });
 
+export const forgotPasswordSchema = z.object({ email: emailField });
+
+export const resetPasswordSchema = z.object({
+  // From the emailed link. Any wrong value gets the same "expired or already used" answer.
+  token: z.string({ error: 'Reset token is required' }).min(1, 'Reset token is required').max(200),
+  password: newPassword,
+});
+
 // Admin sessions are never remembered, so there is no `remember` here.
 export const adminLoginSchema = z.object({
   email: emailField,

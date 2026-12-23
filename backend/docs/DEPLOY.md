@@ -87,6 +87,25 @@ signed in, their real session. Only turn this on if pull requests come from peop
 and keep Netlify's previews for pull requests from forks switched off (see
 [frontend/README.md](../../frontend/README.md#deploying-to-netlify)).
 
+### Password reset emails
+
+"Forgot password" emails go out through [Brevo](https://www.brevo.com), whose free plan can send
+from a single verified address, so no domain name is needed. Until it's set up, the API answers
+`EMAIL_UNAVAILABLE` (503) and everything else works as normal.
+
+1. Create a Brevo account. If it asks you to activate transactional email, do that too.
+2. **Senders, domains** → add the address emails should come from, and confirm it with the
+   code Brevo sends. With a Gmail or similar address, Brevo swaps the visible address for one of
+   its own, so check the spam folder when testing.
+3. **SMTP & API → API keys** → create a key.
+4. If Brevo's **Security** settings limit API keys to known IP addresses, turn that off for API
+   keys: Render's free services don't have a fixed address.
+5. Render → the service → **Environment** → add `BREVO_API_KEY` (the key) and `EMAIL_FROM` (the
+   address from step 2). Set both or neither: with only one, the service won't start.
+
+Links go to the first address in `CLIENT_URL`. Admins can't reset by email; they use
+`npm run create-admin -- --reset-2fa`.
+
 ## Good to know
 
 - **Sleeping:** a free service sleeps after 15 minutes without requests; the next request
@@ -107,4 +126,5 @@ and keep Netlify's previews for pull requests from forks switched off (see
 | `Invalid environment variables: ... is missing`           | Add the variable under **Environment**                                                      |
 | `Could not connect to MongoDB` / server selection timeout | Atlas Network Access (step 1), or the password in `MONGODB_URI`                             |
 | `ORIGIN_NOT_ALLOWED` (403) in the browser                 | `CLIENT_URL` must exactly match the frontend address, with `https://` and no trailing slash |
+| `could not send a reset email: Brevo answered 401`        | The key is wrong, or Brevo is blocking Render's IP address (see Password reset emails)      |
 | Build fails choosing a Node version                       | Check `"engines": { "node": "24.x" }` in `backend/package.json`                             |

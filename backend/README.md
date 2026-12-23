@@ -78,6 +78,6 @@ Copy `.env.example` to `.env` and fill it in. `src/config/env.js` checks every v
 
 `CLIENT_URL` can list several frontends, comma-separated; the first is the public site used in tracking links.
 
-Optional: `ALLOW_DEPLOY_PREVIEWS` (`true` lets the frontend's Netlify deploy previews call the API, see [docs/DEPLOY.md](docs/DEPLOY.md)), `DNS_SERVERS`, `DEMO_PASSWORD`.
+Optional: `ALLOW_DEPLOY_PREVIEWS` (`true` lets the frontend's Netlify deploy previews call the API, see [docs/DEPLOY.md](docs/DEPLOY.md)), `BREVO_API_KEY` + `EMAIL_FROM` (password reset emails, see [docs/DEPLOY.md](docs/DEPLOY.md#password-reset-emails)), `DNS_SERVERS`, `DEMO_PASSWORD`.
 
 See [../docs/DESIGN.md](../docs/DESIGN.md) sections 5, 6 and 9 for the data model, API endpoints and deployment.

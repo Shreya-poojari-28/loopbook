@@ -25,6 +25,11 @@ export const TOTP_TOLERANCE_SECONDS = 30;
  */
 export const REFRESH_REUSE_GRACE_MS = 30 * 1000;
 
+/** Password reset links work once, for this long. */
+export const RESET_TOKEN_TTL_MS = 30 * MINUTE;
+/** Working reset links one account can have at a time. */
+export const RESET_LINKS_PER_ACCOUNT = 3;
+
 export const JWT_ISSUER = 'loopbook-api';
 export const JWT_AUDIENCE = 'loopbook-web';
 

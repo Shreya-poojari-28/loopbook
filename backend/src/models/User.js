@@ -22,6 +22,8 @@ const userSchema = new mongoose.Schema(
     },
     // Never returned by queries unless asked for with .select('+passwordHash').
     passwordHash: { type: String, required: true, select: false },
+    // Set by a password reset. Access tokens from before it stop working.
+    passwordChangedAt: { type: Date },
     // Admin 2FA (authenticator app). Set by `npm run create-admin`. Never returned by queries.
     totpSecret: { type: String, select: false },
     // Time step of the last code accepted, so a code can't be used twice.
@@ -35,7 +37,7 @@ const userSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-    toJSON: jsonOptions(['passwordHash', 'totpSecret', 'totpLastStep']),
+    toJSON: jsonOptions(['passwordHash', 'passwordChangedAt', 'totpSecret', 'totpLastStep']),
   },
 );
 

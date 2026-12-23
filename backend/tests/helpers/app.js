@@ -21,6 +21,9 @@ function setTestEnv(uri) {
     CLOUDINARY_CLOUD_NAME: 'loopbook-test',
     CLOUDINARY_API_KEY: '000000000000000',
     CLOUDINARY_API_SECRET: 'not-a-real-secret',
+    // Tests that send email replace fetch first; this key is refused by the real Brevo.
+    BREVO_API_KEY: 'not-a-real-key',
+    EMAIL_FROM: 'hello@loopbook.test',
     DNS_SERVERS: '',
     DEMO_PASSWORD: '',
   });
@@ -49,6 +52,7 @@ export async function startApp() {
     Design: (await import('../../src/models/Design.js')).Design,
     Category: (await import('../../src/models/Category.js')).Category,
     CrocheterProfile: (await import('../../src/models/CrocheterProfile.js')).CrocheterProfile,
+    PasswordReset: (await import('../../src/models/PasswordReset.js')).PasswordReset,
     Request: (await import('../../src/models/Request.js')).Request,
     tokens: await import('../../src/services/token.service.js'),
     limits: await import('../../src/middleware/rateLimit.js'),
@@ -77,8 +81,8 @@ export async function clearDb() {
 
 /** Rate limits are in memory per IP; reset them for the loopback addresses Supertest uses. */
 export async function resetRateLimits() {
-  const { apiLimiter, authLimiter, adminLoginLimiter, publicFormLimiter } = modules.limits;
-  for (const limiter of [apiLimiter, authLimiter, adminLoginLimiter, publicFormLimiter]) {
+  // Everything exported is a limiter, except the function that makes them.
+  for (const limiter of Object.values(modules.limits).filter((l) => l.resetKey)) {
     for (const ip of ['127.0.0.1', '::ffff:127.0.0.1', '::1']) await limiter.resetKey(ip);
   }
 }

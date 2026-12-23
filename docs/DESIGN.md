@@ -149,7 +149,7 @@ A shop can now hold three kinds of things:
 | Auth | JWT (access token + httpOnly refresh cookie), bcrypt | Role-based access: customer / crocheter / admin |
 | Frontend hosting | **Netlify** | As requested |
 | Backend hosting | **Render** (free web service, `render.yaml` Blueprint) | Sleeps after 15 min idle; Koyeb stopped taking new services, Railway / Fly.io need a card or paid plan |
-| Email (optional) | Resend or Brevo free tier | "Your request was accepted" emails |
+| Email | Brevo free tier (HTTP API) | Password reset links; later perhaps "Your request was accepted" emails |
 
 **Image storage alternatives:** ImageKit (free tier, similar to Cloudinary), Firebase Storage, Supabase Storage. Cloudinary is the most common in portfolios and has the best image transforms.
 
@@ -186,10 +186,18 @@ A shop can now hold three kinds of things:
 | name | String | |
 | email | String | unique, indexed |
 | passwordHash | String | bcrypt |
+| passwordChangedAt | Date | set by a password reset; older access tokens stop working |
 | role | `customer` \| `crocheter` \| `admin` | default `customer` |
 | avatar | { url, publicId } | optional |
 | favourites | [ObjectId → designs] | |
 | createdAt | Date | |
+
+### `passwordResets` (one per emailed link)
+| Field | Type | Notes |
+|---|---|---|
+| user | ObjectId → users | customers and crocheters only; admins use the `create-admin` script |
+| tokenHash | String | SHA-256 of the token in the link; the token itself is never stored |
+| expiresAt | Date | 30 minutes; TTL index deletes it. Also deleted when used |
 
 ### `crocheterProfiles` (one per crocheter)
 | Field | Type | Notes |
@@ -282,6 +290,8 @@ Base URL: `/api/v1`
 | POST | /auth/register | public | Create account |
 | POST | /auth/login | public | Get access token + refresh cookie |
 | POST | /auth/admin/login | public (hidden, strict rate limit) | Admin sign-in with password + 6-digit authenticator code |
+| POST | /auth/forgot-password | public (strict rate limit) | Email a one-time reset link (30 minutes); same answer for every email |
+| POST | /auth/reset-password | public (rate limited) | Set a new password with the emailed token; ends all sessions |
 | POST | /auth/refresh | public | New access token |
 | POST | /auth/logout | logged in | Clear refresh cookie |
 | GET | /auth/me | logged in | Current user |

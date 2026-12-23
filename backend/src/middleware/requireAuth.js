@@ -12,9 +12,14 @@ async function authenticate(req) {
     throw ApiError.unauthorized('Please sign in');
   }
 
-  const userId = await verifyAccessToken(token);
+  const { userId, issuedAt } = await verifyAccessToken(token);
   const user = await User.findById(userId);
   if (!user) throw ApiError.unauthorized('Please sign in');
+  // From before a password reset. TOKEN_EXPIRED makes the frontend refresh, which fails as
+  // the reset ended every session, so it signs out. iat is in whole seconds.
+  if (user.passwordChangedAt && issuedAt < Math.floor(user.passwordChangedAt / 1000)) {
+    throw new ApiError(401, 'TOKEN_EXPIRED', 'Access token has expired');
+  }
   return user;
 }
 

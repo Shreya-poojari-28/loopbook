@@ -5,6 +5,11 @@ import {
   refreshCookieOptions,
 } from '../config/auth.js';
 import { loginAdmin, loginUser, registerUser } from '../services/auth.service.js';
+import {
+  assertResetAvailable,
+  resetPassword as setNewPassword,
+  sendResetLink,
+} from '../services/passwordReset.service.js';
 import { createSession, endSession, rotateSession } from '../services/token.service.js';
 import { created, ok } from '../utils/respond.js';
 
@@ -87,6 +92,25 @@ export async function logout(req, res) {
   await endSession(req.cookies?.[REFRESH_COOKIE]);
   clearRefreshCookie(res);
   res.status(204).end();
+}
+
+/**
+ * POST /api/v1/auth/forgot-password. The same answer for every email, sent before the account
+ * is looked up, so neither the text nor the timing shows who has an account.
+ */
+export function forgotPassword(req, res) {
+  assertResetAvailable();
+  ok(res, { message: 'If that email has an account, a reset link is on its way.' });
+  sendResetLink(req.body.email).catch((err) =>
+    console.error(`[auth] could not send a reset email: ${err.message}`),
+  );
+}
+
+/** POST /api/v1/auth/reset-password: sets the password. The person then signs in with it. */
+export async function resetPassword(req, res) {
+  await setNewPassword(req.body);
+  clearRefreshCookie(res);
+  ok(res, { message: 'Password changed. Sign in with the new one.' });
 }
 
 /** GET /api/v1/auth/me */

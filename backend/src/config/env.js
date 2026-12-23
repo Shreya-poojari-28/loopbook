@@ -47,6 +47,11 @@ const envSchema = z.object({
   CLOUDINARY_API_KEY: required,
   CLOUDINARY_API_SECRET: required,
 
+  // Optional, but set both or neither. Sends password reset emails through Brevo.
+  // Without them, forgot-password answers 503 (in development it logs the link instead).
+  BREVO_API_KEY: z.string().trim().optional(),
+  EMAIL_FROM: z.email({ error: 'must be an email address' }).optional(),
+
   // Optional. Password for the seed's demo accounts (npm run seed). Shown publicly on the demo.
   DEMO_PASSWORD: z.string().min(10, 'must be at least 10 characters').optional(),
 
@@ -85,6 +90,12 @@ export function parseEnv(source = process.env) {
     if (env.JWT_ACCESS_SECRET === env.JWT_REFRESH_SECRET) {
       throw new Error(
         'Invalid environment variables:\n  - JWT_REFRESH_SECRET must differ from JWT_ACCESS_SECRET',
+      );
+    }
+    if (Boolean(env.BREVO_API_KEY) !== Boolean(env.EMAIL_FROM)) {
+      const missing = env.BREVO_API_KEY ? 'EMAIL_FROM' : 'BREVO_API_KEY';
+      throw new Error(
+        `Invalid environment variables:\n  - ${missing} is missing (set both BREVO_API_KEY and EMAIL_FROM, or neither)`,
       );
     }
     return Object.freeze(env);

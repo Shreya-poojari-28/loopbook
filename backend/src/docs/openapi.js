@@ -16,7 +16,13 @@ import {
   statsQuery,
   usersQuery,
 } from '../validators/admin.validators.js';
-import { adminLoginSchema, loginSchema, registerSchema } from '../validators/auth.validators.js';
+import {
+  adminLoginSchema,
+  forgotPasswordSchema,
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+} from '../validators/auth.validators.js';
 import { createCategorySchema, updateCategorySchema } from '../validators/category.validators.js';
 import {
   createDesignSchema,
@@ -133,6 +139,31 @@ function publicPaths() {
           'Wrong email and wrong password give the same 401 message. 10 attempts per 15 minutes per IP.',
         body: json(loginSchema),
         responses: { ...ok('Signed in'), ...errors.validation, ...errors.auth, ...errors.limited },
+      }),
+    },
+    '/auth/forgot-password': {
+      post: op({
+        tag: 'Auth',
+        summary: 'Email a password reset link',
+        description:
+          'Gives the same answer whether or not the email has an account. The link opens `/reset-password#token=...` on the site and works once, for 30 minutes. 5 per hour per IP. 503 `EMAIL_UNAVAILABLE` when the API has no email service set up.',
+        body: json(forgotPasswordSchema),
+        responses: {
+          ...ok('Sent, if the email has an account'),
+          ...errors.validation,
+          ...errors.limited,
+          503: ref('ServerError'),
+        },
+      }),
+    },
+    '/auth/reset-password': {
+      post: op({
+        tag: 'Auth',
+        summary: 'Set a new password with the emailed token',
+        description:
+          'Signs the user out everywhere; sign in again with the new password. An unknown, expired or used token gets 400 `RESET_LINK_INVALID`. 10 attempts per 15 minutes per IP.',
+        body: json(resetPasswordSchema),
+        responses: { ...ok('Password changed'), ...errors.validation, ...errors.limited },
       }),
     },
     '/auth/refresh': {
