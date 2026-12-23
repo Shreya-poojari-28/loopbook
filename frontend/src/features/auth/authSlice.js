@@ -35,6 +35,12 @@ const authSlice = createSlice({
     userUpdated(state, { payload }) {
       if (state.user) state.user = { ...state.user, ...payload };
     },
+    /** Saved or removed a design: `user.favourites` holds the ids of every saved one. */
+    favouriteChanged(state, { payload: { designId, saved } }) {
+      if (!state.user) return;
+      const others = (state.user.favourites ?? []).filter((id) => id !== designId);
+      state.user.favourites = saved ? [...others, designId] : others;
+    },
     signedOut() {
       return { ...initialState, status: 'signedOut' };
     },
@@ -51,6 +57,7 @@ const authSlice = createSlice({
 export const {
   credentialsReceived,
   userUpdated,
+  favouriteChanged,
   signedOut,
   offlineSessionResumed,
   previewStarted,
@@ -59,6 +66,8 @@ export default authSlice.reducer;
 
 export const selectAuth = (state) => state.auth;
 export const selectUser = (state) => state.auth.user;
+export const selectIsFavourite = (state, designId) =>
+  state.auth.user?.favourites?.includes(designId) ?? false;
 export const selectAccessToken = (state) => state.auth.accessToken;
 export const selectAuthStatus = (state) => state.auth.status;
 export const selectIsOffline = (state) => state.auth.offline;
