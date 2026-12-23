@@ -26,9 +26,10 @@ services:
         generateValue: true
       - key: JWT_REFRESH_SECRET
         generateValue: true
-      # Change to the Netlify address once the frontend is deployed.
+      # Frontends that may call the API from a browser, comma-separated: the Netlify site
+      # (first: tracking links use it) and the local dev server. Any other address is refused.
       - key: CLIENT_URL
-        value: http://localhost:2500
+        value: https://loop-book.netlify.app,http://localhost:2500
       - key: CLOUDINARY_CLOUD_NAME
         sync: false
       - key: CLOUDINARY_API_KEY

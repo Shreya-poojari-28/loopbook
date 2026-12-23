@@ -6,8 +6,9 @@ import request from 'supertest';
 import { createApp, deployPreviewPattern } from '../src/app.js';
 import { parseEnv } from '../src/config/env.js';
 
-const SITE = 'https://loopbook.netlify.app';
-const PREVIEW = 'https://deploy-preview-42--loopbook.netlify.app';
+const SITE = 'https://loop-book.netlify.app';
+const PREVIEW = 'https://deploy-preview-42--loop-book.netlify.app';
+const LOCAL = 'http://localhost:2500';
 
 /** A CORS preflight, answered by the cors middleware before any route or database. */
 const preflight = (app, origin) =>
@@ -28,7 +29,7 @@ const baseEnv = {
 
 describe('CORS', () => {
   it('allows the frontend with credentials and refuses other sites', async () => {
-    const app = createApp({ clientUrl: SITE });
+    const app = createApp({ clientUrls: SITE });
     const ok = await preflight(app, SITE).expect(204);
     assert.equal(ok.headers['access-control-allow-origin'], SITE);
     assert.equal(ok.headers['access-control-allow-credentials'], 'true');
@@ -38,24 +39,33 @@ describe('CORS', () => {
     assert.equal(other.headers['access-control-allow-origin'], undefined);
   });
 
-  it('refuses deploy previews unless they are switched on', async () => {
-    await preflight(createApp({ clientUrl: SITE }), PREVIEW).expect(403);
+  it('allows every listed frontend', async () => {
+    const app = createApp({ clientUrls: [SITE, LOCAL] });
+    for (const origin of [SITE, LOCAL]) {
+      const ok = await preflight(app, origin).expect(204);
+      assert.equal(ok.headers['access-control-allow-origin'], origin);
+    }
+    await preflight(app, 'http://localhost:3000').expect(403);
+  });
 
-    const app = createApp({ clientUrl: SITE, allowDeployPreviews: true });
+  it('refuses deploy previews unless they are switched on', async () => {
+    await preflight(createApp({ clientUrls: SITE }), PREVIEW).expect(403);
+
+    const app = createApp({ clientUrls: SITE, allowDeployPreviews: true });
     const ok = await preflight(app, PREVIEW).expect(204);
     assert.equal(ok.headers['access-control-allow-origin'], PREVIEW);
     assert.equal(ok.headers['access-control-allow-credentials'], 'true');
   });
 
   it("only matches this site's deploy previews", async () => {
-    const app = createApp({ clientUrl: SITE, allowDeployPreviews: true });
+    const app = createApp({ clientUrls: SITE, allowDeployPreviews: true });
     for (const origin of [
       'https://deploy-preview-42--someone-else.netlify.app',
-      'https://deploy-preview-42--loopbook.netlify.app.evil.example',
-      'http://deploy-preview-42--loopbook.netlify.app',
-      'https://deploy-preview-x--loopbook.netlify.app',
-      'https://my-branch--loopbook.netlify.app',
-      'https://evil-loopbook.netlify.app',
+      'https://deploy-preview-42--loop-book.netlify.app.evil.example',
+      'http://deploy-preview-42--loop-book.netlify.app',
+      'https://deploy-preview-x--loop-book.netlify.app',
+      'https://my-branch--loop-book.netlify.app',
+      'https://evil-loop-book.netlify.app',
     ]) {
       const res = await preflight(app, origin);
       assert.equal(res.status, 403, `${origin} should be refused`);
@@ -68,8 +78,30 @@ describe('deployPreviewPattern', () => {
     assert.equal(deployPreviewPattern(undefined), null);
     assert.equal(deployPreviewPattern('http://localhost:2500'), null);
     assert.equal(deployPreviewPattern('https://loopbook.example'), null);
-    assert.equal(deployPreviewPattern('http://loopbook.netlify.app'), null);
+    assert.equal(deployPreviewPattern('http://loop-book.netlify.app'), null);
     assert.ok(deployPreviewPattern(`${SITE}/`).test(PREVIEW));
+  });
+
+  it('uses the Netlify site wherever it is in the list', () => {
+    assert.ok(deployPreviewPattern([LOCAL, SITE]).test(PREVIEW));
+    assert.equal(deployPreviewPattern([LOCAL]), null);
+  });
+});
+
+describe('CLIENT_URL', () => {
+  it('takes one address or a comma-separated list, kept as origins', () => {
+    assert.deepEqual(parseEnv(baseEnv).CLIENT_URL, [SITE]);
+    assert.deepEqual(parseEnv({ ...baseEnv, CLIENT_URL: `${SITE}/, ${LOCAL}` }).CLIENT_URL, [
+      SITE,
+      LOCAL,
+    ]);
+    assert.deepEqual(parseEnv({ ...baseEnv, CLIENT_URL: `${SITE},${SITE}/,` }).CLIENT_URL, [SITE]);
+  });
+
+  it('refuses anything that is not an http(s) address', () => {
+    for (const value of [`${SITE},not-a-url`, 'ftp://example.com', ',']) {
+      assert.throws(() => parseEnv({ ...baseEnv, CLIENT_URL: value }), /CLIENT_URL/, value);
+    }
   });
 });
 

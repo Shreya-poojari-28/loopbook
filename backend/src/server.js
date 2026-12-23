@@ -17,7 +17,7 @@ async function start() {
   }
 
   const app = createApp({
-    clientUrl: env.CLIENT_URL,
+    clientUrls: env.CLIENT_URL,
     allowDeployPreviews: env.ALLOW_DEPLOY_PREVIEWS,
     trustProxy: env.NODE_ENV === 'production',
     // The hidden admin routes are documented only outside production.

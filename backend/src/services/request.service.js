@@ -77,7 +77,7 @@ function describeSteps(request) {
  */
 function toCustomerView(request, profile, design) {
   const code = displayCode(request.trackingCode);
-  const trackingUrl = `${getEnv().CLIENT_URL}/track/${code}`;
+  const trackingUrl = `${getEnv().CLIENT_URL[0]}/track/${code}`;
   const title = design?.title ?? 'a custom piece';
   const message = profile
     ? whatsappMessage({

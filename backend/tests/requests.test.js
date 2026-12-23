@@ -43,6 +43,8 @@ describe('design request flow', () => {
     assert.match(trackingCode, /^rq-1001-[a-z0-9]{8}$/i); // shown as RQ-…
     assert.equal(sent.body.data.price, 650);
     assert.match(sent.body.data.contact.whatsappUrl, /^https:\/\/wa\.me\/919876543210\?text=/);
+    // Built from the first CLIENT_URL, the public site.
+    assert.match(sent.body.data.trackingUrl, /^http:\/\/localhost:5173\/track\/RQ-1001-/i);
 
     // 2. It shows in the crocheter's inbox, with the customer's contact.
     const inbox = await request(app)

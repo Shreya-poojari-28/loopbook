@@ -44,7 +44,7 @@ Already set by the Blueprint:
 | Region                                    | Singapore (change `region` in `render.yaml` if your Atlas cluster is elsewhere) |
 | `NODE_ENV`                                | `production`                                                                    |
 | `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | Random values Render generates, different from your local ones                  |
-| `CLIENT_URL`                              | `http://localhost:2500` until the frontend is deployed                          |
+| `CLIENT_URL`                              | `https://loop-book.netlify.app,http://localhost:2500` (site first, then local)  |
 | `ALLOW_DEPLOY_PREVIEWS`                   | Not set (`false`); see [Netlify deploy previews](#netlify-deploy-previews)      |
 
 Render sets `PORT` itself. Don't add `DNS_SERVERS` (only for some Windows machines) or
@@ -65,12 +65,12 @@ curl.exe https://loopbook-api.onrender.com/api/v1/health
 (use the address Render shows if it differs) expects `"status":"ok"` and `"db":"connected"`.
 The API docs are at `/api/docs`.
 
-When the frontend is deployed, change `CLIENT_URL` to its address (Render → the service →
-**Environment**) and save; Render redeploys. The API refuses browser requests from any
-other site, and the sign-in cookie only works with that address. Change the `CLIENT_URL`
-value in `render.yaml` to the same address too, so a later Blueprint sync doesn't put
-`http://localhost:2500` back. (While `CLIENT_URL` is the Netlify address, a local dev server
-on port 2500 can no longer use the live API; point it at a local backend instead.)
+`CLIENT_URL` lists the frontends that may call the API, comma-separated:
+`https://loop-book.netlify.app,http://localhost:2500` in `render.yaml` and on Render (the
+service → **Environment**). The first is the public site, and tracking links are built from
+it; the second lets a local dev server on port 2500 use the live API. The API refuses
+browser requests from any other address. If one changes, change it in both places, so a
+later Blueprint sync doesn't put the old value back.
 
 ### Netlify deploy previews
 

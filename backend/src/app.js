@@ -16,17 +16,21 @@ import { ApiError } from './utils/ApiError.js';
 export const JSON_BODY_LIMIT = '100kb';
 
 /**
- * Origins of a Netlify site's deploy previews, e.g. https://deploy-preview-42--loopbook.netlify.app
- * for CLIENT_URL https://loopbook.netlify.app. Only that one site's previews match: Netlify
- * site names are unique, so no other account can serve these addresses. Null when CLIENT_URL
- * is not an https://<site>.netlify.app address (localhost, a custom domain).
+ * Origins of a Netlify site's deploy previews, e.g. https://deploy-preview-42--loop-book.netlify.app
+ * for the frontend https://loop-book.netlify.app. Only that one site's previews match: Netlify
+ * site names are unique, so no other account can serve these addresses. Takes the first
+ * https://<site>.netlify.app address among the frontend URLs; null when there is none
+ * (localhost, a custom domain).
  */
-export function deployPreviewPattern(clientUrl) {
-  if (!clientUrl) return null;
-  const { protocol, hostname } = new URL(clientUrl);
-  const site = /^([a-z0-9-]+)\.netlify\.app$/.exec(hostname)?.[1];
-  if (protocol !== 'https:' || !site) return null;
-  return new RegExp(`^https://deploy-preview-\\d+--${site}\\.netlify\\.app$`);
+export function deployPreviewPattern(clientUrls) {
+  for (const url of [clientUrls ?? []].flat()) {
+    const { protocol, hostname } = new URL(url);
+    const site = /^([a-z0-9-]+)\.netlify\.app$/.exec(hostname)?.[1];
+    if (protocol === 'https:' && site) {
+      return new RegExp(`^https://deploy-preview-\\d+--${site}\\.netlify\\.app$`);
+    }
+  }
+  return null;
 }
 
 /**
@@ -66,20 +70,21 @@ function corsOptions(allowedOrigins, ownOrigin, previewPattern) {
  * so routes can simply `throw` (or `await` something that throws); no wrapper needed.
  *
  * @param {object} [options]
- * @param {string} [options.clientUrl]  frontend URL allowed by CORS (env CLIENT_URL)
- * @param {boolean} [options.allowDeployPreviews] also allow CLIENT_URL's Netlify deploy previews (env ALLOW_DEPLOY_PREVIEWS)
+ * @param {string|string[]} [options.clientUrls] frontend URLs allowed by CORS (env CLIENT_URL)
+ * @param {boolean} [options.allowDeployPreviews] also allow the Netlify site's deploy previews (env ALLOW_DEPLOY_PREVIEWS)
  * @param {boolean} [options.trustProxy] true behind a host's proxy (Render) so req.ip is the real client
  * @param {boolean} [options.docsIncludeHidden] list the hidden admin routes in /api/docs (never in production)
  */
 export function createApp({
-  clientUrl,
+  clientUrls,
   allowDeployPreviews = false,
   trustProxy = false,
   docsIncludeHidden = false,
 } = {}) {
   const app = express();
-  const allowedOrigins = new Set(clientUrl ? [new URL(clientUrl).origin] : []);
-  const previewPattern = allowDeployPreviews ? deployPreviewPattern(clientUrl) : null;
+  const urls = [clientUrls ?? []].flat();
+  const allowedOrigins = new Set(urls.map((url) => new URL(url).origin));
+  const previewPattern = allowDeployPreviews ? deployPreviewPattern(urls) : null;
 
   app.disable('x-powered-by');
   if (trustProxy) app.set('trust proxy', 1);

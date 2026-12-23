@@ -15,7 +15,8 @@ npm run dev            # http://localhost:2500
 ```
 
 The dev server always uses port **2500** (`strictPort`), because the backend only accepts
-browser requests from its `CLIENT_URL`, which is `http://localhost:2500` locally. If 2500 is
+browser requests from the addresses in its `CLIENT_URL`, which include `http://localhost:2500`
+locally and on the live API. If 2500 is
 busy, Vite stops instead of picking another port.
 
 | Script                 | What it does                                |
@@ -119,8 +120,9 @@ Vite copies `public/` into `dist/`, so `_redirects` and `_headers` ship with eve
    leave them as they are. No environment variables are needed. **Deploy**.
 4. **Project configuration → General → Project details → Change project name** to
    `loop-book`, so the address is `https://loop-book.netlify.app`.
-5. Tell the API about it: on Render set `CLIENT_URL` to `https://loop-book.netlify.app` (no
-   trailing slash), and change it in `render.yaml` too (see
+5. Tell the API about it: `render.yaml` already sets `CLIENT_URL` to
+   `https://loop-book.netlify.app,http://localhost:2500` (the site, then the local dev
+   server); check Render shows the same value (see
    [backend/docs/DEPLOY.md](../backend/docs/DEPLOY.md#3-check-it)). Until then the site loads
    but every API call is refused with `ORIGIN_NOT_ALLOWED`.
 6. Open the site, reload on a deep link such as `/designs/<a design's slug>`, and sign in to

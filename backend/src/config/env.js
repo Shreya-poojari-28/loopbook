@@ -20,8 +20,24 @@ const envSchema = z.object({
   JWT_ACCESS_SECRET: required.min(32, 'must be at least 32 characters'),
   JWT_REFRESH_SECRET: required.min(32, 'must be at least 32 characters'),
 
-  CLIENT_URL: z.url({ protocol: /^https?$/, error: 'must be an http(s) URL' }),
-  // Optional. "true" also lets CLIENT_URL's Netlify deploy previews call the API.
+  // Comma-separated frontend addresses allowed to call the API from a browser, e.g.
+  // "https://loop-book.netlify.app,http://localhost:2500". The first is the public site:
+  // tracking links use it. Kept as origins (no path or trailing slash).
+  CLIENT_URL: z
+    .string()
+    .transform((value) =>
+      value
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+    )
+    .pipe(
+      z
+        .array(z.url({ protocol: /^https?$/, error: 'must be http(s) URLs, separated by commas' }))
+        .min(1),
+    )
+    .transform((urls) => [...new Set(urls.map((url) => new URL(url).origin))]),
+  // Optional. "true" also lets the Netlify site's deploy previews call the API.
   ALLOW_DEPLOY_PREVIEWS: z
     .enum(['true', 'false'], { error: 'must be true or false' })
     .default('false')

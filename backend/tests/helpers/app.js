@@ -15,7 +15,8 @@ function setTestEnv(uri) {
     MONGODB_URI: uri,
     JWT_ACCESS_SECRET: 'test-access-secret-0123456789-abcdefghijklmnop',
     JWT_REFRESH_SECRET: 'test-refresh-secret-0123456789-abcdefghijklmno',
-    CLIENT_URL: 'http://localhost:5173',
+    // Two frontends, like production (the site and a local dev server); links use the first.
+    CLIENT_URL: 'http://localhost:5173, http://localhost:2500/',
     // Dummy keys: any accidental Cloudinary call fails instead of touching the real account.
     CLOUDINARY_CLOUD_NAME: 'loopbook-test',
     CLOUDINARY_API_KEY: '000000000000000',
@@ -59,7 +60,7 @@ export async function startApp() {
       .map((m) => m.init()),
   );
 
-  return { app: createApp({ clientUrl: env.CLIENT_URL }), models: modules };
+  return { app: createApp({ clientUrls: env.CLIENT_URL }), models: modules };
 }
 
 export async function stopApp() {

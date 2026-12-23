@@ -11,7 +11,7 @@ let devApp;
 before(async () => {
   ({ app } = await startApp());
   const { createApp } = await import('../src/app.js');
-  devApp = createApp({ clientUrl: 'http://localhost:5173', docsIncludeHidden: true });
+  devApp = createApp({ clientUrls: 'http://localhost:5173', docsIncludeHidden: true });
 });
 after(stopApp);
 
