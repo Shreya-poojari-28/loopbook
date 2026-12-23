@@ -52,7 +52,7 @@ A **customer** browses a picture gallery of crochet designs (amigurumi, bags, to
 **Rule:** the site doesn't match strangers. Each crocheter brings their own customers (from Instagram, WhatsApp, word of mouth) using **their own shop link**. Chat and payment stay where the crocheter already talks to customers. The site only handles *choosing the design* and *tracking the order*.
 
 ### Step by step
-1. **Crocheter signs up** and picks a handle → gets a shop link: `loopbook.netlify.app/c/priya`
+1. **Crocheter signs up** and picks a handle → gets a shop link: `loop-book.netlify.app/c/priya`
 2. Crocheter adds **contact details** to their profile: WhatsApp number and/or Instagram handle, plus a UPI ID or payment note (shown only after a request is sent)
 3. Crocheter **chooses which designs they offer** from the shared library and can set their own price and delivery time for each
 4. Crocheter puts the shop link in their **Instagram bio** (or sends it in DMs)
@@ -60,7 +60,7 @@ A **customer** browses a picture gallery of crochet designs (amigurumi, bags, to
 6. Customer picks a design → fills a short form: name, WhatsApp number or Instagram handle, colour, size, notes → **Send request**
 7. The request goes **only to that crocheter** (the shop link decides who). The customer gets a **tracking link** (`/track/RQ-1042-x7k2`) to bookmark
 8. The confirmation screen shows a **"Continue on WhatsApp"** button (and an Instagram option) that opens a chat with the crocheter, with a pre-filled message:
-   > "Hi Priya! I just requested *Honey Bear Amigurumi* (pink, standard). Request RQ-1042: loopbook.netlify.app/track/RQ-1042-x7k2"
+   > "Hi Priya! I just requested *Honey Bear Amigurumi* (pink, standard). Request RQ-1042: loop-book.netlify.app/track/RQ-1042-x7k2"
 9. **Conversation happens on WhatsApp/Instagram**, where both people already are. No chat system to build
 10. **Payment happens off-site**: the crocheter shares their UPI ID or QR in the chat; the customer pays there
 11. Crocheter updates the request in their inbox: `Sent → Accepted → Paid → In progress → Shipped / Ready → Finished`. They tick "Paid" themselves after checking their UPI app

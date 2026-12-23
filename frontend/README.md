@@ -97,8 +97,8 @@ It's read at build time; the app refuses to start without it. On Netlify it come
 
 ## Deploying to Netlify
 
-The live site is meant to be **https://loopbook.netlify.app** (tracking links and the
-backend's `CLIENT_URL` use that address). The settings are in the repo:
+The live site is **https://loop-book.netlify.app** (`loopbook` was taken on Netlify). Tracking
+links are built from the backend's `CLIENT_URL`, so they follow that address. The settings are in the repo:
 
 | File                                       | What it does                                                                                                   |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
@@ -118,9 +118,8 @@ Vite copies `public/` into `dist/`, so `_redirects` and `_headers` ship with eve
    directory `frontend`, build command `npm run build` and publish directory `frontend/dist`;
    leave them as they are. No environment variables are needed. **Deploy**.
 4. **Project configuration → General → Project details → Change project name** to
-   `loopbook`, so the address is `https://loopbook.netlify.app`. If that name is taken, pick
-   another and use that address everywhere below (and in the tests' tracking links if you like).
-5. Tell the API about it: on Render set `CLIENT_URL` to `https://loopbook.netlify.app` (no
+   `loop-book`, so the address is `https://loop-book.netlify.app`.
+5. Tell the API about it: on Render set `CLIENT_URL` to `https://loop-book.netlify.app` (no
    trailing slash), and change it in `render.yaml` too (see
    [backend/docs/DEPLOY.md](../backend/docs/DEPLOY.md#3-check-it)). Until then the site loads
    but every API call is refused with `ORIGIN_NOT_ALLOWED`.
@@ -134,7 +133,7 @@ pick an earlier deploy → **Publish deploy**.
 
 Netlify builds a preview of every pull request against `main` (on by default; check under
 **Project configuration → Build & deploy → Continuous deployment → Deploy Previews**) at
-`https://deploy-preview-<PR number>--loopbook.netlify.app`, and links it on the pull request
+`https://deploy-preview-<PR number>--loop-book.netlify.app`, and links it on the pull request
 next to the CI checks.
 
 Previews use the **live API and database**, from a different address than the live site, so
