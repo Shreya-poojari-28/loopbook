@@ -4,3 +4,7 @@ dist/
 .env.*
 !.env.example
 *.log
+# Playwright
+.e2e-dist/
+test-results/
+playwright-report/

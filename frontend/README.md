@@ -24,9 +24,17 @@ busy, Vite stops instead of picking another port.
 | `npm run build`        | Production build into `dist/`               |
 | `npm run preview`      | Serve the build on port 2501                |
 | `npm test`             | Vitest unit tests (`test:watch` to watch)   |
+| `npm run test:e2e`     | Playwright end-to-end test (see below)      |
 | `npm run lint`         | ESLint (`lint:fix` to fix)                  |
 | `npm run format`       | Prettier write (sorts Tailwind classes too) |
 | `npm run format:check` | Prettier check (for CI)                     |
+
+**Tests.** Vitest and Testing Library cover pages and components in jsdom, each with its
+own fake API answers; the main pages also run an axe accessibility check. One Playwright test
+(`e2e/send-request.spec.js`) walks the main customer flow in real Chrome: a shop link, the
+design, the request form, the tracking page. It builds the app with a made-up API address and
+answers every API call in the browser, so it needs no backend and never touches the live data.
+It uses the installed Chrome (`channel: 'chrome'`), so there is no browser download.
 
 On Windows PowerShell, use `npm.cmd` (e.g. `npm.cmd run dev`) if `npm` is blocked by the script execution policy.
 
