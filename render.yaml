@@ -11,6 +11,8 @@ services:
     buildCommand: npm ci --omit=dev
     startCommand: npm start
     healthCheckPath: /api/v1/health
+    # Deploy a push to main only after its GitHub checks (CI) pass, never a failing commit.
+    autoDeployTrigger: checksPass
     # Only redeploy for changes to the backend (and this file).
     buildFilter:
       paths:

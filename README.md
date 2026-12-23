@@ -1,5 +1,7 @@
 # Loopbook
 
+[![CI](https://github.com/Shreya-poojari-28/loopbook/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Shreya-poojari-28/loopbook/actions/workflows/ci.yml)
+
 A crochet design library with a simple ordering flow. Customers pick a design from pictures and send a request, with no account. Crocheters get the request in an inbox and make it with a make kit: the written pattern, a video tutorial when there is one, and a row tracker. Admins curate the library behind a hidden, 2FA-protected admin area.
 
 **Live:** [loop-book.netlify.app](https://loop-book.netlify.app) · **API docs:** [loopbook-api.onrender.com/api/docs](https://loopbook-api.onrender.com/api/docs)
@@ -70,6 +72,8 @@ GitHub Actions runs on every pull request and every push to `main` ([ci.yml](.gi
 
 - **Backend:** ESLint, Prettier, and the Supertest API tests against a throwaway in-memory MongoDB (no secrets needed).
 - **Frontend:** ESLint, Prettier, the Vitest tests, the production build, and a Playwright end-to-end test of sending a request in Chrome.
+
+Render deploys the API only after a commit's checks pass, so a failing commit never goes live.
 
 ## Run it locally
 
