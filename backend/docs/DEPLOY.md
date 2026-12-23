@@ -111,8 +111,12 @@ Links go to the first address in `CLIENT_URL`. Admins can't reset by email; they
 - **Sleeping:** a free service sleeps after 15 minutes without requests; the next request
   wakes it, which can take up to a minute. The frontend shows a "waking up" loader using
   `/api/v1/health`.
-- **Daily jobs:** old custom-order reference photos are deleted shortly after each start and
-  then daily while awake. `npm run cleanup-refs` does the same from your computer.
+- **Daily jobs:** shortly after each start, and then daily while awake, the API deletes
+  - reference photos of custom orders that closed 60+ days ago (`npm run cleanup-refs` does the
+    same from your computer);
+  - design photos in `loopbook/prod` that were uploaded over a day ago but never saved on a
+    design. Locally, `npm run cleanup-uploads` lists the ones in `loopbook/dev`, and
+    `npm run cleanup-uploads -- --delete` deletes them.
 - **Logs:** Render → the service → **Logs**. Every error is logged with its request.
 - **Rolling back:** Render → the service → **Events** → pick an earlier deploy → **Rollback**.
 - **Redeploys:** only changes under `backend/` or to `render.yaml` trigger one, and only

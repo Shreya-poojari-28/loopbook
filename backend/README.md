@@ -20,17 +20,18 @@ The API listens on `http://localhost:5000` (set `PORT` to change it). Check it w
 curl http://localhost:5000/api/v1/health
 ```
 
-| Script                 | What it does                                                                   |
-| ---------------------- | ------------------------------------------------------------------------------ |
-| `npm run dev`          | Start with nodemon                                                             |
-| `npm start`            | Start with plain Node (production)                                             |
-| `npm test`             | API tests (Supertest, in-memory MongoDB)                                       |
-| `npm run lint`         | ESLint (`lint:fix` to fix)                                                     |
-| `npm run format`       | Prettier write                                                                 |
-| `npm run format:check` | Prettier check (for CI)                                                        |
-| `npm run create-admin` | Create an admin with 2FA                                                       |
-| `npm run seed`         | Sample categories, designs, demo shop and accounts (`-- --reset` removes them) |
-| `npm run cleanup-refs` | Delete reference photos of orders closed 60+ days ago                          |
+| Script                    | What it does                                                                   |
+| ------------------------- | ------------------------------------------------------------------------------ |
+| `npm run dev`             | Start with nodemon                                                             |
+| `npm start`               | Start with plain Node (production)                                             |
+| `npm test`                | API tests (Supertest, in-memory MongoDB)                                       |
+| `npm run lint`            | ESLint (`lint:fix` to fix)                                                     |
+| `npm run format`          | Prettier write                                                                 |
+| `npm run format:check`    | Prettier check (for CI)                                                        |
+| `npm run create-admin`    | Create an admin with 2FA                                                       |
+| `npm run seed`            | Sample categories, designs, demo shop and accounts (`-- --reset` removes them) |
+| `npm run cleanup-refs`    | Delete reference photos of orders closed 60+ days ago                          |
+| `npm run cleanup-uploads` | List design photos uploaded but never saved (`-- --delete` deletes them)       |
 
 API docs: http://localhost:5000/api/docs (Swagger UI).
 
@@ -62,8 +63,8 @@ src/
   middleware/   auth, roles, validate, uploads, errorHandler, rateLimit
   validators/   Zod schemas (also used to generate the API docs)
   docs/         OpenAPI spec for /api/docs
-  jobs/         scheduled jobs (reference photo clean-up)
-  scripts/      create-admin, seed, cleanup-refs
+  jobs/         scheduled jobs (photo clean-ups)
+  scripts/      create-admin, seed, cleanup-refs, cleanup-uploads
   seed/         sample content for the seed script
   utils/
 tests/          Supertest API tests (npm test)

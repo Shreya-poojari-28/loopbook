@@ -1,7 +1,9 @@
 import { createApp } from './app.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { loadEnv } from './config/env.js';
-import { scheduleRefCleanup } from './jobs/cleanupRefs.js';
+import { cleanupOldRefs } from './jobs/cleanupRefs.js';
+import { cleanupUnsavedUploads } from './jobs/cleanupUploads.js';
+import { scheduleCleanup } from './jobs/schedule.js';
 
 const SHUTDOWN_TIMEOUT_MS = 10000;
 
@@ -27,14 +29,20 @@ async function start() {
     console.log(`Loopbook API (${env.NODE_ENV}) listening on http://localhost:${env.PORT}`);
   });
 
-  // Deletes old custom-order reference photos: shortly after start, then daily.
-  const stopRefCleanup = env.NODE_ENV === 'test' ? () => {} : scheduleRefCleanup();
+  // Deletes photos nobody needs any more: shortly after start, then daily.
+  const stopCleanups =
+    env.NODE_ENV === 'test'
+      ? []
+      : [
+          scheduleCleanup('cleanup-refs', cleanupOldRefs),
+          scheduleCleanup('cleanup-uploads', cleanupUnsavedUploads),
+        ];
 
   let shuttingDown = false;
   async function shutdown(signal) {
     if (shuttingDown) return;
     shuttingDown = true;
-    stopRefCleanup();
+    for (const stop of stopCleanups) stop();
     console.log(`${signal} received, shutting down`);
 
     // Force exit if open connections keep the server from closing.
