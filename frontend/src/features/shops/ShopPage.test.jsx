@@ -3,6 +3,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { jsonResponse, renderApp } from '@/test/renderApp.jsx';
+import { expectNoA11yViolations } from '@/test/axe.js';
 
 const card = (over) => ({
   id: 'd1',
@@ -111,6 +112,7 @@ describe('ShopPage', () => {
     expect(
       within(custom).getByText('Share reference photos and Meera will make it for you.'),
     ).toBeInTheDocument();
+    await expectNoA11yViolations();
   });
 
   it('leaves out custom orders and Instagram when the crocheter has none', async () => {

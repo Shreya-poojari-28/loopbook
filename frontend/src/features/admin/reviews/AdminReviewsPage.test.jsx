@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fill } from '@/test/fill.js';
 import { jsonResponse, renderApp } from '@/test/renderApp.jsx';
+import { expectNoA11yViolations } from '@/test/axe.js';
 
 const item = (over) => ({
   id: 'o1',
@@ -101,6 +102,7 @@ describe('AdminReviewsPage', () => {
       '/designs/cloud-pouch/kit',
     );
     expect((await card('Sun Hat')).getByText('No video · No written pattern')).toBeInTheDocument();
+    await expectNoA11yViolations();
   });
 
   it('approves after a confirm', async () => {

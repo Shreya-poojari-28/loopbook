@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { jsonResponse, renderApp } from '@/test/renderApp.jsx';
 import { todayIso } from '@/features/requests/customForm.js';
+import { expectNoA11yViolations } from '@/test/axe.js';
 
 const NEXT = {
   sent: ['accepted', 'declined'],
@@ -183,6 +184,7 @@ describe('InboxPage', () => {
     expect(custom.getByText('About 15 cm · budget ₹700 – ₹1,200')).toBeInTheDocument();
     expect(custom.getByRole('button', { name: 'Accept with price' })).toBeInTheDocument();
     expect(custom.getByRole('link', { name: 'Chat with Ravi on Instagram' })).toBeInTheDocument();
+    await expectNoA11yViolations();
   });
 
   it('accepts a design request in one tap and moves it to In progress', async () => {

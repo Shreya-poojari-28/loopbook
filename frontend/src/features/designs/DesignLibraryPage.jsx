@@ -95,6 +95,8 @@ export default function DesignLibraryPage() {
       <FilterBar filters={filters} categories={categories.data ?? []} onChange={update} />
 
       <div ref={resultsRef} className="mt-5 scroll-mt-28">
+        {/* Cards use h3 titles; this keeps the heading levels in order for screen readers. */}
+        <h2 className="sr-only">Designs</h2>
         <p role="status" className="mb-3 min-h-5 text-[13.5px] text-muted">
           {!isLoading && !isError && resultsLabel(total, filters.q)}
         </p>

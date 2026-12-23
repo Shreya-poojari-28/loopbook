@@ -2,6 +2,7 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { jsonResponse, renderApp } from '@/test/renderApp.jsx';
+import { expectNoA11yViolations } from '@/test/axe.js';
 
 const top = (id, title, over) => ({
   id,
@@ -85,6 +86,7 @@ describe('AdminDashboardPage', () => {
       'href',
       '/admin/reviews',
     );
+    await expectNoA11yViolations();
   });
 
   it('charts requests per week with a tooltip and a table', async () => {

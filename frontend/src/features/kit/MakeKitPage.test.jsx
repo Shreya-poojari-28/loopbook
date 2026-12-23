@@ -3,6 +3,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { jsonResponse, renderApp } from '@/test/renderApp.jsx';
+import { expectNoA11yViolations } from '@/test/axe.js';
 
 const KIT = {
   id: 'd1',
@@ -112,6 +113,7 @@ describe('make kit page', () => {
     const abbr = within(pattern.getByRole('region', { name: /Abbreviations/ }));
     expect(abbr.getByText('single crochet')).toBeInTheDocument();
     expect(pattern.getByText('Stuff firmly before closing.')).toBeInTheDocument();
+    await expectNoA11yViolations();
   });
 
   it('works without a video or a written pattern', async () => {

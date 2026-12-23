@@ -3,6 +3,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { jsonResponse, renderApp } from '@/test/renderApp.jsx';
+import { expectNoA11yViolations } from '@/test/axe.js';
 
 const img = (n) => ({
   url: `https://res.cloudinary.com/x/image/upload/v1/loopbook/p${n}.png`,
@@ -73,6 +74,7 @@ describe('design page', () => {
     expect(screen.getByText('Yellow DK yarn')).toBeInTheDocument();
     expect(screen.getByText('10 g')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Photo 1 of the bee' })).toBeInTheDocument();
+    await expectNoA11yViolations();
   });
 
   it('tells guests how to order and hides the make kit', async () => {

@@ -35,6 +35,7 @@ export function DesignCard({ design, eager = false, librarySearch = '', offer, s
             width="480"
             height="360"
             loading={eager ? 'eager' : 'lazy'}
+            fetchPriority={eager ? 'high' : undefined}
             decoding="async"
             className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
           />

@@ -117,6 +117,8 @@
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
+    /* Room for the scrollbar from the start, so pages don't jump sideways when they grow. */
+    scrollbar-gutter: stable;
   }
   body {
     @apply bg-bg font-sans text-[15px]/[1.55] text-ink antialiased;

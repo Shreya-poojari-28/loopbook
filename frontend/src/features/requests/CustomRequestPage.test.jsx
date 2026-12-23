@@ -3,6 +3,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { jsonResponse, renderApp } from '@/test/renderApp.jsx';
+import { expectNoA11yViolations } from '@/test/axe.js';
 
 const SHOP = {
   handle: 'meera-loops',
@@ -107,48 +108,53 @@ const open = async () => {
 };
 
 describe('CustomRequestPage', () => {
-  it('sends a description, photos and details, then shows the tracking page', async () => {
-    const user = userEvent.setup();
-    await open();
-    expect(screen.getByRole('link', { name: '← Meera’s Loops' })).toHaveAttribute(
-      'href',
-      '/c/meera-loops',
-    );
-    const how = within(screen.getByRole('complementary', { name: 'How custom orders work' }));
-    expect(how.getByText('“Small toys take about two weeks.”')).toBeInTheDocument();
-    expect(how.getByText(/Custom pieces start from ₹499/)).toBeInTheDocument();
+  it(
+    'sends a description, photos and details, then shows the tracking page',
+    { timeout: 15_000 },
+    async () => {
+      const user = userEvent.setup();
+      await open();
+      expect(screen.getByRole('link', { name: '← Meera’s Loops' })).toHaveAttribute(
+        'href',
+        '/c/meera-loops',
+      );
+      const how = within(screen.getByRole('complementary', { name: 'How custom orders work' }));
+      expect(how.getByText('“Small toys take about two weeks.”')).toBeInTheDocument();
+      expect(how.getByText(/Custom pieces start from ₹499/)).toBeInTheDocument();
 
-    await user.type(
-      screen.getByLabelText(/What would you like/),
-      'A bear like the photo, in my dog’s colours',
-    );
-    const picker = screen.getByLabelText(/Add photo/);
-    await user.upload(picker, [png('bear.png'), png('dog.png')]);
-    expect(screen.getByRole('img', { name: 'Reference photo 1: bear.png' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Remove bear.png' }));
-    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:photo-1');
-    expect(screen.getByRole('img', { name: 'Reference photo 1: dog.png' })).toBeInTheDocument();
+      await user.type(
+        screen.getByLabelText(/What would you like/),
+        'A bear like the photo, in my dog’s colours',
+      );
+      const picker = screen.getByLabelText(/Add photo/);
+      await user.upload(picker, [png('bear.png'), png('dog.png')]);
+      expect(screen.getByRole('img', { name: 'Reference photo 1: bear.png' })).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Remove bear.png' }));
+      expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:photo-1');
+      expect(screen.getByRole('img', { name: 'Reference photo 1: dog.png' })).toBeInTheDocument();
 
-    await user.type(screen.getByLabelText(/Size/), 'About 15 cm');
-    await user.selectOptions(screen.getByLabelText(/Budget/), '₹700 – ₹1,200');
-    await user.type(screen.getByLabelText(/Your name/), 'Ananya');
-    await user.type(screen.getByLabelText(/WhatsApp or Instagram/), '+91 98000 11111');
-    await user.click(screen.getByRole('button', { name: 'Send custom request' }));
+      await user.type(screen.getByLabelText(/Size/), 'About 15 cm');
+      await user.selectOptions(screen.getByLabelText(/Budget/), '₹700 – ₹1,200');
+      await user.type(screen.getByLabelText(/Your name/), 'Ananya');
+      await user.type(screen.getByLabelText(/WhatsApp or Instagram/), '+91 98000 11111');
+      await user.click(screen.getByRole('button', { name: 'Send custom request' }));
 
-    expect(
-      await screen.findByRole('region', { name: 'Custom request sent to Meera' }),
-    ).toBeInTheDocument();
-    const body = sent[0];
-    expect(Object.fromEntries([...body.entries()].filter(([k]) => k !== 'photos'))).toEqual({
-      name: 'Ananya',
-      whatsapp: '919800011111',
-      description: 'A bear like the photo, in my dog’s colours',
-      size: 'About 15 cm',
-      budgetMin: '700',
-      budgetMax: '1200',
-    });
-    expect(body.getAll('photos').map((f) => f.name)).toEqual(['dog.png']);
-  });
+      expect(
+        await screen.findByRole('region', { name: 'Custom request sent to Meera' }),
+      ).toBeInTheDocument();
+      const body = sent[0];
+      expect(Object.fromEntries([...body.entries()].filter(([k]) => k !== 'photos'))).toEqual({
+        name: 'Ananya',
+        whatsapp: '919800011111',
+        description: 'A bear like the photo, in my dog’s colours',
+        size: 'About 15 cm',
+        budgetMin: '700',
+        budgetMax: '1200',
+      });
+      expect(body.getAll('photos').map((f) => f.name)).toEqual(['dog.png']);
+      await expectNoA11yViolations();
+    },
+  );
 
   it('refuses photos of the wrong kind or size, and a fourth photo', async () => {
     const user = userEvent.setup({ applyAccept: false });

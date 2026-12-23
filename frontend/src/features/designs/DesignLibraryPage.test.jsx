@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { jsonResponse, renderApp } from '@/test/renderApp.jsx';
+import { expectNoA11yViolations } from '@/test/axe.js';
 
 const CATEGORIES = [
   { id: 'c1', name: 'Amigurumi', slug: 'amigurumi' },
@@ -61,6 +62,7 @@ describe('design library', () => {
     expect(screen.getByText('Original by Priya')).toBeInTheDocument();
     expect(first.querySelector('img').getAttribute('src')).toContain('/upload/f_auto,q_auto,w_480');
     expect(lastRequest()).toEqual({ limit: '12' });
+    await expectNoA11yViolations();
   });
 
   it('keeps search and filters in the address and sends them to the API', async () => {

@@ -9,6 +9,9 @@
       content="Loopbook: pick a crochet design, send a request, and a crocheter makes it for you."
     />
     <title>Loopbook</title>
+    <!-- Start connecting to the API and the photo host before the app asks for them. -->
+    <link rel="preconnect" href="%VITE_API_URL%" crossorigin="use-credentials" />
+    <link rel="preconnect" href="https://res.cloudinary.com" />
     <meta name="theme-color" content="#f5f4f9" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#16131f" media="(prefers-color-scheme: dark)" />
     <script>

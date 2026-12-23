@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fill } from '@/test/fill.js';
 import { jsonResponse, renderApp } from '@/test/renderApp.jsx';
+import { expectNoA11yViolations } from '@/test/axe.js';
 
 const card = (over) => ({
   id: 'd1',
@@ -120,6 +121,7 @@ describe('ShopSettingsPage', () => {
     expect(
       row('Old Tote').getByText('No longer in the library, so it’s not shown in your shop.'),
     ).toBeInTheDocument();
+    await expectNoA11yViolations();
   });
 
   it('saves the shop details and clears emptied fields', async () => {

@@ -49,7 +49,8 @@ export function ImageCarousel({ images, title }) {
       className="grid gap-3"
     >
       <div className="relative">
-        <ul
+        {/* Slides are groups ("1 of 3"), so the track is a plain box, not a list. */}
+        <div
           ref={trackRef}
           tabIndex={count > 1 ? 0 : undefined}
           onKeyDown={(e) => {
@@ -61,7 +62,7 @@ export function ImageCarousel({ images, title }) {
           className="flex snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto rounded-card bg-sunk focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           {images.map((img, i) => (
-            <li
+            <div
               key={img.publicId ?? img.url}
               data-index={i}
               role={count > 1 ? 'group' : undefined}
@@ -80,9 +81,9 @@ export function ImageCarousel({ images, title }) {
                 fetchPriority={i === 0 ? 'high' : undefined}
                 className="aspect-square w-full object-cover"
               />
-            </li>
+            </div>
           ))}
-        </ul>
+        </div>
         {count > 1 && (
           <>
             <button

@@ -3,6 +3,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { jsonResponse, renderApp } from '@/test/renderApp.jsx';
+import { expectNoA11yViolations } from '@/test/axe.js';
 
 const steps = (status, at = {}) =>
   ['sent', 'accepted', 'paid', 'in_progress', 'shipped', 'finished'].map((s, i, all) => ({
@@ -108,6 +109,7 @@ describe('TrackPage', () => {
       'href',
       'https://instagram.com/meera.loops',
     );
+    await expectNoA11yViolations();
   });
 
   it('greets the customer right after sending, with the message ready to send', async () => {

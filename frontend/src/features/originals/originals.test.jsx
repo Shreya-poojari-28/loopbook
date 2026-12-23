@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fill } from '@/test/fill.js';
 import { jsonResponse, renderApp } from '@/test/renderApp.jsx';
+import { expectNoA11yViolations } from '@/test/axe.js';
 
 const CATEGORIES = [
   { id: 'c1', name: 'Amigurumi', slug: 'amigurumi', order: 1 },
@@ -151,6 +152,7 @@ describe('My designs', () => {
     const whale = await row('Mini Whale');
     expect(whale.getByText('Draft')).toBeInTheDocument();
     expect(whale.queryByRole('button', { name: 'Share with library' })).not.toBeInTheDocument();
+    await expectNoA11yViolations();
   });
 
   it('shares a design with the library after a confirm', async () => {
@@ -189,6 +191,7 @@ describe('original design editor', () => {
     const { router } = renderApp('/shop/designs/new', crocheter);
     await fill(user, await screen.findByLabelText(/^Title/), 'Honey Frog');
     await waitFor(() => expect(screen.getByRole('option', { name: 'Bags' })).toBeInTheDocument());
+    await expectNoA11yViolations();
     await user.selectOptions(screen.getByLabelText(/^Category/), 'Bags');
     await user.selectOptions(screen.getByLabelText(/^Difficulty/), 'Easy');
     expect(screen.queryByLabelText(/Link name/)).not.toBeInTheDocument();
