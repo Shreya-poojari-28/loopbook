@@ -2,7 +2,15 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate, useParams } from 'react-router';
-import { Alert, Button, Input, Select, Spinner, Textarea } from '@/components/ui/index.js';
+import {
+  Alert,
+  Button,
+  Input,
+  LoadError,
+  Select,
+  Spinner,
+  Textarea,
+} from '@/components/ui/index.js';
 import { useGetShopQuery } from '@/features/shops/shopsApi.js';
 import NotFoundPage from '@/pages/NotFoundPage.jsx';
 import { formatRupees } from '@/utils/money.js';
@@ -212,16 +220,7 @@ export default function CustomRequestPage() {
   }
   if (isError && error?.status === 404) return <NotFoundPage />;
   if (isError) {
-    return (
-      <Alert>
-        <span className="flex flex-wrap items-center justify-between gap-3">
-          {error?.message ?? 'Couldn’t load this shop.'}
-          <Button size="sm" onClick={refetch}>
-            Try again
-          </Button>
-        </span>
-      </Alert>
-    );
+    return <LoadError error={error} onRetry={refetch} fallback={'Couldn’t load this shop.'} />;
   }
 
   const maker = firstName(shop.displayName);

@@ -2,6 +2,7 @@ import { Outlet, ScrollRestoration } from 'react-router';
 import { ThemeToggle } from '@/components/ui/index.js';
 import { AppBar } from './appBar/AppBar.jsx';
 import { DevPreviewSwitch } from './DevPreviewSwitch.jsx';
+import { ServerWakeNotice } from './ServerWakeNotice.jsx';
 
 /** Shell for every page: app bar, page, footer. */
 export default function AppLayout() {
@@ -13,7 +14,11 @@ export default function AppLayout() {
       >
         Skip to content
       </a>
-      <AppBar />
+      {/* The notice hangs just under the app bar, whatever its height (it wraps on phones). */}
+      <div className="sticky top-0 z-10">
+        <AppBar />
+        <ServerWakeNotice />
+      </div>
       <main
         id="main"
         tabIndex={-1}

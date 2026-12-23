@@ -1,5 +1,6 @@
 import { credentialsReceived, signedOut } from '@/features/auth/authSlice.js';
 import { API_URL } from '@/utils/env.js';
+import { getRetryDelays, pause, trackSlow } from './serverWake.js';
 
 /*
  * Refreshing the access token with the httpOnly refresh cookie.
@@ -57,13 +58,27 @@ function hasSessionHint() {
   }
 }
 
-/** On start-up: sign back in from the refresh cookie, or settle on signed out. */
+/**
+ * On start-up: sign back in from the refresh cookie, or settle on signed out. While the
+ * server wakes up the refresh can't reach it, so it's tried again for about a minute
+ * (the request never reached the server, so the cookie wasn't used).
+ */
 export async function restoreSession(dispatch) {
   if (!hasSessionHint()) {
     dispatch(signedOut());
     return 'signedOut';
   }
-  const result = await refreshSession(dispatch);
+  const result = await trackSlow(async () => {
+    let r = await refreshSession(dispatch);
+    for (const delay of getRetryDelays()) {
+      if (r !== 'offline' || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+        break;
+      }
+      await pause(delay);
+      r = await refreshSession(dispatch);
+    }
+    return r;
+  });
   if (result === 'offline') dispatch(signedOut());
   return result;
 }

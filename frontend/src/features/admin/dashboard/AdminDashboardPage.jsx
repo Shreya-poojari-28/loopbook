@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { Alert, Button, Spinner } from '@/components/ui/index.js';
+import { Alert, Button, LoadError, Spinner } from '@/components/ui/index.js';
 import { cn } from '@/utils/cn.js';
 import { plural } from './chartScale.js';
 import { RequestsChart } from './RequestsChart.jsx';
@@ -77,14 +77,7 @@ export default function AdminDashboardPage() {
       <h1 className="text-[1.6rem]">Dashboard</h1>
 
       {isError ? (
-        <Alert>
-          <span className="flex flex-wrap items-center justify-between gap-3">
-            {error?.message ?? 'Couldn’t load the numbers.'}
-            <Button size="sm" onClick={refetch}>
-              Try again
-            </Button>
-          </span>
-        </Alert>
+        <LoadError error={error} onRetry={refetch} fallback={'Couldn’t load the numbers.'} />
       ) : isLoading || !s ? (
         <div className="grid min-h-[30vh] place-items-center text-muted">
           <Spinner className="size-6" label="Loading the dashboard" />

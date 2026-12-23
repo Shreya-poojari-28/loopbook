@@ -3,7 +3,9 @@ import { Link } from 'react-router';
 import {
   Alert,
   Button,
+  CardRowsSkeleton,
   Chip,
+  LoadError,
   Modal,
   Spinner,
   StatusChip,
@@ -146,18 +148,9 @@ export default function MyDesignsPage() {
       </div>
 
       {isError ? (
-        <Alert>
-          <span className="flex flex-wrap items-center justify-between gap-3">
-            {error?.message ?? 'Couldn’t load your designs.'}
-            <Button size="sm" onClick={refetch}>
-              Try again
-            </Button>
-          </span>
-        </Alert>
+        <LoadError error={error} onRetry={refetch} fallback={'Couldn’t load your designs.'} />
       ) : isLoading ? (
-        <div className="grid min-h-[30vh] place-items-center text-muted">
-          <Spinner className="size-6" label="Loading your designs" />
-        </div>
+        <CardRowsSkeleton label="Loading your designs" />
       ) : designs.length === 0 ? (
         <p className="rounded-panel border border-dashed border-line px-4 py-12 text-center text-muted">
           No designs of your own yet. Add one with photos, a price and, if you like, your video and

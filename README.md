@@ -10,6 +10,8 @@ A crochet design library: customers pick designs from pictures and send a reques
 
 The backend API is built and tested (see [backend/README.md](backend/README.md)); the frontend is being built (see [frontend/README.md](frontend/README.md)). The design is in [docs/DESIGN.md](docs/DESIGN.md) and the ticket plan in [docs/TICKETS.md](docs/TICKETS.md).
 
+**First visit can be slow:** the API runs on Render's free plan, which sleeps after a while without visits. Waking it takes up to a minute. The app shows "Waking up the server…" while it waits and quietly tries reads again; after that, pages load at normal speed.
+
 ## Checks
 
 GitHub Actions runs on every pull request and every push to `main` ([.github/workflows/ci.yml](.github/workflows/ci.yml)):

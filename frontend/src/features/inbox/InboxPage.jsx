@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { Alert, Button, Spinner, useToast } from '@/components/ui/index.js';
+import { Alert, Button, CardRowsSkeleton, LoadError, useToast } from '@/components/ui/index.js';
 import { Pagination } from '@/features/designs/Pagination.jsx';
 import { ShopLinkBox } from '@/features/shops/ShopLinkBox.jsx';
 import { useGetMyShopQuery } from '@/features/shops/shopsApi.js';
@@ -112,18 +112,9 @@ export default function InboxPage() {
       </div>
 
       {isError ? (
-        <Alert>
-          <span className="flex flex-wrap items-center justify-between gap-3">
-            {error?.message ?? 'Couldn’t load your requests.'}
-            <Button size="sm" onClick={refetch}>
-              Try again
-            </Button>
-          </span>
-        </Alert>
+        <LoadError error={error} onRetry={refetch} fallback={'Couldn’t load your requests.'} />
       ) : isLoading ? (
-        <div className="grid min-h-[30vh] place-items-center text-muted">
-          <Spinner className="size-6" label="Loading your requests" />
-        </div>
+        <CardRowsSkeleton label="Loading your requests" />
       ) : items.length === 0 ? (
         <p className="rounded-panel border border-dashed border-line px-4 py-12 text-center text-muted">
           {EMPTY[tab]}

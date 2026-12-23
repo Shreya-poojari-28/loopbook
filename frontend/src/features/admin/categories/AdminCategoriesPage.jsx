@@ -1,7 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Alert, Button, Input, Modal, Spinner, useToast } from '@/components/ui/index.js';
+import {
+  Alert,
+  Button,
+  Input,
+  LoadError,
+  Modal,
+  Spinner,
+  useToast,
+} from '@/components/ui/index.js';
 import { useListCategoriesQuery } from '@/features/designs/designsApi.js';
 import {
   useCreateCategoryMutation,
@@ -201,14 +209,7 @@ export default function AdminCategoriesPage() {
       <AddCategory />
 
       {isError ? (
-        <Alert>
-          <span className="flex flex-wrap items-center justify-between gap-3">
-            {error?.message ?? 'Couldn’t load the categories.'}
-            <Button size="sm" onClick={refetch}>
-              Try again
-            </Button>
-          </span>
-        </Alert>
+        <LoadError error={error} onRetry={refetch} fallback={'Couldn’t load the categories.'} />
       ) : isLoading ? (
         <div className="grid min-h-[20vh] place-items-center text-muted">
           <Spinner className="size-6" label="Loading categories" />

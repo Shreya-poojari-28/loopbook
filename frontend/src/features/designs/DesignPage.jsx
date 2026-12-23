@@ -1,5 +1,5 @@
 import { Link, useLocation, useParams, useSearchParams } from 'react-router';
-import { Alert, Button, Chip, Spinner } from '@/components/ui/index.js';
+import { Alert, Button, Chip, LoadError, LoadingShape, Skeleton } from '@/components/ui/index.js';
 import { DESIGN_STATUS, DIFFICULTY } from '@/components/ui/chipLabels.js';
 import { useAuth } from '@/features/auth/useAuth.js';
 import { ShopOffer } from '@/features/requests/ShopOffer.jsx';
@@ -54,6 +54,30 @@ function BackLink({ shop }) {
 }
 
 /** /designs/:slug */
+/** The design page's shape while it loads: photo on the left, details on the right. */
+function DesignPageSkeleton() {
+  return (
+    <LoadingShape
+      label="Loading the design"
+      className="grid items-start gap-8 md:grid-cols-[minmax(0,520px)_1fr]"
+    >
+      <Skeleton className="aspect-[4/3] w-full rounded-card" />
+      <div className="grid gap-4">
+        <Skeleton className="h-3 w-24" />
+        <Skeleton className="h-8 w-3/4" />
+        <div className="flex gap-2">
+          <Skeleton className="h-6 w-20 rounded-full" />
+          <Skeleton className="h-6 w-16 rounded-full" />
+        </div>
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-11/12" />
+        <Skeleton className="h-4 w-2/3" />
+        <Skeleton className="mt-2 h-11 w-48 rounded-md" />
+      </div>
+    </LoadingShape>
+  );
+}
+
 export default function DesignPage() {
   const { slug } = useParams();
   const { user } = useAuth();
@@ -65,26 +89,13 @@ export default function DesignPage() {
   const shop = shopData && handle ? shopData : null;
   const offer = shop && design ? shop.designs.find((d) => d.id === design.id) : null;
 
-  if (isLoading) {
-    return (
-      <div className="grid min-h-[40vh] place-items-center text-muted">
-        <Spinner className="size-6" label="Loading the design" />
-      </div>
-    );
-  }
+  if (isLoading) return <DesignPageSkeleton />;
   if (isError && error?.status === 404) return <NotFoundPage />;
   if (isError) {
     return (
       <>
         <BackLink shop={shop} />
-        <Alert>
-          <span className="flex flex-wrap items-center justify-between gap-3">
-            {error?.message ?? 'Something went wrong.'}
-            <Button size="sm" onClick={refetch}>
-              Try again
-            </Button>
-          </span>
-        </Alert>
+        <LoadError error={error} onRetry={refetch} />
       </>
     );
   }

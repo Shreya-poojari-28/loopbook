@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router';
-import { Alert, Button } from '@/components/ui/index.js';
+import { Alert, Button, LoadError } from '@/components/ui/index.js';
 import { useAuth } from '@/features/auth/useAuth.js';
 import { DesignCard, DesignCardSkeleton } from './DesignCard.jsx';
 import { useListCategoriesQuery, useListDesignsQuery } from './designsApi.js';
@@ -100,14 +100,7 @@ export default function DesignLibraryPage() {
         </p>
 
         {isError ? (
-          <Alert>
-            <span className="flex flex-wrap items-center justify-between gap-3">
-              {error?.message ?? 'Something went wrong.'}
-              <Button size="sm" onClick={refetch}>
-                Try again
-              </Button>
-            </span>
-          </Alert>
+          <LoadError error={error} onRetry={refetch} />
         ) : isLoading ? (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-[18px]">
             {Array.from({ length: PAGE_SIZE }, (_, i) => (

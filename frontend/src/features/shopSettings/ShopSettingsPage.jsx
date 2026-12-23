@@ -1,6 +1,6 @@
 import { useSelector } from 'react-redux';
 import { Link } from 'react-router';
-import { Alert, Button, Spinner } from '@/components/ui/index.js';
+import { Alert, Button, LoadError, Spinner } from '@/components/ui/index.js';
 import { selectUser } from '@/features/auth/authSlice.js';
 import { ShopLinkBox } from '@/features/shops/ShopLinkBox.jsx';
 import { useGetMyShopQuery } from '@/features/shops/shopsApi.js';
@@ -35,14 +35,7 @@ export default function ShopSettingsPage() {
       </div>
 
       {isError ? (
-        <Alert>
-          <span className="flex flex-wrap items-center justify-between gap-3">
-            {error?.message ?? 'Couldn’t load your shop.'}
-            <Button size="sm" onClick={refetch}>
-              Try again
-            </Button>
-          </span>
-        </Alert>
+        <LoadError error={error} onRetry={refetch} fallback={'Couldn’t load your shop.'} />
       ) : isLoading ? (
         <div className="grid min-h-[30vh] place-items-center text-muted">
           <Spinner className="size-6" label="Loading your shop" />

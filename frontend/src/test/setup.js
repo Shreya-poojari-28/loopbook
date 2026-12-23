@@ -1,9 +1,15 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vitest';
+import { resetServerWake, setRetryDelays } from '@/app/serverWake.js';
+
+// No waiting between tries in tests; tests that need retries set their own delays.
+setRetryDelays([]);
 
 afterEach(() => {
   cleanup();
+  setRetryDelays([]);
+  resetServerWake();
   // Saved ticks, theme and session hints must not leak into the next test.
   if (typeof localStorage !== 'undefined') localStorage.clear();
 });

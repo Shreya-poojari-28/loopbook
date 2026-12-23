@@ -1,6 +1,14 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { Alert, Button, Chip, Select, Spinner, StatusChip } from '@/components/ui/index.js';
+import {
+  Alert,
+  Button,
+  Chip,
+  LoadError,
+  Select,
+  Spinner,
+  StatusChip,
+} from '@/components/ui/index.js';
 import { SearchBox } from '@/features/designs/LibraryFilters.jsx';
 import { Pagination } from '@/features/designs/Pagination.jsx';
 import { cn } from '@/utils/cn.js';
@@ -164,14 +172,7 @@ export default function AdminDesignsPage() {
       </p>
 
       {isError ? (
-        <Alert>
-          <span className="flex flex-wrap items-center justify-between gap-3">
-            {error?.message ?? 'Couldn’t load the designs.'}
-            <Button size="sm" onClick={refetch}>
-              Try again
-            </Button>
-          </span>
-        </Alert>
+        <LoadError error={error} onRetry={refetch} fallback={'Couldn’t load the designs.'} />
       ) : isLoading ? (
         <div className="grid min-h-[20vh] place-items-center text-muted">
           <Spinner className="size-6" label="Loading designs" />

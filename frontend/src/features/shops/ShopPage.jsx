@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router';
-import { Alert, Button, Chip, Spinner } from '@/components/ui/index.js';
-import { DesignCard } from '@/features/designs/DesignCard.jsx';
+import { Alert, Button, Chip, LoadError, LoadingShape, Skeleton } from '@/components/ui/index.js';
+import { DesignCard, DesignCardSkeleton } from '@/features/designs/DesignCard.jsx';
 import NotFoundPage from '@/pages/NotFoundPage.jsx';
 import { formatRupees } from '@/utils/money.js';
 import { useGetShopQuery } from './shopsApi.js';
@@ -109,29 +109,34 @@ function CustomCard({ handle, maker, custom }) {
 }
 
 /** /c/:handle: a crocheter's shop, the link from their Instagram bio. Public, no login. */
+/** The shop's shape while it loads: header, then design cards. */
+function ShopSkeleton() {
+  return (
+    <LoadingShape label="Loading the shop" className="grid gap-8">
+      <div className="flex items-center gap-4">
+        <Skeleton className="size-[76px] rounded-full" />
+        <span className="grid flex-1 gap-2">
+          <Skeleton className="h-7 w-56 max-w-full" />
+          <Skeleton className="h-4 w-72 max-w-full" />
+        </span>
+      </div>
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-[18px]">
+        {Array.from({ length: 4 }, (_, i) => (
+          <DesignCardSkeleton key={i} />
+        ))}
+      </div>
+    </LoadingShape>
+  );
+}
+
 export default function ShopPage() {
   const { handle } = useParams();
   const { data: shop, isLoading, isError, error, refetch } = useGetShopQuery(handle);
 
-  if (isLoading) {
-    return (
-      <div className="grid min-h-[40vh] place-items-center text-muted">
-        <Spinner className="size-6" label="Loading the shop" />
-      </div>
-    );
-  }
+  if (isLoading) return <ShopSkeleton />;
   if (isError && error?.status === 404) return <NotFoundPage />;
   if (isError) {
-    return (
-      <Alert>
-        <span className="flex flex-wrap items-center justify-between gap-3">
-          {error?.message ?? 'Couldn’t load this shop.'}
-          <Button size="sm" onClick={refetch}>
-            Try again
-          </Button>
-        </span>
-      </Alert>
-    );
+    return <LoadError error={error} onRetry={refetch} fallback={'Couldn’t load this shop.'} />;
   }
 
   const maker = firstName(shop.displayName);

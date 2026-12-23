@@ -1,5 +1,13 @@
 import { Link, useLocation, useParams } from 'react-router';
-import { Alert, Button, Spinner, StatusChip, useToast } from '@/components/ui/index.js';
+import {
+  Alert,
+  Button,
+  LoadError,
+  LoadingShape,
+  Skeleton,
+  StatusChip,
+  useToast,
+} from '@/components/ui/index.js';
 import NotFoundPage from '@/pages/NotFoundPage.jsx';
 import { imageUrl } from '@/utils/cloudinary.js';
 import { cn } from '@/utils/cn.js';
@@ -319,23 +327,17 @@ export default function TrackPage() {
 
   if (isLoading) {
     return (
-      <div className="grid min-h-[40vh] place-items-center text-muted">
-        <Spinner className="size-6" label="Loading your request" />
-      </div>
+      <LoadingShape label="Loading your request" className="mx-auto grid max-w-2xl gap-4">
+        <Skeleton className="h-3 w-32" />
+        <Skeleton className="h-8 w-2/3" />
+        <Skeleton className="h-24 w-full rounded-panel" />
+        <Skeleton className="h-40 w-full rounded-panel" />
+      </LoadingShape>
     );
   }
   if (isError && error?.status === 404) return <NotFoundPage />;
   if (isError || !request) {
-    return (
-      <Alert>
-        <span className="flex flex-wrap items-center justify-between gap-3">
-          {error?.message ?? 'Couldn’t load your request.'}
-          <Button size="sm" onClick={refetch}>
-            Try again
-          </Button>
-        </span>
-      </Alert>
-    );
+    return <LoadError error={error} onRetry={refetch} fallback={'Couldn’t load your request.'} />;
   }
 
   const maker = request.shop ? firstName(request.shop.displayName) : 'The maker';
