@@ -96,7 +96,9 @@ and keep Netlify's previews for pull requests from forks switched off (see
   then daily while awake. `npm run cleanup-refs` does the same from your computer.
 - **Logs:** Render → the service → **Logs**. Every error is logged with its request.
 - **Rolling back:** Render → the service → **Events** → pick an earlier deploy → **Rollback**.
-- **Redeploys:** only changes under `backend/` or to `render.yaml` trigger one.
+- **Redeploys:** only changes under `backend/` or to `render.yaml` trigger one, and only
+  once that commit's CI checks pass (`autoDeployTrigger: checksPass`). A failing commit
+  isn't deployed; the last good one keeps running. **Manual Deploy** on Render still works.
 
 ## Troubleshooting
 
