@@ -9,6 +9,12 @@ const email = z
 
 const utf8Bytes = (value) => new TextEncoder().encode(value).length;
 
+const newPassword = z
+  .string()
+  .min(8, 'Use at least 8 characters')
+  // bcrypt on the server only uses 72 bytes, so longer passwords are refused, not cut
+  .refine((value) => utf8Bytes(value) <= 72, 'Use at most 72 characters');
+
 export const SIGNUP_ROLES = ['customer', 'crocheter'];
 
 export const signInSchema = z.object({
@@ -21,13 +27,13 @@ export const signUpSchema = z.object({
   role: z.enum(SIGNUP_ROLES, 'Choose customer or crocheter'),
   name: z.string().trim().min(1, 'Enter your name').max(60, 'Use at most 60 characters'),
   email,
-  password: z
-    .string()
-    .min(8, 'Use at least 8 characters')
-    // bcrypt on the server only uses 72 bytes, so longer passwords are refused, not cut
-    .refine((value) => utf8Bytes(value) <= 72, 'Use at most 72 characters'),
+  password: newPassword,
   remember: z.boolean(),
 });
+
+export const forgotPasswordSchema = z.object({ email });
+
+export const resetPasswordSchema = z.object({ password: newPassword });
 
 export const adminSignInSchema = z.object({
   email,

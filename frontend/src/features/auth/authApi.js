@@ -27,6 +27,23 @@ export const authApi = api.injectEndpoints({
       query: (body) => ({ url: '/auth/admin/login', method: 'POST', body }),
       onQueryStarted: storeCredentials,
     }),
+    /** { email }. The same answer whether or not the email has an account. */
+    forgotPassword: build.mutation({
+      query: (body) => ({ url: '/auth/forgot-password', method: 'POST', body }),
+    }),
+    /** { token, password }. The API ends every session, so this browser is signed out too. */
+    resetPassword: build.mutation({
+      query: (body) => ({ url: '/auth/reset-password', method: 'POST', body }),
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        try {
+          await queryFulfilled;
+          dispatch(signedOut());
+          dispatch(api.util.resetApiState());
+        } catch {
+          // the form shows the error
+        }
+      },
+    }),
     logout: build.mutation({
       query: () => ({ url: '/auth/logout', method: 'POST' }),
       async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
@@ -53,6 +70,8 @@ export const {
   useLoginMutation,
   useRegisterMutation,
   useAdminLoginMutation,
+  useForgotPasswordMutation,
+  useResetPasswordMutation,
   useLogoutMutation,
   useMeQuery,
 } = authApi;
