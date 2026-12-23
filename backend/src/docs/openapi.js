@@ -29,6 +29,7 @@ import {
   createRequestSchema,
   customRequestSchema,
   inboxQuery,
+  mineQuery,
   progressSchema,
   statusChangeSchema,
   toDesignSchema,
@@ -399,7 +400,7 @@ function publicPaths() {
         tag: 'Requests',
         summary: 'Send a request for a design (no account needed)',
         description:
-          'Returns the tracking code and a ready WhatsApp message. 10 per hour per IP. A resend within 2 minutes returns the first request.',
+          "Returns the tracking code and a ready WhatsApp message. 10 per hour per IP. A resend within 2 minutes returns the first request. Sent with a customer's access token, it also appears in GET /requests/mine; an expired token gets 401 TOKEN_EXPIRED.",
         params: [HANDLE],
         body: json(createRequestSchema),
         responses: {
@@ -415,7 +416,7 @@ function publicPaths() {
         tag: 'Requests',
         summary: 'Send a custom order with up to 3 reference photos',
         description:
-          'multipart/form-data (or JSON without photos). Photos: field "photos", up to 3, 5 MB each, jpg/png/webp (checked by content). 413 if a file is too large; 409 CUSTOM_CLOSED if the shop takes no custom orders.',
+          'multipart/form-data (or JSON without photos). Photos: field "photos", up to 3, 5 MB each, jpg/png/webp (checked by content). 413 if a file is too large; 409 CUSTOM_CLOSED if the shop takes no custom orders. A signed-in customer\'s request also appears in GET /requests/mine.',
         params: [HANDLE],
         body: {
           required: true,
@@ -444,6 +445,24 @@ function publicPaths() {
           413: ref('TooLarge'),
           ...errors.limited,
           502: { description: 'Photo upload failed; nothing was saved' },
+        },
+      }),
+    },
+
+    '/requests/mine': {
+      get: op({
+        tag: 'Requests',
+        summary: 'Requests I sent',
+        roles: 'signed in',
+        description:
+          'Newest first. Only requests sent while signed in as a customer; guests follow theirs by tracking code.',
+        params: query(mineQuery),
+        responses: {
+          ...ok(
+            'Requests with design (or description for custom ones), shop, status and trackingCode; meta has page, limit, total, pages',
+          ),
+          ...errors.validation,
+          ...errors.auth,
         },
       }),
     },
