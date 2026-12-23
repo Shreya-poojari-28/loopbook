@@ -3,6 +3,7 @@ import authReducer, { credentialsReceived, signedOut } from '@/features/auth/aut
 import trackerReducer, { saveTracker } from '@/features/kit/trackerSlice.js';
 import { savePreference } from '@/theme/theme.js';
 import { api } from './api.js';
+import { forgetOfflineData, rememberOfflineUser } from './offline.js';
 import { rememberAdminSessionEnd, rememberSessionHint } from './session.js';
 import uiReducer, { themePreferenceChanged } from './uiSlice.js';
 
@@ -20,6 +21,7 @@ function sideEffects() {
     effect: (_action, { getState }) => {
       rememberSessionHint(true);
       rememberAdminSessionEnd(getState().auth.sessionExpiresAt);
+      rememberOfflineUser(getState().auth.user);
     },
   });
   listener.startListening({
@@ -27,6 +29,8 @@ function sideEffects() {
     effect: () => {
       rememberSessionHint(false);
       rememberAdminSessionEnd(null);
+      // Saved make kits belong to the account: they go with it (shared devices).
+      forgetOfflineData();
     },
   });
   // Ticked rows survive reloads and going offline.

@@ -86,6 +86,12 @@ fail; sign in for real to test those.
   fail together) and retries; if that fails the user is signed out.
 - **On load:** the session is restored from the cookie, but only in browsers that have signed
   in before, so new visitors don't send a refresh request.
+- **Offline make kits** ([public/sw.js](public/sw.js), [src/app/offline.js](src/app/offline.js)):
+  production builds register a service worker. It caches the app shell and every make kit the
+  user opens (network first, so changes still show up). Starting without a connection signs
+  the last crocheter back in without a token (only their id, name and role are kept), so saved
+  kits open; the app signs in properly again once it's back online. Signing out, or another
+  account signing in, deletes the saved kits. The dev server doesn't register the worker.
 
 ## Environment
 

@@ -42,4 +42,22 @@ describe('Netlify deploy config', () => {
     expect(headers.match(/immutable/g)).toHaveLength(1);
     expect(headers).toMatch(/^\/\*\n(\s+.+\n)*\s+X-Content-Type-Options: nosniff$/m);
   });
+
+  it('never caches the service worker, so a new deploy replaces it', () => {
+    expect(read('../public/_headers')).toMatch(/^\/sw\.js\n\s+Cache-Control: no-cache$/m);
+  });
+
+  it('has an installable manifest whose icons exist', () => {
+    const manifest = JSON.parse(read('../public/manifest.webmanifest'));
+    expect(manifest).toMatchObject({ name: 'Loopbook', start_url: '/', display: 'standalone' });
+    const sizes = manifest.icons.map((icon) => icon.sizes);
+    expect(sizes).toEqual(expect.arrayContaining(['192x192', '512x512']));
+    expect(manifest.icons.some((icon) => icon.purpose === 'maskable')).toBe(true);
+    for (const icon of manifest.icons) {
+      expect(() =>
+        readFileSync(fileURLToPath(new URL(`../public${icon.src}`, import.meta.url))),
+      ).not.toThrow();
+    }
+    expect(read('../index.html')).toContain('<link rel="manifest" href="/manifest.webmanifest" />');
+  });
 });

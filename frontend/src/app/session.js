@@ -1,5 +1,10 @@
-import { credentialsReceived, signedOut } from '@/features/auth/authSlice.js';
+import {
+  credentialsReceived,
+  offlineSessionResumed,
+  signedOut,
+} from '@/features/auth/authSlice.js';
 import { API_URL } from '@/utils/env.js';
+import { savedOfflineUser } from './offline.js';
 import { getRetryDelays, pause, trackSlow } from './serverWake.js';
 
 /*
@@ -79,7 +84,11 @@ export async function restoreSession(dispatch) {
     }
     return r;
   });
-  if (result === 'offline') dispatch(signedOut());
+  if (result === 'offline') {
+    // Without the server: the last crocheter on this device, so saved make kits open.
+    const user = savedOfflineUser();
+    dispatch(user ? offlineSessionResumed(user) : signedOut());
+  }
   return result;
 }
 
