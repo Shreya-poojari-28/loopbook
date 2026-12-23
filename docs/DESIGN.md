@@ -258,6 +258,7 @@ Storing rows individually (instead of one big text block) is what makes the row 
 | design | ObjectId → designs | |
 | crocheter | ObjectId → users | set when the request is created, from the shop link |
 | customer | { name, whatsapp, instagram } | no account needed in v1 |
+| customerUser | ObjectId → users | the signed-in customer who sent it, for "My requests"; null for guests |
 | trackingCode | String | random, unique; used in `/track/:code` |
 | type | `design` \| `custom` | |
 | price | Number | copied from the offering; for custom, the agreed price entered on accept |
@@ -268,7 +269,7 @@ Storing rows individually (instead of one big text block) is what makes the row 
 | progress | { completedRows: [String] } | row labels done, e.g. "Head-R1" |
 | finishedPhoto | { url, publicId } | optional |
 
-**Indexes:** text index on `designs.title, description, tags` for search; compound index `{ category, difficulty, status }` for filters; `{ crocheter, status }` on requests.
+**Indexes:** text index on `designs.title, description, tags` for search; compound index `{ category, difficulty, status }` for filters; `{ crocheter, status }` and `{ customerUser, createdAt }` on requests.
 
 ---
 
@@ -299,6 +300,7 @@ Base URL: `/api/v1`
 | POST | /shops/:handle/requests | public | Send a request to that crocheter (no login; rate-limited) |
 | POST | /shops/:handle/custom-requests | public | Custom request with up to 3 reference photos (multipart; rate-limited) |
 | GET | /track/:code | public | Request status for the customer |
+| GET | /requests/mine | logged in | Requests I sent while signed in as a customer, newest first |
 | GET/POST | /designs/mine | crocheter | List / create my original designs |
 | PATCH/DELETE | /designs/mine/:id | crocheter | Edit / delete my original design |
 | POST | /designs/mine/:id/share | crocheter | Send to the library review queue |

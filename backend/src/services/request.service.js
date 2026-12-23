@@ -70,6 +70,19 @@ function describeSteps(request) {
   }));
 }
 
+const toDesignSummary = (design) =>
+  design
+    ? {
+        id: String(design._id),
+        title: design.title,
+        slug: design.slug,
+        cover: design.images?.[0] ?? null,
+      }
+    : null;
+
+const toShopSummary = (profile) =>
+  profile ? { handle: profile.handle, displayName: profile.displayName } : null;
+
 /**
  * What the customer sees, both right after sending and on /track/:code.
  * The shop's WhatsApp and Instagram are included (the request exists, so they may talk);
@@ -106,14 +119,7 @@ function toCustomerView(request, profile, design) {
     createdAt: request.createdAt,
     updatedAt: request.updatedAt,
     customerName: request.customer?.name ?? null,
-    design: design
-      ? {
-          id: String(design._id),
-          title: design.title,
-          slug: design.slug,
-          cover: design.images?.[0] ?? null,
-        }
-      : null,
+    design: toDesignSummary(design),
     custom: request.custom ?? null,
     options: request.options ?? {},
     price: request.price ?? null,
@@ -127,7 +133,7 @@ function toCustomerView(request, profile, design) {
       by,
       note: note ?? null,
     })),
-    shop: profile ? { handle: profile.handle, displayName: profile.displayName } : null,
+    shop: toShopSummary(profile),
     contact: profile
       ? {
           whatsapp: profile.whatsapp ?? null,
@@ -144,11 +150,18 @@ function toCustomerView(request, profile, design) {
 }
 
 /**
- * POST /shops/:handle/requests. No login. The design must be an active offering that
- * currently shows in this shop; its price and delivery days are copied onto the request.
+ * The account a request belongs to: only signed-in customers. A crocheter or admin filling in
+ * the form (say, for someone who ordered by phone) sends it like a guest.
+ */
+const senderOf = (user) => (user?.role === 'customer' ? user._id : null);
+
+/**
+ * POST /shops/:handle/requests. No login needed; a signed-in customer (`user`) also gets it
+ * in their own list. The design must be an active offering that currently shows in this
+ * shop; its price and delivery days are copied onto the request.
  * @returns {{ confirmation: object, duplicate: boolean }}
  */
-export async function createDesignRequest(handle, { design: designId, customer, options }) {
+export async function createDesignRequest(handle, { design: designId, customer, options }, user) {
   const profile = await findShop(handle);
 
   const offering = profile.offerings.find((o) => o.active && String(o.design) === designId);
@@ -165,8 +178,10 @@ export async function createDesignRequest(handle, { design: designId, customer, 
   const contact = customer.whatsapp
     ? { 'customer.whatsapp': customer.whatsapp }
     : { 'customer.instagram': customer.instagram };
+  const customerUser = senderOf(user);
   const recent = await Request.findOne({
     crocheter: profile.user,
+    customerUser, // someone else's request is never a double-click
     design: design._id,
     status: 'sent',
     createdAt: { $gte: new Date(Date.now() - DUPLICATE_WINDOW_MS) },
@@ -181,6 +196,7 @@ export async function createDesignRequest(handle, { design: designId, customer, 
     type: 'design',
     crocheter: profile.user,
     design: design._id,
+    customerUser,
     customer,
     price: offering.price,
     deliveryDays: offering.deliveryDays,
@@ -218,12 +234,55 @@ export async function getTracking(rawCode) {
 }
 
 /**
- * POST /shops/:handle/custom-requests. No login. The shop must be accepting custom orders.
+ * GET /requests/mine. The signed-in person's own requests, newest first. Short cards for a
+ * list; the tracking page (`trackingPath`) has the timeline, contact links and payment note.
+ */
+export async function listMine(user, { page, limit }) {
+  const filter = { customerUser: user._id };
+  const [docs, total] = await Promise.all([
+    Request.find(filter)
+      .sort({ createdAt: -1, _id: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .populate({ path: 'design', select: { title: 1, slug: 1, images: { $slice: 1 } } })
+      .lean(),
+    Request.countDocuments(filter),
+  ]);
+  const profiles = await CrocheterProfile.find({ user: { $in: docs.map((d) => d.crocheter) } })
+    .select('user handle displayName')
+    .lean();
+  const shops = new Map(profiles.map((p) => [String(p.user), p]));
+
+  const items = docs.map((request) => {
+    const code = displayCode(request.trackingCode);
+    return {
+      id: String(request._id),
+      number: request.number,
+      trackingCode: code,
+      trackingPath: `/track/${code}`,
+      type: request.type,
+      status: request.status,
+      createdAt: request.createdAt,
+      updatedAt: request.updatedAt,
+      design: toDesignSummary(request.design),
+      // What they asked for, as custom requests have no design title.
+      description: request.custom?.description ?? null,
+      price: request.price ?? null,
+      expectedBy: expectedByOf(request),
+      shop: toShopSummary(shops.get(String(request.crocheter))),
+    };
+  });
+  return { items, meta: { page, limit, total, pages: Math.ceil(total / limit) } };
+}
+
+/**
+ * POST /shops/:handle/custom-requests. No login needed (see createDesignRequest).
+ * The shop must be accepting custom orders.
  * Everything is checked before any photo is uploaded; photos go to loopbook/refs/ and are
  * removed again if the request can't be saved. The price is agreed later, on accept.
  * @param {Express.Multer.File[]} files already checked to be jpg / png / webp
  */
-export async function createCustomRequest(handle, body, files) {
+export async function createCustomRequest(handle, body, files, user) {
   const profile = await findShop(handle);
   if (!profile.custom?.accepting) {
     throw new ApiError(409, 'CUSTOM_CLOSED', "This maker isn't taking custom orders right now");
@@ -234,8 +293,10 @@ export async function createCustomRequest(handle, body, files) {
   const contact = whatsapp
     ? { 'customer.whatsapp': whatsapp }
     : { 'customer.instagram': instagram };
+  const customerUser = senderOf(user);
   const recent = await Request.findOne({
     crocheter: profile.user,
+    customerUser,
     type: 'custom',
     status: 'sent',
     'custom.description': custom.description,
@@ -253,6 +314,7 @@ export async function createCustomRequest(handle, body, files) {
       type: 'custom',
       crocheter: profile.user,
       design: null,
+      customerUser,
       customer,
       custom: { ...custom, references },
       status: 'sent',

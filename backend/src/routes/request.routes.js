@@ -8,11 +8,13 @@ import {
   toDesign,
   updateStatus,
 } from '../controllers/inbox.controller.js';
+import { mine } from '../controllers/request.controller.js';
 import { requireAuth, requireRole } from '../middleware/requireAuth.js';
 import { validate } from '../middleware/validate.js';
 import { idParams } from '../validators/common.validators.js';
 import {
   inboxQuery,
+  mineQuery,
   progressSchema,
   statusChangeSchema,
   toDesignSchema,
@@ -20,7 +22,10 @@ import {
 
 const router = Router();
 
-// Everything here is the signed-in crocheter's own requests.
+// Requests the signed-in person sent. Any role: a customer who became a crocheter keeps theirs.
+router.get('/mine', requireAuth, validate({ query: mineQuery }), mine);
+
+// Everything below is the signed-in crocheter's own requests.
 router.use(requireAuth, requireRole('crocheter'));
 
 router.get('/inbox', validate({ query: inboxQuery }), inbox);

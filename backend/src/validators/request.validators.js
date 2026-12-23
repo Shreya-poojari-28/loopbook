@@ -54,6 +54,14 @@ const STATUSES = [
 ];
 const emptyToUndefined = (value) => (value === '' ? undefined : value);
 
+const paging = {
+  page: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).max(1000).default(1)),
+  limit: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).max(50).default(20)),
+};
+
+/** GET /requests/mine */
+export const mineQuery = z.object(paging);
+
 /** ?status=new  ?status=accepted,paid  ?status=active&status=declined → list of statuses */
 export const inboxQuery = z
   .object({
@@ -80,8 +88,7 @@ export const inboxQuery = z
         })
         .optional(),
     ),
-    page: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).max(1000).default(1)),
-    limit: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).max(50).default(20)),
+    ...paging,
   })
   .transform(({ status, page, limit }) => ({ statuses: status, page, limit }));
 

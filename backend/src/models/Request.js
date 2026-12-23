@@ -41,7 +41,9 @@ const requestSchema = new mongoose.Schema(
         return this.type === 'design';
       },
     },
-    // No account in v1: just how to reach them.
+    // The signed-in customer who sent it, for "My requests"; null for guests.
+    customerUser: { type: ObjectId, ref: 'User', default: null },
+    // How to reach them (guests need no account).
     customer: {
       type: sub({
         name: { type: String, required: true, trim: true, maxlength: 60 },
@@ -103,6 +105,8 @@ requestSchema.pre('validate', function checkCustomer() {
 
 // Crocheter inbox, filtered by status, newest first.
 requestSchema.index({ crocheter: 1, status: 1, createdAt: -1 });
+// A customer's own requests, newest first.
+requestSchema.index({ customerUser: 1, createdAt: -1 });
 // Design delete guard and per-design stats.
 requestSchema.index({ design: 1 });
 
