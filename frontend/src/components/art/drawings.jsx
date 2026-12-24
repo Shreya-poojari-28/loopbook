@@ -190,6 +190,24 @@ export function Parcel({ color = 'blue', ...props }) {
   );
 }
 
+/** An empty cloth project bag, waiting for something to make. */
+export function ProjectBag({ color = 'mint', ...props }) {
+  return (
+    <Art viewBox="0 0 120 120" {...props}>
+      <path d="M40 44C38 4 82 4 80 44" strokeWidth="8" />
+      <path d="M40 44C38 4 82 4 80 44" stroke={yarn('orange')} strokeWidth="4.5" />
+      <path d="M20 40h80l8 62c1 7-3 11-10 11H22c-7 0-11-4-10-11Z" fill={yarn(color)} />
+      <ellipse cx="60" cy="40" rx="40" ry="8" fill={yarn('cream')} />
+      <ellipse cx="60" cy="40.5" rx="32" ry="4.5" fill="var(--art-line)" fillOpacity=".55" />
+      <path d="M20 54h80M16 100h88" strokeWidth="1.7" strokeDasharray="5 5" opacity=".5" />
+      <path
+        d="M60 92c-10-6-16-11-16-18 0-9 11-11 16-3 5-8 16-6 16 3 0 7-6 12-16 18Z"
+        fill={yarn('pink')}
+      />
+    </Art>
+  );
+}
+
 /** The mascot: a small crocheted bunny holding a ball of yarn. */
 export function Mascot(props) {
   return (

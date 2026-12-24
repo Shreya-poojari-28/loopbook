@@ -10,6 +10,7 @@ export {
   Letter,
   Mascot,
   Parcel,
+  ProjectBag,
   SafetyEyes,
   SewingButton,
   StitchMarker,
@@ -19,6 +20,7 @@ export {
   YarnLevel,
   YarnShelf,
 } from './drawings.jsx';
+export { StatusIcon } from './StatusIcon.jsx';
 export { Awning, ChainDivider, PriceTag, ScallopEdge, YarnLabel } from './trims.jsx';
 export { YarnSteps } from './YarnSteps.jsx';
 export { YarnAvatar } from './YarnAvatar.jsx';

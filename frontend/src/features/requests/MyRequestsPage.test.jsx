@@ -126,6 +126,24 @@ describe('My requests', () => {
     await expectNoA11yViolations(container);
   });
 
+  it('says how far each request is, and marks finished ones', async () => {
+    requests = [
+      CUSTOM,
+      BEE,
+      { ...BEE, id: 'r3', status: 'finished' },
+      { ...BEE, id: 'r4', status: 'declined' },
+    ];
+    renderApp('/me/requests', as());
+    const [sent, making, finished, declined] = await screen.findAllByRole('article');
+    expect(sent).toHaveTextContent('Step 1 of 6');
+    expect(making).toHaveTextContent('Step 4 of 6');
+    expect(finished).toHaveTextContent('Finished');
+    expect(finished).toHaveTextContent('Made with love');
+    expect(making).not.toHaveTextContent('Made with love');
+    expect(declined).toHaveTextContent('Declined');
+    expect(declined).not.toHaveTextContent('Step');
+  });
+
   it('hides the expected date once a request is over', async () => {
     requests = [{ ...BEE, status: 'cancelled' }];
     renderApp('/me/requests', as());
@@ -144,10 +162,14 @@ describe('My requests', () => {
     expect(screen.getByText(/This shop is no longer available/)).toBeInTheDocument();
   });
 
-  it('points to the design library when there are none', async () => {
+  it('points to the crocheters and the design library when there are none', async () => {
     requests = [];
     const { container } = renderApp('/me/requests', as());
     expect(await screen.findByText('No requests yet.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Choose a crocheter' })).toHaveAttribute(
+      'href',
+      '/crocheters',
+    );
     expect(screen.getByRole('link', { name: 'Browse the design library' })).toHaveAttribute(
       'href',
       '/designs',

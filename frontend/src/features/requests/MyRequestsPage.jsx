@@ -1,10 +1,13 @@
 import { Link, Navigate, useSearchParams } from 'react-router';
+import { CrochetHeart, ProjectBag, YarnBall } from '@/components/art/index.js';
+import { YARN_TINTS, yarnFor } from '@/components/art/yarnColors.js';
 import { Button, CardRowsSkeleton, LoadError, StatusChip } from '@/components/ui/index.js';
 import { Pagination } from '@/features/designs/Pagination.jsx';
 import { imageUrl } from '@/utils/cloudinary.js';
 import { cn } from '@/utils/cn.js';
 import { formatDate } from '@/utils/date.js';
 import { formatRupees } from '@/utils/money.js';
+import { RequestProgress } from './RequestProgress.jsx';
 import { useListMyRequestsQuery } from './requestsApi.js';
 
 const OVER = new Set(['finished', 'declined', 'cancelled']);
@@ -12,57 +15,78 @@ const toSearch = ({ page }) => (page > 1 ? `?page=${page}` : '');
 
 function Empty() {
   return (
-    <div className="grid justify-items-center gap-3 rounded-card border border-dashed border-line px-4 py-12 text-center">
-      <p className="font-medium">No requests yet.</p>
+    <div className="stitched grid justify-items-center gap-3 rounded-panel border border-line bg-surface px-5 py-10 text-center">
+      <ProjectBag className="h-32" />
+      <h2 className="text-[1.25rem]">No requests yet.</h2>
       <p className="max-w-[46ch] text-[14px] text-muted">
         Requests you send while signed in show up here. For one you sent without signing in, use its
         tracking link.
       </p>
-      <Button as={Link} to="/designs" variant="primary">
-        Browse the design library
-      </Button>
+      <div className="mt-1 flex flex-wrap justify-center gap-2.5">
+        <Button as={Link} to="/crocheters" variant="primary">
+          Choose a crocheter
+        </Button>
+        <Button as={Link} to="/designs">
+          Browse the design library
+        </Button>
+      </div>
     </div>
+  );
+}
+
+function MadeWithLove() {
+  return (
+    <p className="inline-flex items-center gap-1.5 justify-self-start rounded-full border-[1.5px] border-dashed border-stitch bg-blush py-1 pr-3 pl-2 text-[13px] font-semibold">
+      <CrochetHeart filled className="size-5 text-art-line" />
+      Made with love
+    </p>
   );
 }
 
 /** One request; the title's link covers the whole card and opens the tracking page. */
 function MyRequestCard({ request }) {
-  const { design, shop } = request;
+  const { design, shop, status } = request;
   const custom = request.type === 'custom';
   const title = custom ? 'Your custom piece' : (design?.title ?? 'Design no longer available');
+  const color = yarnFor(shop?.handle ?? request.id);
   const facts = [
     `RQ-${request.number}`,
     `Sent ${formatDate(request.createdAt)}`,
-    request.expectedBy &&
-      !OVER.has(request.status) &&
-      `Expected by ${formatDate(request.expectedBy)}`,
+    request.expectedBy && !OVER.has(status) && `Expected by ${formatDate(request.expectedBy)}`,
   ].filter(Boolean);
 
   return (
-    <article className="relative grid grid-cols-[72px_minmax(0,1fr)] gap-3.5 rounded-panel border border-line bg-surface p-4 focus-within:border-field-line hover:border-field-line">
-      <div className="size-[72px] overflow-hidden rounded-md bg-sunk">
-        {design?.cover && (
+    <article className="relative grid h-full grid-cols-[88px_minmax(0,1fr)] content-start gap-x-4 gap-y-3.5 rounded-panel border border-line bg-surface p-4 shadow-puff transition focus-within:border-field-line hover:border-field-line motion-safe:hover:-translate-y-0.5 sm:grid-cols-[120px_minmax(0,1fr)] sm:p-5">
+      <div
+        className={cn(
+          'grid size-22 place-items-center self-start overflow-hidden rounded-card sm:row-span-2 sm:size-30',
+          YARN_TINTS[color].bg,
+        )}
+      >
+        {design?.cover ? (
           <img
-            src={imageUrl(design.cover.url, { width: 144, height: 144 })}
+            src={imageUrl(design.cover.url, { width: 240, height: 240 })}
             alt=""
-            width="72"
-            height="72"
+            width="120"
+            height="120"
             className="size-full object-cover"
           />
+        ) : (
+          <YarnBall color={color} className="h-14 sm:h-18" />
         )}
       </div>
       <div className="grid content-start gap-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-[1.02rem]">
-            <Link
-              to={request.trackingPath}
-              className="text-ink no-underline after:absolute after:inset-0 after:rounded-panel hover:underline"
-            >
-              {title}
-            </Link>
-          </h2>
-          <StatusChip kind="request" value={request.status} />
+        <div>
+          <StatusChip kind="request" value={status} />
         </div>
+        <h2 className="text-[1.1rem]">
+          <Link
+            to={request.trackingPath}
+            className="text-ink no-underline after:absolute after:inset-0 after:rounded-panel hover:underline"
+          >
+            {title}
+          </Link>
+        </h2>
         <p className="text-[14px]">
           {shop ? `From ${shop.displayName}` : 'This shop is no longer available'}
           {request.price != null && (
@@ -76,6 +100,9 @@ function MyRequestCard({ request }) {
           <p className="line-clamp-2 text-[13.5px] text-muted">{request.description}</p>
         )}
         <p className="text-[13px] text-muted">{facts.join(' · ')}</p>
+      </div>
+      <div className="col-span-2 empty:hidden sm:col-span-1 sm:col-start-2">
+        {status === 'finished' ? <MadeWithLove /> : <RequestProgress status={status} />}
       </div>
     </article>
   );
@@ -114,7 +141,10 @@ export default function MyRequestsPage() {
       ) : total === 0 ? (
         <Empty />
       ) : (
-        <ul aria-busy={isFetching} className={cn('grid gap-3', isFetching && 'opacity-70')}>
+        <ul
+          aria-busy={isFetching}
+          className={cn('grid gap-4 lg:grid-cols-2', isFetching && 'opacity-70')}
+        >
           {items.map((r) => (
             <li key={r.id}>
               <MyRequestCard request={r} />
