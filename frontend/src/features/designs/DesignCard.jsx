@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { Chip } from '@/components/ui/index.js';
+import { Chip, Skeleton } from '@/components/ui/index.js';
 import { FavouriteButton } from '@/features/favourites/FavouriteButton.jsx';
 import { imageSrcSet, imageUrl } from '@/utils/cloudinary.js';
 import { formatRupees } from '@/utils/money.js';
@@ -97,10 +97,10 @@ export function DesignCard({
 export function DesignCardSkeleton() {
   return (
     <div aria-hidden="true" className={CARD}>
-      <div className="aspect-[4/3] animate-pulse rounded-md bg-sunk motion-reduce:animate-none" />
+      <Skeleton className="aspect-[4/3] rounded-md" />
       <div className="grid gap-2 px-1.5 pt-3 pb-2">
-        <div className="h-4 w-3/4 animate-pulse rounded bg-sunk motion-reduce:animate-none" />
-        <div className="h-3 w-1/2 animate-pulse rounded bg-sunk motion-reduce:animate-none" />
+        <Skeleton className="h-4 w-3/4" />
+        <Skeleton className="h-3 w-1/2" />
       </div>
     </div>
   );
