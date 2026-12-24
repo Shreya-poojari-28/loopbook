@@ -42,3 +42,19 @@ export function HookShape({ color = 'lilac', ...props }) {
     </g>
   );
 }
+
+/** The woven part of a basket, without its rim. */
+export function BasketShape() {
+  return (
+    <g>
+      <path
+        d="M24 86h130c-1 20-5 38-11 52-1.5 4-4 6-8 6H43c-4 0-6.5-2-8-6-6-14-10-32-11-52Z"
+        fill={yarn('cream')}
+      />
+      <g strokeWidth="1.7" opacity=".5">
+        <path d="M28 104h122M32 120h114" />
+        <path d="M48 96v8M72 96v8M96 96v8M120 96v8M60 104v16M84 104v16M108 104v16M132 104v16M48 120v14M72 120v14M96 120v14M120 120v14" />
+      </g>
+    </g>
+  );
+}

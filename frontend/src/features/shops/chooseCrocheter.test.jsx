@@ -101,6 +101,9 @@ describe('choosing a crocheter', () => {
     expect(meera).toHaveTextContent('from ₹449');
     expect(priya).toHaveTextContent('1 design');
     expect(priya).not.toHaveTextContent(/from|custom/);
+    // Photos in the window, or a drawn display for a shop without any.
+    expect(meera.querySelectorAll('img')).toHaveLength(1);
+    expect(priya.querySelector('img')).toBeNull();
     expect(document.title).toBe('Choose a crocheter · Loopbook');
     await expectNoA11yViolations();
   });
@@ -119,10 +122,26 @@ describe('choosing a crocheter', () => {
     expect(calls).toContain('/shops?page=1');
   });
 
+  it('leads back from past the last page', async () => {
+    shops = [];
+    renderApp('/crocheters?page=9');
+    expect(await screen.findByRole('link', { name: 'Back to the first page' })).toHaveAttribute(
+      'href',
+      '/crocheters',
+    );
+  });
+
   it('says when nobody is taking orders, and when loading fails', async () => {
     shops = [];
     const { unmount } = renderApp('/crocheters');
-    expect(await screen.findByText('No crocheters are taking orders yet.')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'No crocheters are taking orders yet.' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Browse designs' })).toHaveAttribute(
+      'href',
+      '/designs',
+    );
+    await expectNoA11yViolations();
     unmount();
 
     shops = null;

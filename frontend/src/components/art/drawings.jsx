@@ -1,5 +1,5 @@
 import { Art } from './Art.jsx';
-import { BallShape, HookShape } from './shapes.jsx';
+import { BallShape, BasketShape, HookShape } from './shapes.jsx';
 import { yarn } from './yarnColors.js';
 
 /*
@@ -33,20 +33,50 @@ export function YarnBasket(props) {
       <BallShape color="mint" transform="translate(94 42)" />
       <path d="M134 88c16-4 24 6 20 16s4 18 14 14" strokeWidth="6.5" />
       <path d="M134 88c16-4 24 6 20 16s4 18 14 14" stroke={yarn('mint')} strokeWidth="3" />
-      <path
-        d="M24 86h130c-1 20-5 38-11 52-1.5 4-4 6-8 6H43c-4 0-6.5-2-8-6-6-14-10-32-11-52Z"
-        fill={yarn('cream')}
-      />
-      <g strokeWidth="1.7" opacity=".5">
-        <path d="M28 104h122M32 120h114" />
-        <path d="M48 96v8M72 96v8M96 96v8M120 96v8M60 104v16M84 104v16M108 104v16M132 104v16M48 120v14M72 120v14M96 120v14M120 120v14" />
-      </g>
+      <BasketShape />
       <rect x="17" y="80" width="144" height="15" rx="7.5" fill={yarn('orange')} />
       <path
         d="M29 90l6-5M43 90l6-5M57 90l6-5M71 90l6-5M85 90l6-5M99 90l6-5M113 90l6-5M127 90l6-5M141 90l6-5"
         strokeWidth="1.7"
         opacity=".6"
       />
+    </Art>
+  );
+}
+
+/** The same basket with nothing in it, for an empty list. */
+export function EmptyBasket(props) {
+  return (
+    <Art viewBox="10 68 158 80" {...props}>
+      <BasketShape />
+      <ellipse cx="89" cy="86" rx="72" ry="14" fill={yarn('orange')} />
+      <ellipse cx="89" cy="85" rx="60" ry="8" fill="var(--art-line)" fillOpacity=".55" />
+    </Art>
+  );
+}
+
+const SHELVES = [
+  { y: 58, colors: ['pink', 'yellow', 'mint', 'lilac', 'orange'] },
+  { y: 130, colors: ['blue', 'orange', 'pink', 'yellow', 'mint'] },
+];
+
+/** Two shelves of yarn balls, as in a yarn shop. */
+export function YarnShelf(props) {
+  return (
+    <Art viewBox="0 0 300 152" {...props}>
+      {SHELVES.map(({ y, colors }) => (
+        <g key={y}>
+          <path d={`M34 ${y + 6}v14l-14-14M266 ${y + 6}v14l14-14`} fill={yarn('orange')} />
+          {colors.map((color, i) => (
+            <BallShape
+              key={color}
+              color={color}
+              transform={`translate(${8 + i * 57} ${y - 49}) scale(.87)`}
+            />
+          ))}
+          <rect x="3" y={y} width="294" height="9" rx="4.5" fill={yarn('cream')} />
+        </g>
+      ))}
     </Art>
   );
 }

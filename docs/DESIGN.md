@@ -414,11 +414,11 @@ Warm, hand-made and a little playful, like a yarn shop. Every page uses the same
 
 **Type:** Fredoka for headings and prices, semi-bold rather than bold. Inter for everything people read. JetBrains Mono for request codes and pattern rows.
 
-**Drawings** (`frontend/src/components/art`): `YarnBall`, `YarnBasket`, `CrochetHook`, `GrannySquare`, `StitchMarker`, `SewingButton`, `SafetyEyes`, `Letter`, `Parcel` and the bunny `Mascot`. All are our own SVGs with round 2-unit outlines and the theme's colours. New ones go in the same folder, inside `Art`. They are hidden from screen readers unless given a `label`.
+**Drawings** (`frontend/src/components/art`): `YarnBall`, `YarnBasket`, `EmptyBasket`, `YarnShelf`, `CrochetHook`, `GrannySquare`, `StitchMarker`, `SewingButton`, `SafetyEyes`, `Letter`, `Parcel` and the bunny `Mascot`. All are our own SVGs with round 2-unit outlines and the theme's colours. New ones go in the same folder, inside `Art`. They are hidden from screen readers unless given a `label`.
 
 **People:** `YarnAvatar` is a ball of yarn with their initial; their id picks the colour, so it stays the same.
 
-**Stitched parts:** `ChainDivider` between sections (and under the current page in the menu), `ScallopEdge` under a coloured panel, `YarnLabel` for prices and short facts, `<Card stitched>` for the one card that matters on a page, and `bg-stitches` for a faint knit background.
+**Stitched parts:** `ChainDivider` between sections (and under the current page in the menu), `ScallopEdge` under a coloured panel, `Awning` over a shop front (in the shop's own yarn colour), `YarnLabel` for prices and short facts, `<Card stitched>` for the one card that matters on a page, and `bg-stitches` for a faint knit background.
 
 **Rules**
 - Photos and prices come first. Decoration sits at the edges and never behind long text
