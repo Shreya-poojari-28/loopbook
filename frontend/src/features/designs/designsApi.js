@@ -31,7 +31,7 @@ export const designsApi = api.injectEndpoints({
         url: '/designs',
         params: cleanParams({ ...queryArg, page: pageParam > 1 ? pageParam : undefined }),
       }),
-      transformResponse: (items, meta) => ({ items, page: meta?.page ?? null }),
+      transformResponse: (items, meta) => ({ items: items ?? [], page: meta?.page ?? null }),
       providesTags: (result) => [
         { type: 'Design', id: 'LIST' },
         ...(result?.pages ?? []).flatMap((p) => p.items.map((d) => ({ type: 'Design', id: d.id }))),
