@@ -2,6 +2,8 @@ import { useState } from 'react';
 import {
   ChainDivider,
   Awning,
+  BlankLabel,
+  ChatBubbles,
   CategoryIcon,
   CrochetHeart,
   CrochetHook,
@@ -83,6 +85,8 @@ const DRAWINGS = [
   ['Awning', <Awning className="h-9 w-56" />],
   ['GrannySquare', <GrannySquare className="h-20" />],
   ['Letter', <Letter className="h-16" />],
+  ['ChatBubbles', <ChatBubbles className="h-16" />],
+  ['BlankLabel', <BlankLabel className="h-20" />],
   ['Parcel', <Parcel className="h-20" />],
   ['YarnAvatar', <YarnAvatar name="Meera" className="size-14 text-xl" />],
   ['CrochetHook', <CrochetHook className="h-28" />],

@@ -28,7 +28,7 @@ function contrast(a, b) {
 }
 
 const PAGE = ['bg', 'surface', 'sunk'];
-const TINTS = ['blush', 'butter', 'peach', 'sky', 'accent-soft'];
+const TINTS = ['blush', 'butter', 'peach', 'sky', 'accent-soft', 'info-soft'];
 const TEXT_ON = {
   ink: [...PAGE, ...TINTS],
   muted: [...PAGE, ...TINTS],

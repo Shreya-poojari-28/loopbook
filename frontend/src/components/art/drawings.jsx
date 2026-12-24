@@ -163,7 +163,7 @@ export function Letter({ color = 'yellow', ...props }) {
         fill={yarn(color)}
       />
       <path
-        d="M48 53c-8-5-13-9.5-13-15 0-4 3-6.5 6.5-6.5 3 0 5.2 1.7 6.5 4 1.3-2.300 3.5-4 6.5-4 3.5 0 6.5 2.5 6.5 6.5 0 5.5-5 10-13 15Z"
+        d="M48 53c-8-5-13-9.5-13-15 0-4 3-6.5 6.5-6.5 3 0 5.2 1.7 6.5 4 1.3-2.3 3.5-4 6.5-4 3.5 0 6.5 2.5 6.5 6.5 0 5.5-5 10-13 15Z"
         fill={yarn('pink')}
       />
     </Art>
@@ -288,6 +288,52 @@ export function CrochetHeart({ filled = false, ...props }) {
           strokeWidth="1.3"
         />
       )}
+    </Art>
+  );
+}
+
+/** Two people talking: a heart in one bubble, dots in the other. */
+export function ChatBubbles({ color = 'mint', ...props }) {
+  return (
+    <Art viewBox="0 0 88 72" {...props}>
+      <path
+        d="M14 6h38c5 0 8 3 8 8v18c0 5-3 8-8 8H28L16 50V40h-2c-5 0-8-3-8-8V14c0-5 3-8 8-8Z"
+        fill={yarn(color)}
+      />
+      <path
+        d="M33 32c-6-3.7-9.5-7-9.5-11 0-5.5 7-6.5 9.5-2 2.5-4.5 9.5-3.5 9.5 2 0 4-3.5 7.3-9.5 11Z"
+        fill={yarn('pink')}
+        strokeWidth="1.7"
+      />
+      <path
+        d="M42 28h32c5 0 8 3 8 8v14c0 5-3 8-8 8h-2v9l-11-9H42c-5 0-8-3-8-8V36c0-5 3-8 8-8Z"
+        fill={yarn('cream')}
+      />
+      <g fill="var(--art-line)" stroke="none">
+        <circle cx="48" cy="43" r="2.6" />
+        <circle cx="58" cy="43" r="2.6" />
+        <circle cx="68" cy="43" r="2.6" />
+      </g>
+    </Art>
+  );
+}
+
+/** A yarn label with nothing written on it yet, and a hook: something custom. */
+export function BlankLabel({ color = 'pink', ...props }) {
+  return (
+    <Art viewBox="0 0 132 96" {...props}>
+      <path d="M22 48C6 40 4 22 16 16s22 10 6 32" strokeWidth="6" />
+      <path d="M22 48C6 40 4 22 16 16s22 10 6 32" stroke={yarn(color)} strokeWidth="3" />
+      <path d="M30 24h80c5 0 8 3 8 8v44c0 5-3 8-8 8H30L12 66V42Z" fill={yarn('cream')} />
+      <path
+        d="M34 30h76c2 0 3 1 3 3v42c0 2-1 3-3 3H34"
+        strokeWidth="1.5"
+        strokeDasharray="4 4"
+        opacity=".55"
+      />
+      <circle cx="25" cy="54" r="4.5" fill="var(--bg)" />
+      <path d="M42 46h34M42 58h26" strokeWidth="1.7" strokeDasharray="1 5" opacity=".7" />
+      <HookShape color={color} transform="translate(104 4) rotate(24) scale(.86)" />
     </Art>
   );
 }

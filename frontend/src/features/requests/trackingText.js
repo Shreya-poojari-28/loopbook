@@ -29,7 +29,11 @@ export function stepHelp(status, { maker, custom }) {
   }
 }
 
-export const firstName = (name) => name.replace(/[’']s\b.*$/, '').split(/\s+/)[0] || name;
+export function firstName(name) {
+  const first = name.replace(/[’']s\b.*$/, '').split(/\s+/)[0];
+  // "The Yarn Corner" has no first name to use.
+  return !first || /^(the|a|an|my)$/i.test(first) ? name : first;
+}
 
 /** "₹800 – ₹1,200", "Up to ₹700", "From ₹2,000", or null. */
 export function budgetText(min, max, format) {

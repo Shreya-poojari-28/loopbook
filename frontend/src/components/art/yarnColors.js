@@ -10,3 +10,13 @@ export function yarnFor(seed) {
 }
 
 export const yarn = (color) => `var(--color-yarn-${color})`;
+
+/** The panel tint that goes with a yarn colour, as background and as text (for ScallopEdge). */
+export const YARN_TINTS = {
+  pink: { bg: 'bg-blush', text: 'text-blush' },
+  yellow: { bg: 'bg-butter', text: 'text-butter' },
+  mint: { bg: 'bg-accent-soft', text: 'text-accent-soft' },
+  lilac: { bg: 'bg-info-soft', text: 'text-info-soft' },
+  orange: { bg: 'bg-peach', text: 'text-peach' },
+  blue: { bg: 'bg-sky', text: 'text-sky' },
+};
