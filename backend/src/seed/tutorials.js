@@ -2,11 +2,12 @@
  * Library designs made from YouTube tutorials, for `npm run add-tutorials`.
  * Creator, channel and video title come from YouTube (oEmbed, December 2026). Difficulty follows
  * the wording of the video title; check it, and add hook size and materials, in the admin editor.
- * `clip` is where the video shows the finished item, in seconds.
+ * `clip` is where the video shows the finished item, in seconds (left out if it never does).
  */
 export const TUTORIALS = [
   {
     youtubeId: 'MiF2jy0pWmE',
+    clip: { start: 4, end: 14 },
     title: 'Chubby Chick',
     category: 'amigurumi',
     difficulty: 'beginner',
@@ -17,6 +18,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: 'GKyTjMKKBWY',
+    clip: { start: 3, end: 11 },
     title: 'Little Turtle',
     category: 'amigurumi',
     difficulty: 'beginner',
@@ -28,6 +30,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: 'SqcP2QHg-pY',
+    clip: { start: 1, end: 6 },
     title: 'Classic Amigurumi Bunny',
     category: 'amigurumi',
     difficulty: 'intermediate',
@@ -38,6 +41,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: '2uvOTAjx56M',
+    clip: { start: 1022, end: 1033 },
     title: 'No-Sew Octopus',
     category: 'amigurumi',
     difficulty: 'easy',
@@ -48,6 +52,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: 'cvKBZGhPD2A',
+    clip: { start: 4, end: 14 },
     title: 'Maxi Octopus',
     category: 'amigurumi',
     difficulty: 'easy',
@@ -59,6 +64,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: 'd_ZJlNaSdDE',
+    clip: { start: 1411, end: 1422 },
     title: 'Baby Octopus',
     category: 'amigurumi',
     difficulty: 'beginner',
@@ -69,6 +75,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: '5kCxe7YcVCU',
+    clip: { start: 4, end: 9 },
     title: 'Handmade Tote Bag',
     category: 'bags',
     difficulty: 'intermediate',
@@ -90,6 +97,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: '2TV3cEaltKI',
+    clip: { start: 4, end: 13 },
     title: 'Granny Square Shoulder Bag',
     category: 'bags',
     difficulty: 'intermediate',
@@ -100,6 +108,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: 'oLc2GUSr67U',
+    clip: { start: 5, end: 11 },
     title: 'Drawstring Crossbody Bag',
     category: 'bags',
     difficulty: 'easy',
@@ -111,6 +120,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: 'bfNKEkuEPRI',
+    clip: { start: 4, end: 13 },
     title: 'Summer Tank Crop Top',
     category: 'tops',
     difficulty: 'intermediate',
@@ -121,6 +131,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: 'hOSbYOI4P5c',
+    clip: { start: 4, end: 14 },
     title: 'My First Blanket',
     category: 'blankets',
     difficulty: 'beginner',
@@ -131,6 +142,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: '17w5bWsWKV4',
+    clip: { start: 1075, end: 1084 },
     title: 'Single Crochet Blanket',
     category: 'blankets',
     difficulty: 'beginner',
@@ -142,6 +154,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: 'EU5pyVSmZug',
+    clip: { start: 4, end: 10 },
     title: 'Quick Easy Blanket',
     category: 'blankets',
     difficulty: 'beginner',
@@ -152,6 +165,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: '90rI4BNog6k',
+    clip: { start: 8, end: 16 },
     title: 'Easy Baby Blanket',
     category: 'blankets',
     difficulty: 'beginner',
@@ -162,6 +176,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: 'be8ii0JQOw4',
+    clip: { start: 2, end: 10 },
     title: 'Continuous Granny Blanket',
     category: 'blankets',
     difficulty: 'easy',
@@ -172,6 +187,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: 'TK85zhOpYNg',
+    clip: { start: 694, end: 708 },
     title: 'Timeless Granny Blanket',
     category: 'blankets',
     difficulty: 'beginner',
@@ -183,6 +199,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: 'CJtpkDK_wNw',
+    clip: { start: 9, end: 17 },
     title: 'Rippling Ridges Blanket',
     category: 'blankets',
     difficulty: 'beginner',
@@ -194,6 +211,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: '4fD2aiGRgEA',
+    clip: { start: 4, end: 10 },
     title: 'Granny Ripple Baby Blanket',
     category: 'blankets',
     difficulty: 'intermediate',
@@ -204,6 +222,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: 'KOc5yi440YY',
+    clip: { start: 2339, end: 2347 },
     title: 'Easy Winter Scarf',
     category: 'accessories',
     difficulty: 'easy',
@@ -214,6 +233,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: '0vnpsYAC4Ww',
+    clip: { start: 3150, end: 3164 },
     title: 'Shell Stitch Hat',
     category: 'accessories',
     difficulty: 'beginner',
@@ -224,6 +244,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: 'MdNJX9-5jiE',
+    clip: { start: 2376, end: 2388 },
     title: 'North Winds Striped Beanie',
     category: 'accessories',
     difficulty: 'intermediate',
@@ -234,6 +255,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: 'ps7lSAG1nIg',
+    clip: { start: 818, end: 830 },
     title: 'Quick Bucket Hat',
     category: 'accessories',
     difficulty: 'easy',
@@ -244,6 +266,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: 'iBHPuO9eCVw',
+    clip: { start: 8, end: 13 },
     title: 'Everyday Adult Bucket Hat',
     category: 'accessories',
     difficulty: 'beginner',
@@ -254,6 +277,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: 'UkJu3PeRHFo',
+    clip: { start: 434, end: 442 },
     title: 'Easy Scrunchie',
     category: 'accessories',
     difficulty: 'beginner',
@@ -264,6 +288,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: 'dat5JVqb7Jk',
+    clip: { start: 2080, end: 2092 },
     title: 'Fingerless Bow Gloves',
     category: 'accessories',
     difficulty: 'intermediate',
@@ -274,6 +299,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: 'J5jsoMhOz0U',
+    clip: { start: 5, end: 14 },
     title: 'Flower Coasters in a Basket',
     category: 'home-decor',
     difficulty: 'intermediate',
@@ -284,6 +310,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: 'X0eUr9ogcA0',
+    clip: { start: 426, end: 436 },
     title: 'Rose Flower Bouquet',
     category: 'home-decor',
     difficulty: 'easy',
@@ -295,6 +322,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: 'q-yVsJtPZnU',
+    clip: { start: 4, end: 12 },
     title: 'Decorative Cushion Cover',
     category: 'home-decor',
     difficulty: 'easy',
@@ -305,6 +333,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: 'SRjnQzqrcI4',
+    clip: { start: 1003, end: 1010 },
     title: 'Round Crochet Rug',
     category: 'home-decor',
     difficulty: 'intermediate',
@@ -315,6 +344,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: 'MxI0in-aK0M',
+    clip: { start: 4, end: 12 },
     title: 'Baby Whale Keychain',
     category: 'keychain',
     difficulty: 'beginner',
@@ -326,6 +356,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: 'tdC9J46IKsA',
+    clip: { start: 750, end: 754 },
     title: 'Flower Keychain',
     category: 'keychain',
     difficulty: 'easy',
@@ -337,6 +368,7 @@ export const TUTORIALS = [
   },
   {
     youtubeId: 'AeWuTxyWANg',
+    clip: { start: 1, end: 6 },
     title: 'Strawberry Bag Charm',
     category: 'keychain',
     difficulty: 'easy',
