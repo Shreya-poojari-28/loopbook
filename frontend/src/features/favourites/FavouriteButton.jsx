@@ -1,25 +1,11 @@
 import { useLocation, useNavigate } from 'react-router';
 import { useAppSelector } from '@/app/hooks.js';
+import { CrochetHeart } from '@/components/art/index.js';
 import { Button, useToast } from '@/components/ui/index.js';
 import { selectAuthStatus, selectIsFavourite } from '@/features/auth/authSlice.js';
 import { cn } from '@/utils/cn.js';
 import { loginPath } from '@/utils/safeNext.js';
 import { useSetFavouriteMutation } from './favouritesApi.js';
-
-function Heart({ filled }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className={cn('size-[18px]', filled ? 'fill-bad text-bad' : 'fill-none')}
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinejoin="round"
-    >
-      <path d="M12 20.5S3.5 15.4 3.5 9.2A4.7 4.7 0 0 1 12 6.4a4.7 4.7 0 0 1 8.5 2.8c0 6.2-8.5 11.3-8.5 11.3Z" />
-    </svg>
-  );
-}
 
 /**
  * Heart that saves or removes a design. Guests go to sign in and come back to this page.
@@ -54,7 +40,7 @@ export function FavouriteButton({ design, labelled = false, saved: savedProp, cl
   if (labelled) {
     return (
       <Button onClick={onClick} aria-label={label} size="sm" className={className}>
-        <Heart filled={saved} />
+        <CrochetHeart filled={saved} className="size-5" />
         {saved ? 'Saved' : 'Save'}
       </Button>
     );
@@ -69,7 +55,7 @@ export function FavouriteButton({ design, labelled = false, saved: savedProp, cl
         className,
       )}
     >
-      <Heart filled={saved} />
+      <CrochetHeart filled={saved} className="size-6" />
     </button>
   );
 }

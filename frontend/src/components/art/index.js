@@ -1,4 +1,6 @@
+export { CategoryIcon } from './CategoryIcon.jsx';
 export {
+  CrochetHeart,
   CrochetHook,
   EmptyBasket,
   GrannySquare,
@@ -8,8 +10,10 @@ export {
   SafetyEyes,
   SewingButton,
   StitchMarker,
+  TangledYarn,
   YarnBall,
   YarnBasket,
+  YarnLevel,
   YarnShelf,
 } from './drawings.jsx';
 export { Awning, ChainDivider, ScallopEdge, YarnLabel } from './trims.jsx';

@@ -59,6 +59,8 @@ describe('design library', () => {
     const first = screen.getByRole('link', { name: /Design 1/ });
     expect(first).toHaveAttribute('href', '/designs/design-1');
     expect(within(first).getByText('Easy')).toBeInTheDocument();
+    // Two balls of yarn next to the word.
+    expect(within(first).getByText('Easy').previousSibling.children).toHaveLength(2);
     expect(screen.getByText('Original by Priya')).toBeInTheDocument();
     expect(first.querySelector('img').getAttribute('src')).toContain('/upload/f_auto,q_auto,w_480');
     expect(lastRequest()).toEqual({ limit: '12' });

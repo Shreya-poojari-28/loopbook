@@ -32,7 +32,7 @@ const TINTS = ['blush', 'butter', 'peach', 'sky', 'accent-soft'];
 const TEXT_ON = {
   ink: [...PAGE, ...TINTS],
   muted: [...PAGE, ...TINTS],
-  accent: [...PAGE, 'accent-soft', 'butter'],
+  accent: [...PAGE, 'accent-soft', 'butter', 'sky'],
   warn: [...PAGE, 'warn-soft'],
   info: [...PAGE, 'info-soft'],
   bad: [...PAGE, 'bad-soft'],

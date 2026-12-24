@@ -8,6 +8,10 @@ test('the Netlify badge covers nothing in the footer', async ({ page }) => {
   await fakeApi(page, {});
   await page.goto('/nope');
   const footer = page.getByRole('contentinfo');
+  // Measure once the page is all there: on a slow computer the footer can still move.
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(footer.getByRole('link', { name: 'Sign in or join' })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
   for (const width of [320, 375, 640, 768, 1024, 1280]) {
     await page.setViewportSize({ width, height: 700 });
     await page.evaluate(() => scrollTo(0, document.body.scrollHeight));

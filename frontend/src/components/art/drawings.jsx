@@ -233,3 +233,61 @@ export function Mascot(props) {
     </Art>
   );
 }
+
+const LOOPS = [
+  ['blue', 'M10 74c16-30 48-20 44-2s-34 14-26-10 40-34 54-16'],
+  ['pink', 'M40 88c30 8 52-14 40-30s-34 0-22 16 44 14 56-8'],
+  ['blue', 'M70 34c22-16 48-4 42 18s-36 22-32 2 40-26 58-6-4 38-20 32'],
+  ['pink', 'M98 22c18-12 42 2 36 22s-30 14-24-2 30-10 42 8'],
+];
+
+/** Yarn in a knot, for when a search finds nothing. */
+export function TangledYarn(props) {
+  return (
+    <Art viewBox="0 0 164 104" {...props}>
+      {LOOPS.map(([color, d]) => (
+        <g key={d}>
+          <path d={d} strokeWidth="7.5" />
+          <path d={d} stroke={yarn(color)} strokeWidth="4" />
+        </g>
+      ))}
+    </Art>
+  );
+}
+
+/** One to four little balls of yarn. Say the level in words next to it. */
+export function YarnLevel({ level = 1, color = 'pink', ...props }) {
+  return (
+    <Art viewBox={`0 0 ${level * 15 + 1} 16`} {...props}>
+      {Array.from({ length: level }, (_, i) => (
+        <g key={i} transform={`translate(${i * 15} 0)`} strokeWidth="1.4">
+          <circle cx="8" cy="8" r="6.3" fill={yarn(color)} />
+          <path
+            d="M3 6.5C6 4 9 3.5 12 4.5M3 10.5c3-3 7-4 11-3M6 13.5c2-2.5 4.5-3.5 7.5-3"
+            opacity=".6"
+          />
+        </g>
+      ))}
+    </Art>
+  );
+}
+
+/** A crocheted heart: full of stitches once `filled`, an outline until then. */
+export function CrochetHeart({ filled = false, ...props }) {
+  return (
+    <Art viewBox="0 0 28 28" {...props}>
+      <path
+        d="M14 24.5C7.5 20.5 3 16.5 3 11c0-6.5 8-8.5 11-3 3-5.5 11-3.5 11 3 0 5.5-4.5 9.5-11 13.5Z"
+        fill={filled ? yarn('pink') : undefined}
+        stroke="currentColor"
+      />
+      {filled && (
+        <path
+          d="M6.4 8.6l1.6 2.2 1.6-2.2M18.4 8.6l1.6 2.2 1.6-2.2M12.4 11l1.6 2.2 1.6-2.2M8.6 13.6l1.6 2.2 1.6-2.2M16.2 13.6l1.6 2.2 1.6-2.2M12.4 17l1.6 2.2 1.6-2.2"
+          stroke="var(--color-yarn-ink)"
+          strokeWidth="1.3"
+        />
+      )}
+    </Art>
+  );
+}
