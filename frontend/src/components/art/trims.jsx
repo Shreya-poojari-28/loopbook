@@ -16,19 +16,12 @@ function Strip({ width, height, className, children }) {
   );
 }
 
-/** A row of chain stitches between two parts of a page. Colour it with `text-…`. */
+/**
+ * A row of chain stitches between two parts of a page. Colour it with `text-…`. A mask, not a
+ * pattern, because `mask-repeat: round` fits whole stitches: it never ends halfway through one.
+ */
 export function ChainDivider({ className = 'text-stitch' }) {
-  return (
-    <Strip width={18} height={12} className={className}>
-      <path
-        d="M1 6C4 1 11 1 15 5.2q1 .8 0 1.6C11 11 4 11 1 6Z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-    </Strip>
-  );
+  return <div aria-hidden="true" className={cn('h-3 bg-current mask-chain', className)} />;
 }
 
 /**

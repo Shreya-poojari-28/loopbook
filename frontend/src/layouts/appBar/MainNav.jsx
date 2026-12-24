@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router';
+import { ChainDivider } from '@/components/art/index.js';
 import { NAV_LINKS } from './navLinks.js';
 
 /** Role-based links; on narrow screens they scroll sideways instead of wrapping. */
@@ -30,9 +31,13 @@ export function MainNav({ role }) {
             <NavLink
               to={l.to}
               end={l.end}
-              className="block rounded-md px-2.5 py-1.5 font-medium text-muted no-underline hover:bg-sunk hover:text-ink aria-[current=page]:bg-accent-soft aria-[current=page]:text-ink"
+              className="group relative block rounded-md px-2.5 pt-1.5 pb-3 font-medium text-muted no-underline hover:bg-sunk hover:text-ink aria-[current=page]:text-ink sm:pt-3"
             >
               {l.label}
+              {/* The current page is underlined with chain stitches. */}
+              <span className="absolute inset-x-2 bottom-0 hidden group-aria-[current=page]:block">
+                <ChainDivider className="text-accent" />
+              </span>
             </NavLink>
           </li>
         ))}

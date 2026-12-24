@@ -184,7 +184,7 @@ describe('My requests', () => {
     const user = userEvent.setup();
     const { router, unmount } = renderApp('/c/meera-loops', as());
     await user.click(await screen.findByRole('button', { name: /Asha/ }));
-    await user.click(screen.getByRole('link', { name: 'My requests' }));
+    await user.click(within(screen.getByRole('banner')).getByRole('link', { name: 'My requests' }));
     expect(router.state.location.pathname).toBe('/me/requests');
     unmount();
 

@@ -21,4 +21,18 @@ export const NAV_LINKS = {
   ],
 };
 
+/** The footer repeats the main links and adds these. */
+export const FOOTER_EXTRAS = {
+  guest: [
+    { to: '/register?as=crocheter', label: 'Open a shop' },
+    { to: '/login', label: 'Sign in or join' },
+  ],
+  customer: [
+    { to: '/me/requests', label: 'My requests' },
+    { to: '/me/favourites', label: 'Saved designs' },
+  ],
+  crocheter: [{ to: '/me/favourites', label: 'Saved designs' }],
+  admin: [],
+};
+
 export const ROLE_LABEL = { customer: 'Customer', crocheter: 'Crocheter', admin: 'Admin' };

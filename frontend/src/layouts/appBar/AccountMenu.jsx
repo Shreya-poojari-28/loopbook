@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
+import { YarnAvatar } from '@/components/art/index.js';
 import { cn } from '@/utils/cn.js';
 import { ROLE_LABEL } from './navLinks.js';
 
@@ -43,7 +44,6 @@ export function AccountMenu({ user, preview, onSignOut, signingOut }) {
     };
   }, [open]);
 
-  const initial = user.name?.trim()[0]?.toUpperCase() ?? '?';
   const role = ROLE_LABEL[user.role] ?? user.role;
 
   return (
@@ -56,14 +56,11 @@ export function AccountMenu({ user, preview, onSignOut, signingOut }) {
         onClick={() => setOpen((o) => !o)}
         className="flex items-center gap-2 rounded-full py-1 pr-2.5 pl-1 text-left text-[13.5px] hover:bg-sunk"
       >
-        <span
-          aria-hidden="true"
-          className="grid size-[30px] place-items-center rounded-full bg-accent-soft font-display font-semibold text-accent"
-        >
-          {initial}
-        </span>
+        <YarnAvatar name={user.name} seed={user.id} className="size-9" />
         <span className="grid leading-tight">
-          <span className="max-w-[16ch] truncate font-medium text-ink">{user.name}</span>
+          <span className="max-w-[7ch] truncate font-medium text-ink sm:max-w-[16ch]">
+            {user.name}
+          </span>
           <span className="text-[12px] text-muted">
             {role}
             {preview && ' · preview'}
