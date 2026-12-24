@@ -11,7 +11,7 @@ const hours = (h) => (h == null ? null : h < 1 ? `${Math.round(h * 60)} min` : `
  * Gallery card: cover, title, difficulty or "Original by", category and time.
  * In a shop, `offer` ({ price, deliveryDays }) adds the crocheter's price, and `shopHandle`
  * opens the design in that shop (with its price and request button). `saved` fills the heart
- * whatever the account's list says.
+ * whatever the account's list says. `sizes` is how wide the cover is, if not as in the library.
  */
 export function DesignCard({
   design,
@@ -20,6 +20,7 @@ export function DesignCard({
   offer,
   shopHandle,
   saved,
+  sizes = '(min-width: 1120px) 270px, (min-width: 640px) 45vw, 92vw',
 }) {
   const level = DIFFICULTY[design.difficulty];
   const time = hours(design.estimatedHours);
@@ -39,7 +40,7 @@ export function DesignCard({
             <img
               src={imageUrl(design.cover.url, { width: 480, height: 360 })}
               srcSet={imageSrcSet(design.cover.url, [320, 480, 720], 0.75)}
-              sizes="(min-width: 1120px) 270px, (min-width: 640px) 45vw, 92vw"
+              sizes={sizes}
               // The title is right below; the design page uses the real description.
               alt=""
               width="480"

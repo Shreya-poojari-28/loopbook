@@ -1,4 +1,4 @@
-import HomePage from '@/pages/HomePage.jsx';
+import HomePage from '@/pages/home/HomePage.jsx';
 import { GuestOnlyRoute } from './GuestOnlyRoute.jsx';
 import { lazyPage } from './lazyPage.jsx';
 
