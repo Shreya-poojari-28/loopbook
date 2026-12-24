@@ -6,9 +6,10 @@ import { GroupError, MiniField, RowButton } from './EditorParts.jsx';
 /**
  * A list of small rows (materials, chapters, abbreviations).
  * `columns`: [{ key, label, placeholder, inputProps }]; `grid`: the row's grid columns.
+ * `Icon` ({ name }) draws something in front of each row; `grid` needs a column for it.
  * Enter in the last box adds a row below and moves there.
  */
-export function ListEditor({ name, columns, grid, noun, addLabel, max, emptyText, blank }) {
+export function ListEditor({ name, columns, grid, noun, addLabel, max, emptyText, blank, Icon }) {
   const { control } = useFormContext();
   const { fields, append, insert, remove } = useFieldArray({ control, name });
   const full = fields.length >= max;
@@ -28,6 +29,7 @@ export function ListEditor({ name, columns, grid, noun, addLabel, max, emptyText
           aria-hidden="true"
           className={cn('hidden gap-2 text-[12.5px] font-medium text-muted sm:grid', grid)}
         >
+          {Icon && <span />}
           {columns.map((c) => (
             <span key={c.key}>{c.label}</span>
           ))}
@@ -37,6 +39,7 @@ export function ListEditor({ name, columns, grid, noun, addLabel, max, emptyText
       <ul className="grid gap-2">
         {fields.map((field, index) => (
           <li key={field.id} className={cn('grid items-start gap-2', grid)}>
+            {Icon && <Icon name={`${name}.${index}`} />}
             {columns.map((c, ci) => (
               <MiniField
                 key={c.key}

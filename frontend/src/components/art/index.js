@@ -1,5 +1,6 @@
 export { CategoryIcon } from './CategoryIcon.jsx';
 export { CozyScene } from './CozyScene.jsx';
+export { PartIcon } from './PartIcon.jsx';
 export { FactIcon } from './FactIcon.jsx';
 export {
   BlankLabel,

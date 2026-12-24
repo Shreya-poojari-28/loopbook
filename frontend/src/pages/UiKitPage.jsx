@@ -13,6 +13,7 @@ import {
   Letter,
   Mascot,
   Parcel,
+  PartIcon,
   CoinPurse,
   CozyScene,
   ApprovedBadge,
@@ -91,9 +92,13 @@ const DRAWINGS = [
     `CategoryIcon ${kind}`,
     <CategoryIcon kind={kind} className="h-10" />,
   ]),
-  ...['yarn', 'hook', 'time', 'size', 'terms'].map((kind) => [
+  ...['yarn', 'hook', 'button', 'time', 'size', 'terms'].map((kind) => [
     `FactIcon ${kind}`,
     <FactIcon kind={kind} className="h-10" />,
+  ]),
+  ...['photos', 'basics', 'materials', 'video', 'pattern', 'price'].map((part) => [
+    `PartIcon ${part}`,
+    <PartIcon part={part} className="h-10" />,
   ]),
   ['PatternPage', <PatternPage className="h-24" />],
   ['Sketchbook', <Sketchbook className="h-24" />],

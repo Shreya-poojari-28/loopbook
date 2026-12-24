@@ -95,7 +95,7 @@ describe('admin design editor', () => {
     await fill(user, screen.getByLabelText(/^Title/), 'Honey Bear');
     await waitFor(() => expect(screen.getByRole('option', { name: 'Bags' })).toBeInTheDocument());
     await user.selectOptions(screen.getByLabelText(/^Category/), 'Bags');
-    await user.selectOptions(screen.getByLabelText(/^Difficulty/), 'Easy');
+    await user.click(screen.getByRole('radio', { name: 'Easy' }));
     await fill(user, screen.getByLabelText('Part 1 name'), 'Head');
     await fill(user, screen.getByLabelText('Row 1 instructions'), '6 sc in magic ring');
     await user.keyboard('{Enter}');

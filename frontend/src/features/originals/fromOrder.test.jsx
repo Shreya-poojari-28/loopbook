@@ -123,7 +123,7 @@ async function fillBasics(user) {
     expect(screen.getByRole('option', { name: 'Amigurumi' })).toBeInTheDocument(),
   );
   await user.selectOptions(screen.getByLabelText(/^Category/), 'Amigurumi');
-  await user.selectOptions(screen.getByLabelText(/^Difficulty/), 'Easy');
+  await user.click(screen.getByRole('radio', { name: 'Easy' }));
 }
 
 describe('Turn into a design', () => {

@@ -214,7 +214,12 @@ describe('original design editor', () => {
     await waitFor(() => expect(screen.getByRole('option', { name: 'Bags' })).toBeInTheDocument());
     await expectNoA11yViolations();
     await user.selectOptions(screen.getByLabelText(/^Category/), 'Bags');
-    await user.selectOptions(screen.getByLabelText(/^Difficulty/), 'Easy');
+    await user.click(screen.getByRole('radio', { name: 'Easy' }));
+    // The strand of yarn follows along, and jumps to a part.
+    const parts = within(screen.getByRole('navigation', { name: 'Parts of the design' }));
+    expect(parts.getByRole('button', { name: 'Basics Filled in' })).toBeInTheDocument();
+    await user.click(parts.getByRole('button', { name: 'Price Not yet' }));
+    expect(screen.getByRole('heading', { name: 'Price and your shop' })).toHaveFocus();
     expect(screen.queryByLabelText(/Link name/)).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/^Credit/)).not.toBeInTheDocument();
     expect(screen.getByRole('radio', { name: /Only my shop/ })).toBeChecked();

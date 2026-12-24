@@ -107,7 +107,7 @@ describe('photo uploader in the design editor', () => {
 
       await fill(user, screen.getByLabelText(/^Title/), 'Bee');
       await user.selectOptions(screen.getByLabelText(/^Category/), 'Amigurumi');
-      await user.selectOptions(screen.getByLabelText(/^Difficulty/), 'Easy');
+      await user.click(screen.getByRole('radio', { name: 'Easy' }));
       await user.click(screen.getByRole('button', { name: 'Publish' }));
       // Alt text is required for each photo.
       expect(

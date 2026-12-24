@@ -181,6 +181,21 @@
       stroke-dashoffset: -1.1;
     }
   }
+  /* A bit of yarn flying out to (--x, --y), once. */
+  --animate-burst: burst 900ms ease-out 120ms;
+  @keyframes burst {
+    from {
+      opacity: 1;
+      transform: scale(0.4);
+    }
+    70% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: translate(var(--x), var(--y));
+    }
+  }
   --animate-toast-in: toast-in 160ms ease-out;
   @keyframes toast-in {
     from {

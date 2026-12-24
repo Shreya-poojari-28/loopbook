@@ -14,6 +14,13 @@ const ICONS = {
       <rect x="12.5" y="16" width="7" height="14.5" rx="3.5" fill={yarn('lilac')} />
     </g>
   ),
+  button: (
+    <>
+      <circle cx="16" cy="16" r="12.5" fill={yarn('blue')} />
+      <circle cx="16" cy="16" r="8.5" strokeWidth="1.5" opacity=".6" />
+      <path d="M13 13v.1M19 13v.1M13 19v.1M19 19v.1" strokeWidth="3" />
+    </>
+  ),
   time: (
     <>
       <circle cx="16" cy="16" r="12.5" fill={yarn('yellow')} />
@@ -36,7 +43,7 @@ const ICONS = {
   ),
 };
 
-/** A little drawing for one fact about a design: yarn, hook, time, size or terms. */
+/** A little drawing for one fact about a design: yarn, hook, button, time, size or terms. */
 export function FactIcon({ kind = 'yarn', ...props }) {
   return (
     <Art viewBox="0 0 32 32" {...props}>
