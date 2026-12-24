@@ -149,6 +149,19 @@
       transform: rotate(5deg);
     }
   }
+  /* A ball of yarn rolling there and back, turning as it goes. */
+  --animate-roll-along: roll-along 1.8s ease-in-out infinite alternate;
+  @keyframes roll-along {
+    to {
+      transform: translateX(100%);
+    }
+  }
+  --animate-roll: roll 1.8s ease-in-out infinite alternate;
+  @keyframes roll {
+    to {
+      transform: rotate(720deg);
+    }
+  }
   --animate-toast-in: toast-in 160ms ease-out;
   @keyframes toast-in {
     from {

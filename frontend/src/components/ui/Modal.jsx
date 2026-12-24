@@ -5,13 +5,15 @@ import { cn } from '@/utils/cn.js';
  * Dialog built on the native <dialog>: focus moves in and is kept inside, Esc closes,
  * focus returns to the opener, and the page behind can't be scrolled or clicked.
  * Clicking the dimmed backdrop closes it too, unless `dismissible={false}`
- * (use that while a form is submitting).
+ * (use that while a form is submitting). `art` puts a drawing in the top corner and sews the
+ * edge, for a dialog customers see.
  */
 export function Modal({
   open,
   onClose,
   title,
   description,
+  art,
   footer,
   dismissible = true,
   className,
@@ -61,9 +63,10 @@ export function Modal({
       )}
     >
       {open && (
-        <div className="grid gap-3.5 p-[22px]">
-          <div className="flex items-start justify-between gap-4">
-            <div className="grid gap-1">
+        <div className={cn('grid gap-3.5 p-[22px]', art && 'stitched')}>
+          <div className="flex items-start gap-4">
+            {art}
+            <div className="grid min-w-0 flex-1 gap-1">
               <h2 id={titleId} className="text-[1.25rem]">
                 {title}
               </h2>

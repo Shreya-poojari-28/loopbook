@@ -156,6 +156,40 @@ describe('CustomRequestPage', () => {
     },
   );
 
+  it('fills the colours from the quick picks, next to what was typed', async () => {
+    const user = userEvent.setup();
+    await open();
+    const box = screen.getByRole('textbox', { name: /Colours/ });
+    await user.type(box, 'dusty blue');
+    const pink = screen.getByRole('button', { name: 'Pink' });
+    await user.click(pink);
+    expect(box).toHaveValue('dusty blue, Pink');
+    expect(pink).toHaveAttribute('aria-pressed', 'true');
+    await user.click(pink);
+    expect(box).toHaveValue('dusty blue');
+    expect(pink).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('is in three named parts, and says when the request is on its way', async () => {
+    const user = userEvent.setup();
+    let answer;
+    post = () => new Promise((resolve) => (answer = resolve));
+    await open();
+    for (const name of ['Your idea', 'The details', 'How to reach you']) {
+      expect(screen.getByRole('group', { name })).toBeInTheDocument();
+    }
+    await user.type(screen.getByLabelText(/What would you like/), 'A bear in a scarf');
+    await user.click(screen.getByRole('button', { name: 'White' }));
+    await user.type(screen.getByLabelText(/Your name/), 'Ananya');
+    await user.type(screen.getByLabelText(/WhatsApp or Instagram/), '@ananya');
+    await user.click(screen.getByRole('button', { name: 'Send custom request' }));
+    expect(await screen.findByText('Sending your request…')).toBeInTheDocument();
+    expect(sent[0].get('colours')).toBe('White');
+    answer(jsonResponse(500, { success: false, error: { code: 'X', message: 'Oh no' } }));
+    expect(await screen.findByText('Oh no')).toBeInTheDocument();
+    expect(screen.queryByText('Sending your request…')).not.toBeInTheDocument();
+  });
+
   it('refuses photos of the wrong kind or size, and a fourth photo', async () => {
     const user = userEvent.setup({ applyAccept: false });
     await open();

@@ -422,7 +422,7 @@ Warm, hand-made and a little playful, like a yarn shop. Every page uses the same
 
 **People:** `YarnAvatar` is a ball of yarn with their initial; their id picks the colour, so it stays the same.
 
-**Stitched parts:** `ChainDivider` between sections (and under the current page in the menu), `ScallopEdge` under a coloured panel, `Awning` over a shop front (in the shop's own yarn colour), `YarnLabel` for prices and short facts, `YarnSteps` for numbered steps on a strand of yarn, `PriceTag` for the one price that matters on a page, the `stitched` class for a dashed thread inside any frame, `<Card stitched>` for the one card that matters on a page, and `bg-stitches` for a faint knit background.
+**Stitched parts:** `ChainDivider` between sections (and under the current page in the menu), `ScallopEdge` under a coloured panel, `Awning` over a shop front (in the shop's own yarn colour), `YarnLabel` for prices and short facts, `YarnSteps` for numbered steps on a strand of yarn, `PriceTag` for the one price that matters on a page, the `stitched` class for a dashed thread inside any frame, `<Card stitched>` for the one card that matters on a page, and `bg-stitches` for a faint knit background. A dialog for customers gets a sewn edge and a drawing with `<Modal art={…}>`.
 
 **Rules**
 - Photos and prices come first. Decoration sits at the edges and never behind long text

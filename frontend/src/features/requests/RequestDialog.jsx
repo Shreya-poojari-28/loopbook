@@ -2,11 +2,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
+import { CrochetHook } from '@/components/art/index.js';
 import { Alert, Button, Input, Modal, Textarea } from '@/components/ui/index.js';
 import { formatRupees } from '@/utils/money.js';
+import { ColourField } from './ColourField.jsx';
 import { emptyRequest, requestSchema, SERVER_FIELDS, toRequestBody } from './requestForm.js';
 import { useSendRequestMutation } from './requestsApi.js';
-
+import { SendingYarn } from './SendingYarn.jsx';
 import { firstName } from './trackingText.js';
 
 /**
@@ -19,6 +21,7 @@ export function RequestDialog({ shop, offer, design, onClose }) {
   const [send, { isLoading }] = useSendRequestMutation();
   const [formError, setFormError] = useState('');
   const {
+    control,
     register,
     handleSubmit,
     setError,
@@ -59,6 +62,7 @@ export function RequestDialog({ shop, offer, design, onClose }) {
       open
       onClose={onClose}
       dismissible={!isLoading}
+      art={<CrochetHook color="pink" className="-my-1 h-18 rotate-12" />}
       title={`Request ${design.title}`}
       description={`From ${shop.displayName} · ${formatRupees(offer.price)} · ready in about ${offer.deliveryDays} ${offer.deliveryDays === 1 ? 'day' : 'days'}. No account or payment needed now.`}
       footer={
@@ -92,22 +96,20 @@ export function RequestDialog({ shop, offer, design, onClose }) {
             {...register('contact')}
           />
         </div>
-        <div className="grid items-start gap-3 sm:grid-cols-2">
-          <Input
-            label="Colour"
-            optional
-            placeholder="e.g. pink and white"
-            error={errors.colour?.message}
-            {...register('colour')}
-          />
-          <Input
-            label="Size"
-            optional
-            placeholder={design.finishedSize ? `Standard: ${design.finishedSize}` : 'e.g. standard'}
-            error={errors.size?.message}
-            {...register('size')}
-          />
-        </div>
+        <ColourField
+          control={control}
+          name="colour"
+          label="Colour"
+          placeholder="e.g. pink and white"
+          error={errors.colour?.message}
+        />
+        <Input
+          label="Size"
+          optional
+          placeholder={design.finishedSize ? `Standard: ${design.finishedSize}` : 'e.g. standard'}
+          error={errors.size?.message}
+          {...register('size')}
+        />
         <Textarea
           label={`Notes for ${maker}`}
           optional
@@ -116,10 +118,13 @@ export function RequestDialog({ shop, offer, design, onClose }) {
           error={errors.notes?.message}
           {...register('notes')}
         />
-        <p className="text-[13px] text-muted">
-          You won’t pay on this site. {maker} will confirm the details with you and share how to
-          pay.
-        </p>
+        <div>
+          <SendingYarn sending={isLoading} />
+          <p className="text-[13px] text-muted">
+            You won’t pay on this site. {maker} will confirm the details with you and share how to
+            pay.
+          </p>
+        </div>
       </form>
     </Modal>
   );

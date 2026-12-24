@@ -1,7 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate, useParams } from 'react-router';
+import { BlankLabel, CrochetHook, YarnAvatar } from '@/components/art/index.js';
+import { YARN_TINTS, yarnFor } from '@/components/art/yarnColors.js';
 import {
   Alert,
   Button,
@@ -14,6 +16,7 @@ import {
 import { useGetShopQuery } from '@/features/shops/shopsApi.js';
 import NotFoundPage from '@/pages/NotFoundPage.jsx';
 import { formatRupees } from '@/utils/money.js';
+import { ColourField } from './ColourField.jsx';
 import {
   BUDGETS,
   customField,
@@ -24,6 +27,7 @@ import {
 } from './customForm.js';
 import { RefPhotoPicker } from './RefPhotoPicker.jsx';
 import { useSendCustomRequestMutation } from './requestsApi.js';
+import { SendingYarn } from './SendingYarn.jsx';
 import { firstName } from './trackingText.js';
 
 function BackToShop({ shop }) {
@@ -38,7 +42,7 @@ function HowItWorks({ shop, maker }) {
   return (
     <aside
       aria-labelledby="how-custom"
-      className="grid gap-3 rounded-panel border border-line bg-surface p-5"
+      className={`grid gap-3 rounded-panel p-5 ${YARN_TINTS[yarnFor(shop.handle)].bg}`}
     >
       <h2 id="how-custom" className="text-[1.05rem]">
         How custom orders work
@@ -50,7 +54,7 @@ function HowItWorks({ shop, maker }) {
         <li>Follow every step on your tracking page.</li>
       </ol>
       {shop.custom.note && (
-        <figure className="grid gap-1 rounded-card bg-sunk px-3.5 py-3 text-[14px]">
+        <figure className="grid gap-1 rounded-l-2xl rounded-r-md border border-stitch bg-surface px-3.5 py-3 text-[14px]">
           <blockquote>“{shop.custom.note}”</blockquote>
           <figcaption className="text-[13px] text-muted">{maker}</figcaption>
         </figure>
@@ -64,6 +68,24 @@ function HowItWorks({ shop, maker }) {
   );
 }
 
+/** One of the three short parts of the form, numbered with a ball of yarn. */
+function Part({ number, title, children }) {
+  const id = useId();
+  return (
+    <div
+      role="group"
+      aria-labelledby={id}
+      className="grid gap-4 border-t-[1.5px] border-dashed border-stitch pt-5"
+    >
+      <h2 id={id} className="flex items-center gap-2.5 text-[1.15rem]">
+        <YarnAvatar name={String(number)} seed={`part-${number}`} className="size-9" />
+        {title}
+      </h2>
+      {children}
+    </div>
+  );
+}
+
 function CustomForm({ shop, maker }) {
   const navigate = useNavigate();
   const [send, { isLoading }] = useSendCustomRequestMutation();
@@ -71,6 +93,7 @@ function CustomForm({ shop, maker }) {
   const [photoError, setPhotoError] = useState(null);
   const [formError, setFormError] = useState('');
   const {
+    control,
     register,
     handleSubmit,
     setError,
@@ -109,9 +132,10 @@ function CustomForm({ shop, maker }) {
       noValidate
       onSubmit={onSubmit}
       aria-labelledby="custom-title"
-      className="grid gap-4 rounded-panel border border-line bg-surface p-5"
+      className="stitched grid gap-5 rounded-panel border border-line bg-surface p-5 sm:p-7"
     >
-      <div className="grid gap-1">
+      <CrochetHook color="pink" className="absolute top-5 right-6 h-20 rotate-[24deg]" />
+      <div className="grid gap-1 pr-14">
         <p className="text-xs font-semibold tracking-[.08em] text-muted uppercase">
           Custom request to {shop.displayName}
         </p>
@@ -120,87 +144,94 @@ function CustomForm({ shop, maker }) {
         </h1>
       </div>
       {formError && <Alert>{formError}</Alert>}
-      <Textarea
-        label="What would you like?"
-        hint="Shape, size, colours, details. The more the better."
-        required
-        rows={4}
-        error={errors.description?.message}
-        {...register('description')}
-      />
-      <RefPhotoPicker
-        photos={photos}
-        onChange={setPhotos}
-        error={photoError}
-        onProblem={setPhotoError}
-      />
-      <Input
-        label="Link to an example"
-        hint="Pinterest, an Instagram post…"
-        optional
-        type="url"
-        inputMode="url"
-        placeholder="https://"
-        error={errors.link?.message}
-        {...register('link')}
-      />
-      <div className="grid items-start gap-3 sm:grid-cols-2">
-        <Input
-          label="Size"
-          optional
-          placeholder="e.g. about 15 cm tall"
-          error={errors.size?.message}
-          {...register('size')}
+      <Part number={1} title="Your idea">
+        <Textarea
+          label="What would you like?"
+          hint="Shape, size, colours, details. The more the better."
+          required
+          rows={4}
+          error={errors.description?.message}
+          {...register('description')}
+        />
+        <RefPhotoPicker
+          photos={photos}
+          onChange={setPhotos}
+          error={photoError}
+          onProblem={setPhotoError}
         />
         <Input
-          label="Colours"
+          label="Link to an example"
+          hint="Pinterest, an Instagram post…"
           optional
+          type="url"
+          inputMode="url"
+          placeholder="https://"
+          error={errors.link?.message}
+          {...register('link')}
+        />
+      </Part>
+      <Part number={2} title="The details">
+        <ColourField
+          control={control}
+          name="colours"
+          label="Colours"
           placeholder="e.g. tan, brown and white"
           error={errors.colours?.message}
-          {...register('colours')}
         />
-      </div>
-      <div className="grid items-start gap-3 sm:grid-cols-2">
-        <Select
-          label="Budget"
-          optional
-          placeholder="Not sure yet"
-          options={BUDGETS}
-          error={errors.budget?.message}
-          {...register('budget')}
-        />
-        <Input
-          label="Needed by"
-          optional
-          type="date"
-          min={todayIso()}
-          error={errors.neededBy?.message}
-          {...register('neededBy')}
-        />
-      </div>
-      <div className="grid items-start gap-3 sm:grid-cols-2">
-        <Input
-          label="Your name"
-          required
-          autoComplete="name"
-          error={errors.name?.message}
-          {...register('name')}
-        />
-        <Input
-          label="WhatsApp or Instagram"
-          hint={`So ${maker} can reach you`}
-          required
-          placeholder="+91 98765 43210 or @you"
-          autoComplete="tel"
-          error={errors.contact?.message}
-          {...register('contact')}
-        />
-      </div>
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" variant="primary" loading={isLoading}>
-          Send custom request
-        </Button>
-        <span className="text-[13px] text-muted">No account or payment needed.</span>
+        <div className="grid items-start gap-3 sm:grid-cols-3">
+          <Input
+            label="Size"
+            optional
+            placeholder="e.g. about 15 cm tall"
+            error={errors.size?.message}
+            {...register('size')}
+          />
+          <Select
+            label="Budget"
+            optional
+            placeholder="Not sure yet"
+            options={BUDGETS}
+            error={errors.budget?.message}
+            {...register('budget')}
+          />
+          <Input
+            label="Needed by"
+            optional
+            type="date"
+            min={todayIso()}
+            error={errors.neededBy?.message}
+            {...register('neededBy')}
+          />
+        </div>
+      </Part>
+      <Part number={3} title="How to reach you">
+        <div className="grid items-start gap-3 sm:grid-cols-2">
+          <Input
+            label="Your name"
+            required
+            autoComplete="name"
+            error={errors.name?.message}
+            {...register('name')}
+          />
+          <Input
+            label="WhatsApp or Instagram"
+            hint={`So ${maker} can reach you`}
+            required
+            placeholder="+91 98765 43210 or @you"
+            autoComplete="tel"
+            error={errors.contact?.message}
+            {...register('contact')}
+          />
+        </div>
+      </Part>
+      <div className="grid gap-2">
+        <SendingYarn sending={isLoading} />
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="submit" variant="primary" loading={isLoading}>
+            Send custom request
+          </Button>
+          <span className="text-[13px] text-muted">No account or payment needed.</span>
+        </div>
       </div>
     </form>
   );
@@ -235,11 +266,10 @@ export default function CustomRequestPage() {
           <HowItWorks shop={shop} maker={maker} />
         </div>
       ) : (
-        <section className="grid max-w-[60ch] gap-3 rounded-panel border border-line bg-surface p-5">
+        <section className="stitched grid max-w-[60ch] gap-3 rounded-panel border border-line bg-surface p-6">
+          <BlankLabel color={yarnFor(shop.handle)} className="h-20 justify-self-start" />
           <h1 className="text-[1.6rem]">{maker} isn’t taking custom orders right now</h1>
-          <p className="text-muted">
-            You can still request one of the designs in {shop.displayName}’s shop.
-          </p>
+          <p className="text-muted">You can still request one of the designs in their shop.</p>
           <div>
             <Button as={Link} to={`/c/${encodeURIComponent(shop.handle)}`} variant="primary">
               See the designs
