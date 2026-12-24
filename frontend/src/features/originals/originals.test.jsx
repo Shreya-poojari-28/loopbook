@@ -155,6 +155,27 @@ describe('My designs', () => {
     await expectNoA11yViolations();
   });
 
+  it('starts a new design from the first place on the shelf', async () => {
+    renderApp('/shop/designs', crocheter);
+    const shelf = await screen.findByRole('list', { name: 'Your designs' });
+    expect(within(shelf).getAllByRole('listitem')).toHaveLength(5);
+    expect(within(shelf).getAllByRole('link')[0]).toHaveAttribute('href', '/shop/designs/new');
+    expect(screen.getByRole('link', { name: '+ New design' })).toBeInTheDocument();
+  });
+
+  it('says how to start when there are no designs yet', async () => {
+    list = [];
+    renderApp('/shop/designs', crocheter);
+    expect(
+      await screen.findByRole('heading', { name: 'No designs of your own yet.' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '+ New design' })).toHaveAttribute(
+      'href',
+      '/shop/designs/new',
+    );
+    await expectNoA11yViolations();
+  });
+
   it('shares a design with the library after a confirm', async () => {
     const user = userEvent.setup();
     renderApp('/shop/designs', crocheter);

@@ -55,6 +55,69 @@ const HEARTS = [
   { color: 'lilac', transform: 'translate(98 36) rotate(12 14 14) scale(1.9)' },
 ];
 
+/** A blank pattern page with a hook across its corner: a design still to write. */
+export function PatternPage({ color = 'lilac', ...props }) {
+  return (
+    <Art viewBox="0 0 112 120" {...props}>
+      <path
+        d="M14 8h56l20 20v78c0 4-2 6-6 6H14c-4 0-6-2-6-6V14c0-4 2-6 6-6Z"
+        fill={yarn('cream')}
+      />
+      <path d="M70 8v14c0 4 2 6 6 6h14Z" fill={yarn('yellow')} />
+      <path d="M20 26h34M20 40h26" strokeWidth="1.9" opacity=".6" />
+      <path
+        d="M20 58l5 5 5-5M36 58l5 5 5-5M20 74l5 5 5-5M36 74l5 5 5-5M52 74l5 5 5-5M20 90l5 5 5-5M36 90l5 5 5-5"
+        strokeWidth="1.9"
+        opacity=".45"
+      />
+      <HookShape color={color} transform="translate(82 24) rotate(24) scale(.86)" />
+    </Art>
+  );
+}
+
+/** An open sketchbook with a ball of yarn on it: where a first design starts. */
+export function Sketchbook({ color = 'pink', ...props }) {
+  return (
+    <Art viewBox="0 0 196 128" {...props}>
+      <path d="M8 28h176v88H8Z" fill={yarn('orange')} />
+      <path d="M96 30C76 16 40 16 16 22v84c26-6 60-4 80 6Z" fill={yarn('cream')} />
+      <path d="M96 30c20-14 56-14 80-8v84c-26-6-60-4-80 6Z" fill={yarn('cream')} />
+      <path d="M96 34v74" strokeWidth="1.9" opacity=".55" />
+      {/* a flower being drawn */}
+      <g strokeWidth="2" opacity=".75">
+        <circle cx="54" cy="54" r="6" />
+        <path d="M54 48c-8-14 8-14 0 0M60 54c14-8 14 8 0 0M54 60c8 14-8 14 0 0M48 54c-14 8-14-8 0 0" />
+        <path d="M54 70v20M54 84c-8 0-10-5-10-8M54 88c8 0 10-5 10-8" />
+      </g>
+      <path d="M112 40h40M112 52h28" strokeWidth="1.9" strokeDasharray="5 5" opacity=".6" />
+      <BallShape color={color} tail transform="translate(112 56) scale(.95)" />
+      <HookShape color="blue" transform="translate(92 34) rotate(-28) scale(.7)" />
+    </Art>
+  );
+}
+
+/** A stitched rosette with a tick, sewn on designs the library accepted. */
+export function ApprovedBadge({ color = 'mint', ...props }) {
+  return (
+    <Art viewBox="0 0 72 84" {...props}>
+      <path d="M24 50l-8 28 11-5 7 8 5-26M48 50l8 28-11-5-7 8-5-26" fill={yarn('pink')} />
+      <path
+        d="M36 4c5 0 6 5 11 6s9-1 12 3-1 8 1 12 6 6 5 11-6 6-7 11 1 9-3 12-8-1-12 1-6 6-11 5-6-6-11-7-9 1-12-3 1-8-1-12-6-6-5-11 6-6 7-11-1-9 3-12 8 1 12-1 6-4 11-4Z"
+        fill={yarn(color)}
+      />
+      <circle
+        cx="36"
+        cy="34"
+        r="19"
+        fill={yarn('cream')}
+        strokeWidth="1.7"
+        strokeDasharray="4 3.5"
+      />
+      <path d="M27 35l6.5 7L46 27" strokeWidth="4" />
+    </Art>
+  );
+}
+
 /** A cat asleep on a big ball of yarn: nothing new to do. */
 export function SleepingCat({ color = 'pink', ...props }) {
   return (
