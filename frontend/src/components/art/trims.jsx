@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { cn } from '@/utils/cn.js';
+import { yarn } from './yarnColors.js';
 
 /** A repeating strip as wide as its container. */
 function Strip({ width, height, className, children }) {
@@ -34,6 +35,32 @@ export function ScallopEdge({ flip = false, className = 'text-surface' }) {
       <path d="M0 0h24c0 16-24 16-24 0Z" fill="currentColor" />
       <circle cx="12" cy="6" r="1.6" fill="var(--stitch)" />
     </Strip>
+  );
+}
+
+const STRIPES = 13;
+
+/** A shop's striped awning, as wide as its container. It stretches, so every stripe is whole. */
+export function Awning({ color = 'pink', className = 'h-9' }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox={`0 0 ${STRIPES * 24} 36`}
+      preserveAspectRatio="none"
+      stroke="var(--art-line)"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+      className={cn('block w-full', className)}
+    >
+      {Array.from({ length: STRIPES }, (_, i) => (
+        <path
+          key={i}
+          d={`M${i * 24} -2v26c0 13 24 13 24 0v-26Z`}
+          fill={yarn(i % 2 ? 'cream' : color)}
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
+    </svg>
   );
 }
 

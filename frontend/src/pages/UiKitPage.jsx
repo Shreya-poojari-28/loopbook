@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import {
   ChainDivider,
+  Awning,
   CrochetHook,
+  EmptyBasket,
   GrannySquare,
   Letter,
   Mascot,
@@ -14,6 +16,7 @@ import {
   YarnAvatar,
   YarnBall,
   YarnBasket,
+  YarnShelf,
   YarnLabel,
 } from '@/components/art/index.js';
 import {
@@ -59,6 +62,9 @@ const SWATCHES = [
 const DRAWINGS = [
   ['Mascot', <Mascot className="h-32" />],
   ['YarnBasket', <YarnBasket className="h-32" />],
+  ['EmptyBasket', <EmptyBasket className="h-16" />],
+  ['YarnShelf', <YarnShelf className="h-32" />],
+  ['Awning', <Awning className="h-9 w-56" />],
   ['GrannySquare', <GrannySquare className="h-20" />],
   ['Letter', <Letter className="h-16" />],
   ['Parcel', <Parcel className="h-20" />],

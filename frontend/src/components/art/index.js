@@ -1,5 +1,6 @@
 export {
   CrochetHook,
+  EmptyBasket,
   GrannySquare,
   Letter,
   Mascot,
@@ -9,7 +10,8 @@ export {
   StitchMarker,
   YarnBall,
   YarnBasket,
+  YarnShelf,
 } from './drawings.jsx';
-export { ChainDivider, ScallopEdge, YarnLabel } from './trims.jsx';
+export { Awning, ChainDivider, ScallopEdge, YarnLabel } from './trims.jsx';
 export { YarnAvatar } from './YarnAvatar.jsx';
 export { YARN_COLORS } from './yarnColors.js';

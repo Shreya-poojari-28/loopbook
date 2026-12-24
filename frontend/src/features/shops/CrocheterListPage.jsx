@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { Button, LoadError, LoadingShape, Skeleton } from '@/components/ui/index.js';
+import { EmptyBasket, Mascot, ScallopEdge, YarnShelf } from '@/components/art/index.js';
+import { Button, LoadError, LoadingShape } from '@/components/ui/index.js';
 import { Pagination } from '@/features/designs/Pagination.jsx';
-import { ShopCard } from './ShopCard.jsx';
+import { ShopCard, ShopCardSkeleton } from './ShopCard.jsx';
 import { useListShopsQuery } from './shopsApi.js';
 
 const GRID = 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))] gap-[18px]';
@@ -12,16 +13,34 @@ function ListSkeleton() {
   return (
     <LoadingShape label="Loading crocheters" className={GRID}>
       {Array.from({ length: 6 }, (_, i) => (
-        <div key={i} className="overflow-hidden rounded-card border border-line bg-surface">
-          <Skeleton className="h-32 w-full rounded-none" />
-          <div className="grid gap-2 p-4">
-            <Skeleton className="h-5 w-2/3" />
-            <Skeleton className="h-4 w-1/3" />
-            <Skeleton className="h-4 w-full" />
-          </div>
-        </div>
+        <ShopCardSkeleton key={i} />
       ))}
     </LoadingShape>
+  );
+}
+
+/** The bunny with nothing in the basket yet, and somewhere else to go. */
+function NoShops({ pastTheEnd }) {
+  return (
+    <div className="grid justify-items-center gap-4 rounded-card border border-line bg-surface px-4 py-10 text-center">
+      <div className="flex items-end">
+        <Mascot className="h-36" />
+        <EmptyBasket className="-ml-2 h-14" />
+      </div>
+      <div className="grid gap-1">
+        <h2 className="text-[1.25rem]">
+          {pastTheEnd ? 'There are no more crocheters.' : 'No crocheters are taking orders yet.'}
+        </h2>
+        <p className="max-w-[42ch] text-muted">
+          {pastTheEnd
+            ? 'You’ve reached the end of the list.'
+            : 'The shops are still winding their yarn. Look through the designs while you wait.'}
+        </p>
+      </div>
+      <Button as={Link} to={pastTheEnd ? '/crocheters' : '/designs'} variant="primary">
+        {pastTheEnd ? 'Back to the first page' : 'Browse designs'}
+      </Button>
+    </div>
   );
 }
 
@@ -50,17 +69,26 @@ export default function CrocheterListPage() {
         name="description"
         content="Find a crocheter to make your order. See their designs, prices and city."
       />
-      <header className="mb-6">
-        <h1 className="text-[clamp(1.7rem,3.6vw,2.5rem)]">Choose a crocheter</h1>
-        <p className="mt-2 max-w-[56ch] text-muted">
-          Open a shop to see what they make and their prices, then send them a request. Already know
-          the design you want?{' '}
-          <Link to="/designs" className="text-accent underline">
-            Browse all designs
-          </Link>{' '}
-          and see who makes it.
-        </p>
-      </header>
+      <div className="mb-7">
+        <header className="grid items-center gap-x-8 gap-y-5 rounded-t-panel bg-butter bg-stitches px-5 pt-7 pb-5 sm:px-10 md:grid-cols-[1.2fr_1fr]">
+          <div>
+            <h1>Choose a crocheter</h1>
+            <p className="mt-2 max-w-[52ch]">
+              Open a shop to see what they make and their prices, then send them a request. Already
+              know the design you want?{' '}
+              <Link to="/designs" className="text-accent underline">
+                Browse all designs
+              </Link>{' '}
+              and see who makes it.
+            </p>
+          </div>
+          {/* Only the top shelf on phones, so the shops start sooner. */}
+          <div className="mx-auto aspect-[300/80] w-full max-w-64 overflow-hidden md:aspect-auto md:max-w-80">
+            <YarnShelf className="w-full" />
+          </div>
+        </header>
+        <ScallopEdge className="text-butter" />
+      </div>
 
       <div ref={resultsRef} className="scroll-mt-28">
         {isError ? (
@@ -68,14 +96,7 @@ export default function CrocheterListPage() {
         ) : isLoading ? (
           <ListSkeleton />
         ) : shops.length === 0 ? (
-          <div className="grid justify-items-center gap-3 rounded-card border border-dashed border-line px-4 py-12 text-center">
-            <p className="font-medium">
-              {page > 1 ? 'There are no more crocheters.' : 'No crocheters are taking orders yet.'}
-            </p>
-            <Button as={Link} to={page > 1 ? '/crocheters' : '/designs'}>
-              {page > 1 ? 'Back to the first page' : 'Browse designs'}
-            </Button>
-          </div>
+          <NoShops pastTheEnd={page > 1} />
         ) : (
           <ul
             aria-label="Crocheters"
