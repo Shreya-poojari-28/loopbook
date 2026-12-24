@@ -19,6 +19,8 @@
     "cleanup-refs": "node src/scripts/cleanup-refs.js",
     "cleanup-uploads": "node src/scripts/cleanup-uploads.js",
     "seed": "node src/scripts/seed.js",
+    "add-tutorials": "node src/scripts/add-tutorials.js",
+    "cover-photos": "node src/scripts/cover-photos.js",
     "test": "node --test --test-concurrency=1 \"tests/**/*.test.js\""
   },
   "dependencies": {
