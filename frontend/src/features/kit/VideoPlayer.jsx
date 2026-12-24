@@ -25,7 +25,7 @@ export function VideoPlayer({ video, title, credit, sync }) {
       <h2 id="video" className="sr-only">
         Video tutorial
       </h2>
-      <div className="aspect-video overflow-hidden rounded-card bg-[#141118]">
+      <div className="aspect-video overflow-hidden rounded-panel border-4 border-surface bg-[#141118]">
         <iframe
           // Only changes when the player API couldn't load and the video restarts elsewhere.
           key={src}
@@ -61,7 +61,7 @@ export function VideoPlayer({ video, title, credit, sync }) {
                   aria-current={current === i ? 'true' : undefined}
                   onClick={() => seek(c.seconds)}
                   className={cn(
-                    'flex w-full gap-3 rounded-md px-2 py-1.5 text-left text-[14.5px] hover:bg-sunk',
+                    'flex w-full gap-3 rounded-md px-2 py-2.5 text-left text-[15px] hover:bg-sunk',
                     current === i && 'bg-sunk font-semibold',
                   )}
                 >

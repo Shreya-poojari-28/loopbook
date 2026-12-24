@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { AllDone } from './AllDone.jsx';
 import { RowToggle, TrackerBar } from './RowTracker.jsx';
 import { StitchText } from './StitchText.jsx';
 import { glossaryFor, loadTermsPreference, saveTermsPreference } from './terms.js';
@@ -9,11 +10,11 @@ import { formatTime } from '@/utils/time.js';
 /** US / UK switch. The pattern is converted in the browser; the stored pattern never changes. */
 function TermsToggle({ written, shown, onChange }) {
   return (
-    <div className="grid justify-items-end gap-1">
+    <div className="grid gap-1 sm:justify-items-end">
       <div
         role="group"
         aria-label="Crochet terms"
-        className="flex rounded-full border border-line bg-sunk p-0.5 text-[13px] font-semibold"
+        className="flex w-fit rounded-full border border-line bg-sunk p-0.5 text-[13px] font-semibold"
       >
         {['US', 'UK'].map((t) => (
           <button
@@ -40,9 +41,9 @@ function Section({ section, index, tracker, terms, video, playing }) {
   const count = tracker?.summary.sections[index];
   return (
     <section aria-labelledby={headingId} className="grid gap-1.5">
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex items-baseline justify-between gap-3 border-b-2 border-dashed border-stitch pb-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 id={headingId} className="text-[1rem]">
+          <h3 id={headingId} className="text-[1.15rem]">
             {section.title}
           </h3>
           {seconds != null && (
@@ -53,7 +54,7 @@ function Section({ section, index, tracker, terms, video, playing }) {
                 video.seek(seconds);
               }}
               aria-label={`Play the video from ${formatTime(seconds)} (${section.title})`}
-              className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5 font-mono text-[12px] text-accent hover:border-field-line"
+              className="inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-1 font-mono text-[13px] text-accent hover:border-field-line"
             >
               <span aria-hidden="true">▶</span> {formatTime(seconds)}
             </button>
@@ -130,10 +131,10 @@ export function PatternView({ pattern, terminology, tracker, video }) {
   return (
     <section
       aria-labelledby="pattern"
-      className="grid gap-5 rounded-card border border-line bg-surface p-4 sm:p-5"
+      className="stitched grid grid-cols-1 gap-6 rounded-panel border border-stitch bg-surface p-4 pt-5 sm:p-7"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="pattern" className="text-[1.15rem]">
+        <h2 id="pattern" className="text-[1.35rem]">
           Written pattern
         </h2>
         {rows > 0 && <TermsToggle written={written} shown={shown} onChange={choose} />}
@@ -157,20 +158,25 @@ export function PatternView({ pattern, terminology, tracker, video }) {
               playing={playing === i}
             />
           ))}
-          <p className="text-[12.5px] text-muted">
-            Tap a row to tick it off. Tap or point at an underlined stitch to see what it means.
-            Numbers in brackets are the stitch count at the end of the row.
-          </p>
+          <div>
+            <AllDone
+              show={tracker.summary.total > 0 && tracker.summary.done === tracker.summary.total}
+            />
+            <p className="text-[13.5px] text-muted">
+              Tap a row to clip a stitch marker on it. Tap or point at an underlined stitch to see
+              what it means. Numbers in brackets are the stitch count at the end of the row.
+            </p>
+          </div>
         </>
       )}
 
       {glossary.length > 0 && (
         <section aria-labelledby="abbreviations" className="grid gap-2">
-          <h3 id="abbreviations" className="text-[1rem]">
+          <h3 id="abbreviations" className="text-[1.15rem]">
             Abbreviations{' '}
             <span className="text-[13px] font-normal text-muted">({shown} terms)</span>
           </h3>
-          <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-[14px]">
+          <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1.5 text-[15.5px]">
             {glossary.map((a) => (
               <div key={a.code} className="contents">
                 <dt className="font-mono font-semibold">{a.code}</dt>
@@ -183,10 +189,10 @@ export function PatternView({ pattern, terminology, tracker, video }) {
 
       {pattern?.notes && (
         <section aria-labelledby="notes" className="grid gap-1.5">
-          <h3 id="notes" className="text-[1rem]">
+          <h3 id="notes" className="text-[1.15rem]">
             Notes
           </h3>
-          <p className="text-[14.5px] whitespace-pre-line">
+          <p className="text-[16px] whitespace-pre-line">
             <StitchText text={pattern.notes} {...terms} />
           </p>
         </section>

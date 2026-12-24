@@ -1,7 +1,15 @@
 import { Link, useParams, useSearchParams } from 'react-router';
+import {
+  PatternPage,
+  ScallopEdge,
+  SewingButton,
+  StitchMarker,
+  YarnAndHook,
+} from '@/components/art/index.js';
 import { Alert, Button, Chip, Spinner } from '@/components/ui/index.js';
 import { DIFFICULTY } from '@/components/ui/chipLabels.js';
 import { Facts, Materials } from '@/features/designs/DesignFacts.jsx';
+import { Difficulty } from '@/features/designs/Difficulty.jsx';
 import { useGetMakeKitQuery } from '@/features/designs/designsApi.js';
 import NotFoundPage from '@/pages/NotFoundPage.jsx';
 import { PatternView } from './PatternView.jsx';
@@ -70,39 +78,72 @@ export default function MakeKitPage() {
   return <Kit kit={kit} requestId={/^[a-f0-9]{24}$/.test(requestId ?? '') ? requestId : null} />;
 }
 
+/** Everything to put on the table first: hook, yarn and materials, in a wooden tray. */
+function ToolTray({ kit }) {
+  return (
+    <section
+      aria-labelledby="tools"
+      className="grid gap-3 rounded-panel border border-stitch bg-peach p-3 sm:p-4"
+    >
+      <div className="flex items-end justify-between gap-3 px-1">
+        <h2 id="tools" className="self-center text-[1.15rem]">
+          Tool tray
+        </h2>
+        <div aria-hidden="true" className="flex items-end gap-2">
+          <SewingButton className="h-7" />
+          <StitchMarker className="h-10" />
+          <YarnAndHook className="h-14" />
+        </div>
+      </div>
+      <div className="grid gap-5 rounded-card border border-stitch bg-surface p-4">
+        <Facts design={kit} />
+        <Materials items={kit.materials} headingId="kit-materials" />
+      </div>
+    </section>
+  );
+}
+
 function Kit({ kit, requestId }) {
   const tracker = useRowTracker({ kit, requestId });
   const sync = useVideoSync();
-  const level = DIFFICULTY[kit.difficulty];
 
   return (
     <>
       <title>{`Make kit: ${kit.title} · Loopbook`}</title>
       <meta name="robots" content="noindex" />
       <BackLink slug={kit.slug} />
-      <header className="mb-6 grid gap-2">
-        <p className="text-xs font-semibold tracking-[.08em] text-muted uppercase">Make kit</p>
-        <h1 className="text-[clamp(1.6rem,3.4vw,2.3rem)]">{kit.title}</h1>
-        <div className="flex flex-wrap gap-2">
-          {kit.original && <Chip tone="info">Original by {kit.original.name}</Chip>}
-          {level && <Chip tone={level.tone}>{level.label}</Chip>}
-          {kit.patternPrivate && <Chip>Private pattern</Chip>}
-        </div>
-      </header>
+      <div className="mb-6">
+        <header className="flex items-center justify-between gap-4 rounded-t-panel bg-butter bg-stitches px-4 pt-5 pb-4 sm:px-7 sm:pt-6">
+          <div className="grid min-w-0 gap-2">
+            <p className="text-xs font-semibold tracking-[.08em] text-muted uppercase">
+              Pattern booklet
+            </p>
+            <h1 className="text-[clamp(1.6rem,3.4vw,2.3rem)] wrap-anywhere">{kit.title}</h1>
+            <div className="flex flex-wrap items-center gap-2 text-[14px]">
+              {DIFFICULTY[kit.difficulty] && (
+                <span className="rounded-full border border-stitch bg-surface px-3 py-0.5">
+                  <Difficulty level={kit.difficulty} />
+                </span>
+              )}
+              {kit.original && <Chip tone="info">Original by {kit.original.name}</Chip>}
+              {kit.patternPrivate && <Chip>Private pattern</Chip>}
+            </div>
+          </div>
+          <PatternPage className="h-20 shrink-0 sm:h-28" />
+        </header>
+        <ScallopEdge className="text-butter" />
+      </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <div className="grid gap-6">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <div className="grid min-w-0 grid-cols-1 gap-6">
           {kit.video ? (
             <VideoPlayer video={kit.video} title={kit.title} credit={kit.credit} sync={sync} />
           ) : (
-            <p className="rounded-card border border-dashed border-line px-4 py-6 text-center text-muted">
+            <p className="rounded-card border-2 border-dashed border-stitch px-4 py-6 text-center text-muted">
               This design has no video tutorial. The written pattern has everything you need.
             </p>
           )}
-          <div className="grid gap-4 rounded-card border border-line bg-surface p-4 sm:p-5">
-            <Materials items={kit.materials} headingId="kit-materials" />
-            <Facts design={kit} />
-          </div>
+          <ToolTray kit={kit} />
         </div>
         <PatternView
           pattern={kit.pattern}

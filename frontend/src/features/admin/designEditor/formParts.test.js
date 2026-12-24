@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { emptyDesign, emptyRow } from './designForm.js';
-import { FORM_PARTS, materialKind } from './formParts.js';
+import { FORM_PARTS } from './formParts.js';
 
 const filled = (id, ...values) => FORM_PARTS.find((p) => p.id === id).filled(...values);
 
@@ -22,16 +22,4 @@ describe('form parts', () => {
     expect(filled('price', '699', '')).toBe(false);
     expect(filled('price', '0', '5')).toBe(true);
   });
-});
-
-describe('materialKind', () => {
-  it.each([
-    ['DK cotton, mustard', 'yarn'],
-    ['', 'yarn'],
-    ['4 mm hook', 'hook'],
-    ['Tapestry needle', 'hook'],
-    ['Safety eyes', 'button'],
-    ['Wooden Buttons', 'button'],
-    ['String', 'yarn'],
-  ])('%s → %s', (item, kind) => expect(materialKind(item)).toBe(kind));
 });

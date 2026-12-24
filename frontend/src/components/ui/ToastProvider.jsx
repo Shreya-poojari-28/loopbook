@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PomPoms } from '@/components/art/index.js';
-import { yarn } from '@/components/art/yarnColors.js';
+import { YarnBurst } from '@/components/art/YarnBurst.jsx';
 import { cn } from '@/utils/cn.js';
 import { ToastContext } from './ToastContext.js';
 
@@ -14,27 +14,10 @@ const TONES = {
   error: 'bg-bad text-white dark:text-bg',
 };
 
-/** Bits of yarn that fly out once behind a celebration, [x, y, colour]. */
-const BITS = [
-  [-120, -46, 'pink'],
-  [-84, -78, 'yellow'],
-  [-40, -58, 'mint'],
-  [-8, -92, 'lilac'],
-  [36, -62, 'orange'],
-  [78, -84, 'blue'],
-  [118, -44, 'pink'],
-];
-
 function Celebration() {
   return (
     <span aria-hidden="true" className="relative -my-1 -ml-2 shrink-0">
-      {BITS.map(([x, y, color]) => (
-        <span
-          key={`${x}${color}`}
-          style={{ '--x': `${x}px`, '--y': `${y}px`, backgroundColor: yarn(color) }}
-          className="absolute top-1/2 left-1/2 size-2.5 animate-burst rounded-full border border-art-line opacity-0 motion-reduce:hidden"
-        />
-      ))}
+      <YarnBurst />
       <PomPoms className="relative h-9" />
     </span>
   );

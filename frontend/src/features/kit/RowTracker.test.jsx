@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { jsonResponse, renderApp } from '@/test/renderApp.jsx';
+import { expectNoA11yViolations } from '@/test/axe.js';
 import { STORAGE_KEY } from './trackerSlice.js';
 
 const REQUEST = 'aaaaaaaaaaaaaaaaaaaaaaaa';
@@ -160,6 +161,20 @@ describe('row tracker', () => {
       await screen.findByText('This order is closed, so new ticks are only kept on this device.'),
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+  });
+
+  it('celebrates once every row is ticked', async () => {
+    const user = userEvent.setup();
+    await openKit('/designs/little-bee/kit');
+    await user.click(row('R1 6 sc in magic ring'));
+    await user.click(row('R2 inc x6'));
+    expect(screen.queryByText('You finished every row!')).not.toBeInTheDocument();
+    await user.click(row('R1 ch 4'));
+    expect(screen.getByText('You finished every row!')).toBeInTheDocument();
+    expect(bar()).toHaveAttribute('aria-valuetext', '3 of 3 rows done');
+    await expectNoA11yViolations();
+    await user.click(row('R1 ch 4'));
+    expect(screen.queryByText('You finished every row!')).not.toBeInTheDocument();
   });
 
   it('starts over after confirming', async () => {

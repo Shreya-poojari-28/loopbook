@@ -15,6 +15,7 @@ import {
   useToast,
 } from '@/components/ui/index.js';
 import { useListCategoriesQuery } from '@/features/designs/designsApi.js';
+import { materialKind } from '@/features/designs/materialKind.js';
 import {
   isShared,
   originalFormSchema,
@@ -42,7 +43,7 @@ import {
 import { ShareChoice } from '@/features/originals/ShareChoice.jsx';
 import { DifficultyPicker } from './DifficultyPicker.jsx';
 import { Panel } from './EditorParts.jsx';
-import { FORM_PARTS, materialKind } from './formParts.js';
+import { FORM_PARTS } from './formParts.js';
 import { ListEditor } from './ListEditor.jsx';
 import { PartsStrand } from './PartsStrand.jsx';
 import { PatternEditor } from './PatternEditor.jsx';

@@ -1,4 +1,5 @@
 import { FactIcon, YARN_COLORS, YarnBall } from '@/components/art/index.js';
+import { materialKind } from './materialKind.js';
 
 /** Design facts shared by the design page and the make kit. */
 
@@ -30,6 +31,20 @@ export function Facts({ design }) {
   );
 }
 
+/** Yarn in its own colour each time, or a hook or button for what isn't yarn. */
+function MaterialIcon({ item, index }) {
+  const kind = materialKind(item);
+  return (
+    <span className="mt-0.5 grid w-6 shrink-0 place-items-center">
+      {kind === 'yarn' ? (
+        <YarnBall color={YARN_COLORS[index % YARN_COLORS.length]} className="h-4.5" />
+      ) : (
+        <FactIcon kind={kind} className="size-5" />
+      )}
+    </span>
+  );
+}
+
 /** Materials list with quantities. `headingId` must be unique on the page. */
 export function Materials({ items, headingId = 'materials', title = 'Materials' }) {
   if (!items?.length) return null;
@@ -44,7 +59,7 @@ export function Materials({ items, headingId = 'materials', title = 'Materials' 
             key={m.item}
             className="flex items-start gap-2.5 border-b-[1.5px] border-dashed border-stitch py-2 last:border-b-0"
           >
-            <YarnBall color={YARN_COLORS[i % YARN_COLORS.length]} className="mt-0.5 h-4.5" />
+            <MaterialIcon item={m.item} index={i} />
             <span className="min-w-0 flex-1 wrap-anywhere">{m.item}</span>
             {m.quantity && <span className="max-w-[45%] text-right text-muted">{m.quantity}</span>}
           </li>
