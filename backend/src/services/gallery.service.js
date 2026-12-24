@@ -88,7 +88,8 @@ export async function listDesigns({ q, category, difficulty, tag, maxHours, sort
 
 /**
  * GET /designs/:slug. The design page: everything but the video and pattern
- * (those are the make kit), plus a short preview of what the kit holds.
+ * (those are the make kit), plus a short preview of what the kit holds and, for library
+ * designs that have one, the part of the video that shows the finished item.
  * Drafts and hidden designs are shown only to admins and the owner; for everyone
  * else they look exactly like a missing design.
  */
@@ -114,9 +115,11 @@ export async function getDesignPage(slug, viewer) {
 
   const { _id, pattern, video, owner, category, review, ...rest } = design;
   const sections = pattern?.sections ?? [];
+  const clip = !owner && video?.clip; // an original's video stays in its make kit
   return {
     id: String(_id),
     ...rest,
+    clip: clip ? { youtubeId: video.youtubeId, start: clip.start, end: clip.end } : null,
     category: categoryOut(category),
     original: ownerOut(owner),
     ...(isOwner || isAdmin ? { review } : {}),

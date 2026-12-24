@@ -9,6 +9,7 @@ import NotFoundPage from '@/pages/NotFoundPage.jsx';
 import { DesignActions } from './DesignActions.jsx';
 import { Facts, Materials } from './DesignFacts.jsx';
 import { useGetDesignQuery } from './designsApi.js';
+import { FinishedClip } from './FinishedClip.jsx';
 import { ImageCarousel } from './ImageCarousel.jsx';
 
 /** What the make kit holds, for people who can open it. */
@@ -112,7 +113,12 @@ export default function DesignPage() {
       <meta name="description" content={design.description?.slice(0, 160)} />
       <BackLink shop={shop} />
       <article className="grid items-start gap-8 md:grid-cols-[minmax(0,520px)_1fr]">
-        <ImageCarousel images={design.images ?? []} title={design.title} />
+        <div className="grid min-w-0 gap-5">
+          <ImageCarousel images={design.images ?? []} title={design.title} />
+          {design.clip && (
+            <FinishedClip clip={design.clip} title={design.title} credit={design.credit} />
+          )}
+        </div>
 
         <div className="grid gap-5">
           <header className="grid gap-2.5">

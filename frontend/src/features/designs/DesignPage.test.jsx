@@ -79,6 +79,31 @@ describe('design page', () => {
     await expectNoA11yViolations();
   });
 
+  it('plays the finished item from the creator’s video, with credit', async () => {
+    design = {
+      ...BEE,
+      clip: { youtubeId: 'dQw4w9WgXcQ', start: 120, end: 132 },
+      credit: { name: 'Hooked Studio', url: 'https://www.youtube.com/@hooked' },
+    };
+    const { container } = renderApp('/designs/little-bee');
+    const section = await screen.findByRole('region', { name: 'See it finished' });
+    expect(within(section).getByTitle('Finished Little Bee, from the video')).toHaveAttribute(
+      'src',
+      expect.stringContaining('/embed/dQw4w9WgXcQ?rel=0&modestbranding=1&start=120&end=132'),
+    );
+    expect(within(section).getByRole('link', { name: 'Hooked Studio' })).toHaveAttribute(
+      'href',
+      'https://www.youtube.com/@hooked',
+    );
+    await expectNoA11yViolations(container);
+  });
+
+  it('shows no player when there is no clip', async () => {
+    renderApp('/designs/little-bee');
+    await screen.findByRole('heading', { level: 1, name: 'Little Bee' });
+    expect(screen.queryByRole('region', { name: 'See it finished' })).not.toBeInTheDocument();
+  });
+
   it('tells guests how to order and hides the make kit', async () => {
     renderApp('/designs/little-bee');
     expect(await screen.findByRole('region', { name: 'Who can make this' })).toBeInTheDocument();

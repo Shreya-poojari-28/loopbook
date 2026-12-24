@@ -147,6 +147,10 @@ export async function updateDesign(id, body) {
 export async function applyDesignUpdate(design, body) {
   const fields = toDesignFields(body);
   if (fields.category) await assertCategoryExists(fields.category);
+  // The editor doesn't send the clip: keep it while the video stays the same.
+  if (fields.video && fields.video.youtubeId === design.video?.youtubeId && design.video.clip) {
+    fields.video.clip = design.video.clip;
+  }
 
   const oldImageIds = design.images.map((img) => img.publicId);
   if (fields.images) await verifyUploadedImages(fields.images, new Set(oldImageIds));

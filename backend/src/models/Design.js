@@ -128,6 +128,14 @@ const designSchema = new mongoose.Schema(
           default: [],
           validate: maxItems(LIMITS.chapters, 'chapters'),
         },
+        // Seconds in the video that show the finished item: played on the public design page.
+        clip: {
+          type: sub({
+            start: { type: Number, required: true, min: 0 },
+            end: { type: Number, required: true, min: 1 },
+          }),
+          default: undefined,
+        },
       }),
       default: undefined,
     },
