@@ -1,19 +1,28 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { YarnAvatar } from '@/components/art/index.js';
+import { yarn, yarnFor } from '@/components/art/yarnColors.js';
 import { Button, LoadError, LoadingShape, Skeleton } from '@/components/ui/index.js';
 import { formatRupees } from '@/utils/money.js';
 import { useListDesignShopsQuery } from './shopsApi.js';
 
 const FIRST = 5;
 
+/** A crocheter as the paper label on a ball of yarn, with a band in their own colour. */
 function Maker({ shop, design }) {
   const days = shop.deliveryDays;
   return (
     <Link
       to={`/designs/${design.slug}?shop=${encodeURIComponent(shop.handle)}`}
-      className="flex items-center justify-between gap-3 rounded-md border border-line bg-surface px-3.5 py-3 text-ink no-underline hover:border-accent focus-visible:border-accent"
+      className="flex items-center gap-2.5 overflow-hidden rounded-l-2xl rounded-r-md border border-stitch bg-surface pr-3.5 text-ink no-underline transition hover:border-accent hover:shadow-lift focus-visible:border-accent motion-safe:hover:-translate-y-0.5"
     >
-      <span className="grid min-w-0">
+      <span
+        aria-hidden="true"
+        className="w-3 shrink-0 self-stretch border-r-2 border-dashed border-white/80"
+        style={{ backgroundColor: yarn(yarnFor(shop.handle)) }}
+      />
+      <YarnAvatar name={shop.displayName} seed={shop.handle} className="size-10" />
+      <span className="grid min-w-0 flex-1 py-3">
         <span className="font-medium break-words">{shop.displayName}</span>
         <span className="text-[13px] text-muted">
           {shop.city && `${shop.city} · `}ready in about {days} {days === 1 ? 'day' : 'days'}
@@ -52,9 +61,9 @@ export function WhoCanMake({ design }) {
   return (
     <section
       aria-labelledby="makers"
-      className="grid gap-3 rounded-card border border-line bg-sunk p-4"
+      className="grid gap-3 rounded-card border border-line bg-blush p-4"
     >
-      <h2 id="makers" className="text-[1.05rem]">
+      <h2 id="makers" tabIndex={-1} className="scroll-mt-32 text-[1.05rem]">
         Who can make this
       </h2>
       {isError ? (

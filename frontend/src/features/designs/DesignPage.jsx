@@ -1,14 +1,17 @@
 import { Link, useLocation, useParams, useSearchParams } from 'react-router';
-import { Alert, Button, Chip, LoadError, LoadingShape, Skeleton } from '@/components/ui/index.js';
-import { DESIGN_STATUS, DIFFICULTY } from '@/components/ui/chipLabels.js';
+import { YarnBall, YarnLabel } from '@/components/art/index.js';
+import { Button, Chip, LoadError, LoadingShape, Skeleton } from '@/components/ui/index.js';
+import { DESIGN_STATUS } from '@/components/ui/chipLabels.js';
 import { useAuth } from '@/features/auth/useAuth.js';
 import { FavouriteButton } from '@/features/favourites/FavouriteButton.jsx';
 import { ShopOffer } from '@/features/requests/ShopOffer.jsx';
-import { useGetShopQuery } from '@/features/shops/shopsApi.js';
+import { useGetShopQuery, useListDesignShopsQuery } from '@/features/shops/shopsApi.js';
 import NotFoundPage from '@/pages/NotFoundPage.jsx';
+import { formatRupees } from '@/utils/money.js';
 import { DesignActions } from './DesignActions.jsx';
 import { Facts, Materials } from './DesignFacts.jsx';
 import { useGetDesignQuery } from './designsApi.js';
+import { Difficulty } from './Difficulty.jsx';
 import { FinishedClip } from './FinishedClip.jsx';
 import { ImageCarousel } from './ImageCarousel.jsx';
 
@@ -23,13 +26,19 @@ function KitPreview({ kit }) {
   ].filter(Boolean);
   if (!parts.length) return null;
   return (
-    <section aria-labelledby="kit" className="grid gap-2 rounded-card border border-line p-4">
+    <section
+      aria-labelledby="kit"
+      className="stitched grid gap-2 rounded-card border border-line bg-surface p-5"
+    >
       <h2 id="kit" className="text-[1.05rem]">
         In the make kit
       </h2>
-      <ul className="grid list-disc gap-1 pl-5 text-[14.5px] text-muted">
+      <ul className="grid gap-1.5 text-[14.5px] text-muted">
         {parts.map((p) => (
-          <li key={p}>{p}</li>
+          <li key={p} className="flex items-start gap-2.5">
+            <YarnBall color="mint" className="mt-0.5 h-4.5" />
+            {p}
+          </li>
         ))}
       </ul>
     </section>
@@ -41,7 +50,7 @@ function BackLink({ shop }) {
   // Opened from a crocheter's shop: go back there, not to the library.
   if (shop) {
     return (
-      <Button as={Link} to={`/c/${encodeURIComponent(shop.handle)}`} size="sm" className="mb-5">
+      <Button as={Link} to={`/c/${encodeURIComponent(shop.handle)}`} size="sm">
         ← {shop.displayName}
       </Button>
     );
@@ -49,21 +58,47 @@ function BackLink({ shop }) {
   // Cards pass the library's filters along, so going back keeps them.
   const search = typeof state?.librarySearch === 'string' ? state.librarySearch : '';
   return (
-    <Button as={Link} to={`/designs${search}`} size="sm" className="mb-5">
+    <Button as={Link} to={`/designs${search}`} size="sm">
       ← Design library
     </Button>
   );
 }
 
-/** /designs/:slug */
+/** On a phone the photos push the price down, so this shows it at the top and jumps there. */
+function PriceLink({ design, offer }) {
+  const { data: shops } = useListDesignShopsQuery(design.slug, { skip: Boolean(offer) });
+  const price = offer ? offer.price : shops?.[0]?.price; // cheapest first
+  if (price == null) return null;
+  const target = offer ? 'shop-offer' : 'makers';
+  // Not a real visit to #…: that would lose the library's filters for the back link.
+  const jump = (e) => {
+    const heading = document.getElementById(target);
+    if (!heading) return;
+    e.preventDefault();
+    heading.scrollIntoView?.();
+    heading.focus({ preventScroll: true });
+  };
+  return (
+    <a href={`#${target}`} onClick={jump} className="no-underline md:hidden">
+      <YarnLabel>
+        <span>{offer ? formatRupees(price) : `From ${formatRupees(price)}`}</span>
+        <span className="font-sans text-[13px]">
+          {offer && 'Request '}
+          <span aria-hidden="true">↓</span>
+        </span>
+      </YarnLabel>
+    </a>
+  );
+}
+
 /** The design page's shape while it loads: photo on the left, details on the right. */
 function DesignPageSkeleton() {
   return (
     <LoadingShape
       label="Loading the design"
-      className="grid items-start gap-8 md:grid-cols-[minmax(0,520px)_1fr]"
+      className="grid items-start gap-8 md:grid-cols-[minmax(0,12fr)_minmax(0,13fr)]"
     >
-      <Skeleton className="aspect-[4/3] w-full rounded-card" />
+      <Skeleton className="aspect-square w-full rounded-card" />
       <div className="grid gap-4">
         <Skeleton className="h-3 w-24" />
         <Skeleton className="h-8 w-3/4" />
@@ -80,6 +115,7 @@ function DesignPageSkeleton() {
   );
 }
 
+/** /designs/:slug */
 export default function DesignPage() {
   const { slug } = useParams();
   const { user } = useAuth();
@@ -97,13 +133,14 @@ export default function DesignPage() {
   if (isError) {
     return (
       <>
-        <BackLink shop={shop} />
+        <div className="mb-5">
+          <BackLink shop={shop} />
+        </div>
         <LoadError error={error} onRetry={refetch} />
       </>
     );
   }
 
-  const level = DIFFICULTY[design.difficulty];
   const status = design.status !== 'published' && DESIGN_STATUS[design.status];
   const canMake = user?.role === 'crocheter' || user?.role === 'admin';
 
@@ -111,16 +148,17 @@ export default function DesignPage() {
     <>
       <title>{`${design.title} · Loopbook`}</title>
       <meta name="description" content={design.description?.slice(0, 160)} />
-      <BackLink shop={shop} />
-      <article className="grid items-start gap-8 md:grid-cols-[minmax(0,520px)_1fr]">
-        <div className="grid min-w-0 gap-5">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+        <BackLink shop={shop} />
+        {(offer || !canMake) && <PriceLink design={design} offer={offer} />}
+      </div>
+      <article className="grid items-start gap-x-8 gap-y-6 md:grid-cols-[minmax(0,12fr)_minmax(0,13fr)] md:grid-rows-[auto_1fr]">
+        <div className="min-w-0">
           <ImageCarousel images={design.images ?? []} title={design.title} />
-          {design.clip && (
-            <FinishedClip clip={design.clip} title={design.title} credit={design.credit} />
-          )}
         </div>
 
-        <div className="grid gap-5">
+        {/* Second, so on a phone the price and button come right after the photos. */}
+        <div className="grid min-w-0 gap-6 md:col-start-2 md:row-span-2 md:row-start-1">
           <header className="grid gap-2.5">
             {design.category && (
               <p className="text-xs font-semibold tracking-[.08em] text-muted uppercase">
@@ -137,25 +175,28 @@ export default function DesignPage() {
               {/* Only published designs can be saved. */}
               {!status && <FavouriteButton design={design} labelled className="mt-1 shrink-0" />}
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2 text-[14px] text-muted">
               {status && <Chip tone={status.tone}>{status.label}</Chip>}
               {design.original && <Chip tone="info">Original by {design.original.name}</Chip>}
-              {level && <Chip tone={level.tone}>{level.label}</Chip>}
+              <Difficulty level={design.difficulty} />
             </div>
           </header>
 
-          {design.description && (
-            <p className="max-w-[60ch] whitespace-pre-line text-ink/90">{design.description}</p>
-          )}
-
-          <Facts design={design} />
-          <Materials items={design.materials} />
-          {canMake && design.kit && <KitPreview kit={design.kit} />}
           {offer && <ShopOffer shop={shop} offer={offer} design={design} />}
           {/* Customers in a shop only need the request button. */}
           {!(offer && user?.role !== 'crocheter' && user?.role !== 'admin') && (
             <DesignActions design={design} user={user} />
           )}
+
+          {design.description && (
+            <p className="max-w-[60ch] wrap-anywhere whitespace-pre-line text-ink/90">
+              {design.description}
+            </p>
+          )}
+
+          <Facts design={design} />
+          <Materials items={design.materials} title="What goes into it" />
+          {canMake && design.kit && <KitPreview kit={design.kit} />}
 
           {design.tags?.length > 0 && (
             <ul aria-label="Tags" className="flex flex-wrap gap-1.5">
@@ -167,6 +208,12 @@ export default function DesignPage() {
             </ul>
           )}
         </div>
+
+        {design.clip && (
+          <div className="min-w-0 md:col-start-1 md:row-start-2">
+            <FinishedClip clip={design.clip} title={design.title} credit={design.credit} />
+          </div>
+        )}
       </article>
     </>
   );

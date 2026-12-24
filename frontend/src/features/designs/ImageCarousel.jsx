@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
+import { YARN_COLORS } from '@/components/art/index.js';
+import { yarn } from '@/components/art/yarnColors.js';
 import { cn } from '@/utils/cn.js';
 import { imageSrcSet, imageUrl } from '@/utils/cloudinary.js';
 
 const arrow =
   'absolute top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-surface/90 text-ink shadow-pop hover:bg-surface disabled:hidden';
 
+/** The photo is sewn on, like the cards in the library. */
+const FRAME = 'stitched rounded-card border border-line bg-surface p-2.5';
+
 /**
  * Design photos: swipe or scroll on touch screens (scroll snapping), arrows and thumbnails
+ * (little granny squares)
  * elsewhere, Left/Right keys when focused. One image shows without any controls.
  */
 export function ImageCarousel({ images, title }) {
@@ -38,7 +44,11 @@ export function ImageCarousel({ images, title }) {
   };
 
   if (count === 0) {
-    return <div className="aspect-square rounded-card bg-sunk" aria-hidden="true" />;
+    return (
+      <div aria-hidden="true" className={FRAME}>
+        <div className="aspect-square rounded-md bg-sunk" />
+      </div>
+    );
   }
 
   return (
@@ -48,7 +58,7 @@ export function ImageCarousel({ images, title }) {
       aria-label={count > 1 ? `Photos of ${title}` : undefined}
       className="grid gap-3"
     >
-      <div className="relative">
+      <div className={FRAME}>
         {/* Slides are groups ("1 of 3"), so the track is a plain box, not a list. */}
         <div
           ref={trackRef}
@@ -59,7 +69,7 @@ export function ImageCarousel({ images, title }) {
             else return;
             e.preventDefault();
           }}
-          className="flex snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto rounded-card bg-sunk focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="flex snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto rounded-md bg-sunk focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           {images.map((img, i) => (
             <div
@@ -73,7 +83,7 @@ export function ImageCarousel({ images, title }) {
               <img
                 src={imageUrl(img.url, { width: 800, height: 800 })}
                 srcSet={imageSrcSet(img.url, [400, 600, 800, 1200], 1)}
-                sizes="(min-width: 768px) 520px, 92vw"
+                sizes="(min-width: 1120px) 500px, (min-width: 768px) 45vw, 92vw"
                 alt={img.alt ?? ''}
                 width="800"
                 height="800"
@@ -90,7 +100,7 @@ export function ImageCarousel({ images, title }) {
               type="button"
               onClick={() => go(index - 1)}
               aria-label="Previous photo"
-              className={cn(arrow, 'left-3')}
+              className={cn(arrow, 'left-5')}
             >
               <span aria-hidden="true">←</span>
             </button>
@@ -98,7 +108,7 @@ export function ImageCarousel({ images, title }) {
               type="button"
               onClick={() => go(index + 1)}
               aria-label="Next photo"
-              className={cn(arrow, 'right-3')}
+              className={cn(arrow, 'right-5')}
             >
               <span aria-hidden="true">→</span>
             </button>
@@ -110,7 +120,7 @@ export function ImageCarousel({ images, title }) {
         <p aria-live="polite" className="sr-only">{`Photo ${index + 1} of ${count}`}</p>
       )}
       {count > 1 && (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(64px,88px))] gap-2">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(48px,52px))] gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(64px,88px))]">
           {images.map((img, i) => (
             <button
               key={img.publicId ?? img.url}
@@ -118,9 +128,10 @@ export function ImageCarousel({ images, title }) {
               onClick={() => go(i)}
               aria-label={`Show photo ${i + 1}`}
               aria-current={i === index ? 'true' : undefined}
+              style={{ backgroundColor: yarn(YARN_COLORS[i % YARN_COLORS.length]) }}
               className={cn(
-                'overflow-hidden rounded-md border-2',
-                i === index ? 'border-accent' : 'border-transparent opacity-75 hover:opacity-100',
+                'rounded-md border-2 border-dashed border-white/80 p-1 outline-offset-2 transition-transform motion-safe:hover:-rotate-2 sm:p-1.5',
+                i === index && 'ring-3 ring-accent',
               )}
             >
               <img
@@ -129,7 +140,7 @@ export function ImageCarousel({ images, title }) {
                 width="80"
                 height="80"
                 loading="lazy"
-                className="aspect-square w-full object-cover"
+                className="aspect-square w-full rounded-sm bg-sunk object-cover"
               />
             </button>
           ))}

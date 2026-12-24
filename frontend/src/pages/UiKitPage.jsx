@@ -6,6 +6,7 @@ import {
   CrochetHeart,
   CrochetHook,
   EmptyBasket,
+  FactIcon,
   GrannySquare,
   Letter,
   Mascot,
@@ -74,6 +75,10 @@ const DRAWINGS = [
   ...['keychain', 'toy', 'bag', 'top', 'blanket', 'hat', 'home'].map((kind) => [
     `CategoryIcon ${kind}`,
     <CategoryIcon kind={kind} className="h-10" />,
+  ]),
+  ...['yarn', 'hook', 'time', 'size', 'terms'].map((kind) => [
+    `FactIcon ${kind}`,
+    <FactIcon kind={kind} className="h-10" />,
   ]),
   ['Awning', <Awning className="h-9 w-56" />],
   ['GrannySquare', <GrannySquare className="h-20" />],

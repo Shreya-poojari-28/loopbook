@@ -175,6 +175,20 @@ describe('who can make a design', () => {
     expect(calls).not.toContain('/designs/little-bee/shops');
   });
 
+  it('has the price at the top, leading to the crocheters or the offer', async () => {
+    const { unmount } = renderApp('/designs/little-bee');
+    expect(await screen.findByRole('link', { name: 'From ₹100' })).toHaveAttribute(
+      'href',
+      '#makers',
+    );
+    unmount();
+    renderApp('/designs/little-bee?shop=maker-1');
+    const link = await screen.findByRole('link', { name: /^₹\d+ ?Request$/ });
+    expect(link).toHaveAttribute('href', '#shop-offer');
+    await userEvent.click(link);
+    expect(screen.getByRole('heading', { name: 'Made to order by Maker 1' })).toHaveFocus();
+  });
+
   it('shows five first, then all', async () => {
     const user = userEvent.setup();
     makers = Array.from({ length: 7 }, (_, i) => maker(i + 1));

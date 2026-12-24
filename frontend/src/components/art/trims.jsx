@@ -86,3 +86,27 @@ export function YarnLabel({ tone = 'butter', className, children }) {
     </span>
   );
 }
+
+const THREAD = 'M26 50C8 34 10 8 24 5s22 20 2 45';
+
+/** A large paper tag on a loop of thread, for the price that matters on a page. */
+export function PriceTag({ as: Tag = 'div', className, children, ...props }) {
+  return (
+    <Tag className="relative pt-7" {...props}>
+      <div className="stitched rounded-card border border-stitch bg-butter p-5 pt-10">
+        <div className={className}>{children}</div>
+      </div>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 60 64"
+        fill="none"
+        strokeLinecap="round"
+        className="absolute top-0 left-5 h-16"
+      >
+        <circle cx="26" cy="50" r="7" fill="var(--bg)" stroke="var(--stitch)" strokeWidth="2" />
+        <path d={THREAD} stroke="var(--art-line)" strokeWidth="5.5" />
+        <path d={THREAD} stroke={yarn('pink')} strokeWidth="2.6" />
+      </svg>
+    </Tag>
+  );
+}

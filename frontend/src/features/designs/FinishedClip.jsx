@@ -7,11 +7,11 @@ export function FinishedClip({ clip, title, credit }) {
       <h2 id="finished" className="text-[1.05rem]">
         See it finished
       </h2>
-      <div className="aspect-video overflow-hidden rounded-card bg-[#141118]">
+      <div className="stitched rounded-card border border-line bg-surface p-2.5">
         <iframe
           src={embedUrl(clip.youtubeId, clip)}
           title={`Finished ${title}, from the video`}
-          className="size-full"
+          className="aspect-video w-full rounded-md bg-[#141118]"
           loading="lazy"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           referrerPolicy="strict-origin-when-cross-origin"

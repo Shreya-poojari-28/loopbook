@@ -7,9 +7,8 @@ import { Difficulty } from './Difficulty.jsx';
 
 const hours = (h) => (h == null ? null : h < 1 ? `${Math.round(h * 60)} min` : `${h} h`);
 
-/** Sewn on: a dashed thread between the edge and the photo. */
-const CARD =
-  'relative flex flex-col rounded-card border border-line bg-surface p-2.5 after:pointer-events-none after:absolute after:inset-1 after:rounded-[14px] after:border-[1.5px] after:border-dashed after:border-stitch';
+/** Sewn on, with the thread between the edge and the photo. */
+const CARD = 'stitched flex flex-col rounded-card border border-line bg-surface p-2.5';
 
 /**
  * Gallery card: cover, title, difficulty or "Original by", category and time.
