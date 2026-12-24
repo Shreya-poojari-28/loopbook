@@ -406,7 +406,7 @@ Hiding the address keeps casual visitors out; the server-side checks are what ac
 Warm, hand-made and a little playful, like a yarn shop. Every page uses the same colours, drawings and stitched parts, so they feel like one place. See them all at `/ui` while `npm run dev` runs.
 
 **Colours** (`frontend/src/index.css`; components use the names, never hex values)
-- Backgrounds are undyed wool: creams in light, cocoa browns in dark
+- Backgrounds are undyed wool: creams in light, blue-violet dusk in dark
 - Deep mint (`accent`) is for main buttons, links and good news. Red is only for problems and declining, green only for WhatsApp
 - Tints for panels and labels: `blush`, `butter`, `peach`, `sky` and `accent-soft`. `stitch` is the thread
 - Yarn colours (`yarn-pink`, `-yellow`, `-mint`, `-lilac`, `-orange`, `-blue`, `-cream`) are for drawings and pictures. Text on them is `yarn-ink`
