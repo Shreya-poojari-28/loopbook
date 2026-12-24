@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate } from 'react-router';
+import { Padlock, SnippedStrand } from '@/components/art/index.js';
 import { Alert, Button, Input } from '@/components/ui/index.js';
 import { applyApiError } from '@/utils/formErrors.js';
 import { useResetPasswordMutation } from './authApi.js';
@@ -10,7 +11,7 @@ import { PasswordCard, PasswordResult, SlowNote } from './PasswordPageParts.jsx'
 
 function NeedsNewLink({ title, children }) {
   return (
-    <PasswordResult title={title}>
+    <PasswordResult title={title} drawing={<SnippedStrand className="h-20" />}>
       <p className="text-[14px] text-muted">{children}</p>
       <Button as={Link} to="/forgot-password" variant="primary" className="w-full py-[11px]">
         Get a new link
@@ -61,6 +62,7 @@ function NewPasswordForm({ token }) {
 
   return (
     <form noValidate onSubmit={handleSubmit(onSubmit)} aria-busy={isLoading} className="grid gap-4">
+      <Padlock className="h-16" />
       <div>
         <h1 className="text-[1.45rem]">Choose a new password</h1>
         <p className="mt-1 text-[13.5px] text-muted">

@@ -120,6 +120,15 @@ describe('sign in', () => {
   });
 });
 
+describe('the drawings', () => {
+  it('are hidden from screen readers and leave the role choices their names', async () => {
+    renderApp('/login?as=crocheter');
+    expect(await screen.findByRole('radio', { name: 'Crocheter I make and sell' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Customer I want something made' })).not.toBeChecked();
+    expect(screen.queryByRole('img')).toBeNull();
+  });
+});
+
 describe('sign up', () => {
   it('creates a crocheter account from ?as=crocheter', async () => {
     respond(() =>

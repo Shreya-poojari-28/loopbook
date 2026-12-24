@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { CozyScene, Mascot } from '@/components/art/index.js';
 import { Alert, Button, Checkbox, Input } from '@/components/ui/index.js';
 import { applyApiError } from '@/utils/formErrors.js';
 import { safeNext } from '@/utils/safeNext.js';
@@ -10,15 +11,6 @@ import { signInSchema, signUpSchema, SIGNUP_ROLES } from './authSchemas.js';
 import { homeFor } from './homeFor.js';
 import { RoleChoice } from './RoleChoice.jsx';
 import { useSlowHint } from './useSlowHint.js';
-
-const YARN = [
-  'bg-yarn-pink',
-  'bg-yarn-yellow',
-  'bg-yarn-mint',
-  'bg-yarn-lilac',
-  'bg-yarn-orange',
-  'bg-yarn-blue',
-];
 
 const INTRO = {
   signin: {
@@ -108,25 +100,22 @@ export default function AuthPage({ mode }) {
   const continueAsGuest = () => navigate(safeNext(next, '/designs'));
 
   return (
-    <section className="mx-auto mt-2 grid max-w-[920px] overflow-hidden rounded-2xl border border-line bg-surface md:grid-cols-2">
+    <section className="mx-auto mt-2 grid max-w-[920px] overflow-hidden rounded-panel border border-line bg-surface md:grid-cols-2">
       <title>{`${signup ? 'Create an account' : 'Sign in'} · Loopbook`}</title>
 
-      <div className="grid content-between gap-6 bg-accent-soft p-[22px] md:p-8">
+      <div className="flex items-center gap-4 bg-accent-soft px-5 py-2.5 md:grid md:content-between md:gap-6 md:p-8">
         <div>
-          <p className="text-xs font-semibold tracking-[.08em] text-muted uppercase">Loopbook</p>
-          <h1 className="mt-2 text-[clamp(1.7rem,3.2vw,2.3rem)]">
+          <h1 className="text-[1.08rem] md:text-[clamp(1.7rem,3.2vw,2.3rem)]">
             Crochet designs, from picture to finished piece.
           </h1>
-          <p className="mt-2.5 max-w-[36ch] text-muted">
+          <p className="mt-2.5 hidden max-w-[36ch] text-muted md:block">
             Customers pick a design, crocheters get the video and written pattern, and every request
             is tracked in one place.
           </p>
         </div>
-        <div aria-hidden="true" className="hidden max-w-[260px] grid-cols-3 gap-3 md:grid">
-          {YARN.map((c) => (
-            <div key={c} className={`aspect-square rounded-full ${c} shadow-inner`} />
-          ))}
-        </div>
+        {/* On a phone only a small bunny, so the form starts on the first screen. */}
+        <Mascot className="order-first h-13 md:hidden" />
+        <CozyScene role={role} className="hidden w-full md:block" />
       </div>
 
       <form

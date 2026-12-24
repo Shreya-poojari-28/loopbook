@@ -1,5 +1,12 @@
 import { Art } from './Art.jsx';
-import { BallShape, BasketShape, HookShape } from './shapes.jsx';
+import {
+  BallShape,
+  BasketOfYarnShape,
+  BasketShape,
+  HookShape,
+  MascotShape,
+  ParcelShape,
+} from './shapes.jsx';
 import { yarn } from './yarnColors.js';
 
 /*
@@ -26,20 +33,7 @@ export function CrochetHook({ color, ...props }) {
 export function YarnBasket(props) {
   return (
     <Art viewBox="0 0 180 150" {...props}>
-      <HookShape color="lilac" transform="translate(104 4) rotate(14)" />
-      <HookShape color="orange" transform="translate(58 10) rotate(-16)" />
-      <BallShape color="yellow" transform="translate(58 26)" />
-      <BallShape color="pink" transform="translate(20 42)" />
-      <BallShape color="mint" transform="translate(94 42)" />
-      <path d="M134 88c16-4 24 6 20 16s4 18 14 14" strokeWidth="6.5" />
-      <path d="M134 88c16-4 24 6 20 16s4 18 14 14" stroke={yarn('mint')} strokeWidth="3" />
-      <BasketShape />
-      <rect x="17" y="80" width="144" height="15" rx="7.5" fill={yarn('orange')} />
-      <path
-        d="M29 90l6-5M43 90l6-5M57 90l6-5M71 90l6-5M85 90l6-5M99 90l6-5M113 90l6-5M127 90l6-5M141 90l6-5"
-        strokeWidth="1.7"
-        opacity=".6"
-      />
+      <BasketOfYarnShape />
     </Art>
   );
 }
@@ -257,21 +251,10 @@ export function PomPoms(props) {
 }
 
 /** A parcel tied up with yarn: the finished piece. */
-export function Parcel({ color = 'blue', ...props }) {
+export function Parcel({ color, ...props }) {
   return (
     <Art viewBox="0 0 88 88" {...props}>
-      <path d="M12 38h64v34c0 6-3 9-9 9H21c-6 0-9-3-9-9Z" fill={yarn('cream')} />
-      <rect x="7" y="26" width="74" height="17" rx="6" fill={yarn(color)} />
-      <path d="M44 28v52" strokeWidth="10" />
-      <path d="M44 28v52" stroke={yarn('pink')} strokeWidth="6" />
-      <path d="M44 27C34 27 23 22 25 13c2-7 15-4 19 14Z" fill={yarn('pink')} />
-      <path d="M44 27c10 0 21-5 19-14-2-7-15-4-19 14Z" fill={yarn('pink')} />
-      <circle cx="44" cy="26" r="5" fill={yarn('pink')} />
-      <path
-        d="M20 53l3 3.5 3-3.5M29 64l3 3.5 3-3.5M55 53l3 3.5 3-3.5M64 64l3 3.5 3-3.5"
-        strokeWidth="1.7"
-        opacity=".32"
-      />
+      <ParcelShape color={color} />
     </Art>
   );
 }
@@ -298,42 +281,51 @@ export function ProjectBag({ color = 'mint', ...props }) {
 export function Mascot(props) {
   return (
     <Art viewBox="0 0 130 164" {...props}>
-      {/* ears */}
-      <path d="M46 54C34 40 30 14 40 8s20 18 20 42Z" fill={yarn('cream')} />
-      <path d="M84 54c14-10 24-30 17-39S80 24 72 48Z" fill={yarn('cream')} />
-      <path d="M48 45c-6-10-8-22-5-26 4-2 9 10 10 24Z" fill={yarn('pink')} stroke="none" />
-      <path d="M82 45c8-7 13-17 11-22-4-3-11 8-14 19Z" fill={yarn('pink')} stroke="none" />
-      {/* feet and body */}
-      <ellipse cx="46" cy="150" rx="15" ry="10" fill={yarn('cream')} />
-      <ellipse cx="84" cy="150" rx="15" ry="10" fill={yarn('cream')} />
+      <MascotShape />
+    </Art>
+  );
+}
+
+/** A crocheted padlock with a heart for a keyhole. */
+export function Padlock({ color = 'yellow', ...props }) {
+  return (
+    <Art viewBox="0 0 72 84" {...props}>
+      <path d="M20 42V26c0-24 32-24 32 0v16" strokeWidth="10" />
+      <path d="M20 42V26c0-24 32-24 32 0v16" stroke={yarn('cream')} strokeWidth="6" />
+      <rect x="7" y="37" width="58" height="42" rx="13" fill={yarn(color)} />
       <path
-        d="M65 96c22 0 32 15 32 32 0 16-12 24-32 24s-32-8-32-24c0-17 10-32 32-32Z"
-        fill={yarn('cream')}
+        d="M14 46l3 3.5 3-3.5M14 57l3 3.5 3-3.5M14 68l3 3.5 3-3.5M52 46l3 3.5 3-3.5M52 57l3 3.5 3-3.5M52 68l3 3.5 3-3.5"
+        strokeWidth="1.7"
+        opacity=".45"
       />
-      {/* head */}
       <path
-        d="M65 40c25 0 40 14 40 33s-15 33-40 33-40-14-40-33 15-33 40-33Z"
-        fill={yarn('cream')}
+        d="M36 70c-7-4-11-7.5-11-12.5 0-6.5 8-7.5 11-2 3-5.5 11-4.5 11 2 0 5-4 8.5-11 12.5Z"
+        fill={yarn('pink')}
       />
-      {/* crochet stitches */}
-      <g strokeWidth="1.7" opacity=".32">
-        <path d="M58 47l3 3.5 3-3.5M69 47l3 3.5 3-3.5M47 52l3 3.5 3-3.5M80 52l3 3.5 3-3.5M52 97l3 3.5 3-3.5M63 98l3 3.5 3-3.5M74 97l3 3.5 3-3.5M40 128l3 3.5 3-3.5M85 128l3 3.5 3-3.5M42 139l3 3.5 3-3.5M83 139l3 3.5 3-3.5" />
-      </g>
-      {/* face */}
-      <ellipse cx="38" cy="82" rx="7" ry="4.5" fill={yarn('pink')} stroke="none" />
-      <ellipse cx="92" cy="82" rx="7" ry="4.5" fill={yarn('pink')} stroke="none" />
-      <g stroke="none">
-        <circle cx="49" cy="72" r="5.5" fill="#2f2022" />
-        <circle cx="81" cy="72" r="5.5" fill="#2f2022" />
-        <circle cx="47" cy="70" r="1.8" fill="#fff" />
-        <circle cx="79" cy="70" r="1.8" fill="#fff" />
-      </g>
-      <path d="M61.5 78h7L65 82Z" fill={yarn('pink')} strokeWidth="1.7" />
-      <path d="M65 82v2.5c-1.5 3.5-6 3.5-7.5.5M65 84.5c1.5 3.5 6 3.5 7.5.5" strokeWidth="1.9" />
-      {/* yarn ball and paws */}
-      <BallShape color="mint" tail transform="translate(43.5 103) scale(.68)" />
-      <path d="M35 114c-5 6-1 14 7 14 6 0 9-4 7-8" fill={yarn('cream')} />
-      <path d="M95 114c5 6 1 14-7 14-6 0-9-4-7-8" fill={yarn('cream')} />
+    </Art>
+  );
+}
+
+const CUT = ['M5 52C16 28 30 70 52 50', 'M108 50c22 20 36-22 47 2'];
+
+/** A strand of yarn snipped in two: something that has ended, like an old link. */
+export function SnippedStrand({ color = 'pink', ...props }) {
+  return (
+    <Art viewBox="0 0 160 92" {...props}>
+      {CUT.map((path) => (
+        <g key={path}>
+          <path d={path} strokeWidth="8" />
+          <path d={path} stroke={yarn(color)} strokeWidth="4.5" />
+        </g>
+      ))}
+      <path d="M52 50l8-6M53 51l9 0M52 52l7 6M108 50l-8-6M107 51l-9 0M108 52l-7 6" />
+      <circle cx="67" cy="76" r="10" stroke="var(--art-line)" strokeWidth="8" />
+      <circle cx="67" cy="76" r="10" stroke={yarn('mint')} strokeWidth="4.5" />
+      <circle cx="93" cy="76" r="10" stroke="var(--art-line)" strokeWidth="8" />
+      <circle cx="93" cy="76" r="10" stroke={yarn('mint')} strokeWidth="4.5" />
+      <path d="M72 66L92 6c4 14 0 30-10 46l-5 16Z" fill={yarn('cream')} />
+      <path d="M88 66L68 6c-4 14 0 30 10 46l5 16Z" fill={yarn('cream')} />
+      <circle cx="80" cy="50" r="2.5" fill="var(--art-line)" />
     </Art>
   );
 }

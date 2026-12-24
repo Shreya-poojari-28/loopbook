@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation } from 'react-router';
+import { Letter, Padlock } from '@/components/art/index.js';
 import { Alert, Button, Input } from '@/components/ui/index.js';
 import { applyApiError } from '@/utils/formErrors.js';
 import { useForgotPasswordMutation } from './authApi.js';
@@ -54,7 +55,7 @@ export default function ForgotPasswordPage() {
     <PasswordCard>
       <title>Forgot password · Loopbook</title>
       {sentTo ? (
-        <PasswordResult title="Check your email">
+        <PasswordResult title="Check your email" drawing={<Letter className="h-20" />}>
           <p className="text-[14px] text-muted">
             If <strong className="break-words text-ink">{sentTo}</strong> has an account, a link to
             choose a new password is on its way. It works once, for 30 minutes.
@@ -74,6 +75,7 @@ export default function ForgotPasswordPage() {
           aria-busy={isLoading}
           className="grid gap-4"
         >
+          <Padlock className="h-16" />
           <div>
             <h1 className="text-[1.45rem]">Forgot your password?</h1>
             <p className="mt-1 text-[13.5px] text-muted">

@@ -1,4 +1,5 @@
 export { CategoryIcon } from './CategoryIcon.jsx';
+export { CozyScene } from './CozyScene.jsx';
 export { FactIcon } from './FactIcon.jsx';
 export {
   BlankLabel,
@@ -10,11 +11,13 @@ export {
   GrannySquare,
   Letter,
   Mascot,
+  Padlock,
   Parcel,
   PomPoms,
   ProjectBag,
   SafetyEyes,
   SewingButton,
+  SnippedStrand,
   StitchMarker,
   TangledYarn,
   ThumbsUp,
