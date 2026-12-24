@@ -1,15 +1,40 @@
 import { useId } from 'react';
+import { categoryKind } from '@/components/art/categoryKinds.js';
+import { CategoryIcon, CrochetHook } from '@/components/art/index.js';
+import { yarn } from '@/components/art/yarnColors.js';
 import { Button } from '@/components/ui/index.js';
-import { DIFFICULTY } from '@/components/ui/chipLabels.js';
 import { controlClass } from '@/components/ui/fieldStyles.js';
 import { cn } from '@/utils/cn.js';
+import { Difficulty } from './Difficulty.jsx';
 import { DIFFICULTIES, SORTS } from './libraryFilters.js';
 
 const pill = (on) =>
   cn(
-    'rounded-full border px-3 py-1.5 text-[13px] font-medium whitespace-nowrap',
+    'rounded-full border px-2.5 py-1.5 sm:px-3 text-[13px] font-medium whitespace-nowrap',
     on ? 'border-ink bg-ink text-bg' : 'border-line bg-surface text-muted hover:text-ink',
   );
+
+/** A filter in its own yarn colour: pale until it's chosen, then the full colour and a dark edge. */
+function CategoryChip({ category, on, onClick }) {
+  const { kind, color } = categoryKind(category.slug);
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      style={{ '--yarn': yarn(color) }}
+      className={cn(
+        'inline-flex items-center gap-2 rounded-full border-2 py-1 pr-3.5 pl-2 text-[14px] font-medium whitespace-nowrap',
+        on
+          ? 'border-ink bg-(--yarn) text-yarn-ink'
+          : 'border-transparent bg-[color-mix(in_srgb,var(--yarn)_32%,var(--surface))] text-ink hover:border-(--yarn)',
+      )}
+    >
+      <CategoryIcon kind={kind} color={on ? 'cream' : color} className="size-7" />
+      {category.name}
+    </button>
+  );
+}
 
 /** Search box. Keyed by the URL's search so back/forward refills it. */
 export function SearchBox({
@@ -27,17 +52,20 @@ export function SearchBox({
         onSearch(new FormData(e.currentTarget).get('q').toString().trim());
       }}
     >
-      <input
-        key={value}
-        name="q"
-        type="search"
-        defaultValue={value}
-        maxLength={100}
-        placeholder={placeholder}
-        aria-label={label}
-        enterKeyHint="search"
-        className={cn(controlClass, 'flex-1')}
-      />
+      <div className="relative flex-1">
+        <CrochetHook className="pointer-events-none absolute top-1/2 left-4 h-7 -translate-y-1/2 rotate-45" />
+        <input
+          key={value}
+          name="q"
+          type="search"
+          defaultValue={value}
+          maxLength={100}
+          placeholder={placeholder}
+          aria-label={label}
+          enterKeyHint="search"
+          className={cn(controlClass, 'pl-11')}
+        />
+      </div>
       <Button type="submit" variant="primary">
         Search
       </Button>
@@ -60,7 +88,7 @@ export function FilterBar({ filters, categories, onChange }) {
       <div
         role="group"
         aria-label="Category"
-        className="-mx-4 flex [scrollbar-width:thin] gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+        className="-mx-4 flex [scrollbar-width:thin] items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
       >
         <button
           type="button"
@@ -71,17 +99,14 @@ export function FilterBar({ filters, categories, onChange }) {
           All
         </button>
         {categories.map((c) => (
-          <button
+          <CategoryChip
             key={c.slug}
-            type="button"
-            aria-pressed={filters.category === c.slug}
+            category={c}
+            on={filters.category === c.slug}
             onClick={() =>
               onChange((current) => ({ category: current.category === c.slug ? '' : c.slug }))
             }
-            className={pill(filters.category === c.slug)}
-          >
-            {c.name}
-          </button>
+          />
         ))}
       </div>
 
@@ -95,7 +120,7 @@ export function FilterBar({ filters, categories, onChange }) {
               onClick={() => toggleDifficulty(d)}
               className={pill(filters.difficulty.includes(d))}
             >
-              {DIFFICULTY[d].label}
+              <Difficulty level={d} />
             </button>
           ))}
         </div>

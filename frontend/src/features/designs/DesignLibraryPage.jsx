@@ -1,5 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router';
+import {
+  CrochetHook,
+  EmptyBasket,
+  ScallopEdge,
+  TangledYarn,
+  YarnBasket,
+} from '@/components/art/index.js';
 import { Alert, Button, LoadError } from '@/components/ui/index.js';
 import { useAuth } from '@/features/auth/useAuth.js';
 import { DesignCard, DesignCardSkeleton } from './DesignCard.jsx';
@@ -8,22 +15,19 @@ import { FilterBar, SearchBox } from './LibraryFilters.jsx';
 import { PAGE_SIZE, toApiParams, useLibraryFilters } from './libraryFilters.js';
 import { Pagination } from './Pagination.jsx';
 
-const YARN = [
-  'bg-yarn-pink',
-  'bg-yarn-yellow',
-  'bg-yarn-mint',
-  'bg-yarn-lilac',
-  'bg-yarn-orange',
-  'bg-yarn-blue',
-];
-
 function Intro({ role }) {
   if (role === 'crocheter') {
     return (
       <p className="mt-2.5 max-w-[52ch] text-muted">
         Choose the ones you want to sell, then set your price in{' '}
-        <Link to="/shop/settings">My shop</Link>. Have your own design? Add it in{' '}
-        <Link to="/shop/designs">My designs</Link>.
+        <Link to="/shop/settings" className="text-accent underline">
+          My shop
+        </Link>
+        . Have your own design? Add it in{' '}
+        <Link to="/shop/designs" className="text-accent underline">
+          My designs
+        </Link>
+        .
       </p>
     );
   }
@@ -38,6 +42,25 @@ function Intro({ role }) {
 function resultsLabel(total, q) {
   const n = `${total} ${total === 1 ? 'design' : 'designs'}`;
   return q ? `${n} for “${q}”` : n;
+}
+
+function NoDesigns({ filtered, onClear }) {
+  return (
+    <div className="grid justify-items-center gap-3 rounded-card border border-line bg-surface px-4 py-10 text-center">
+      {filtered ? <TangledYarn className="h-28" /> : <EmptyBasket className="h-20" />}
+      <p className="font-display text-[1.25rem] font-semibold">
+        {filtered ? 'No designs match these filters.' : 'No designs yet.'}
+      </p>
+      {filtered && (
+        <>
+          <p className="text-muted">Try another word or fewer filters.</p>
+          <Button variant="primary" onClick={onClear}>
+            Clear filters
+          </Button>
+        </>
+      )}
+    </div>
+  );
 }
 
 /** /designs: the public design library with search, filters and pages, all in the URL. */
@@ -69,28 +92,30 @@ export default function DesignLibraryPage() {
   return (
     <>
       <title>{`${title} · Loopbook`}</title>
-      <section className="mb-7 grid items-center gap-6 md:grid-cols-[1fr_auto]">
-        <div>
-          <p className="text-xs font-semibold tracking-[.08em] text-muted uppercase">
-            Design library
-          </p>
-          <h1 className="mt-1.5 max-w-[22ch] text-[clamp(1.7rem,3.6vw,2.5rem)]">
-            Every design comes with a video and a written pattern.
-          </h1>
-          <Intro role={user?.role} />
-          <div className="mt-5">
-            <SearchBox
-              value={filters.q}
-              onSearch={(q) => update({ q, sort: q ? filters.sort : '' })}
-            />
+      <div className="mb-7">
+        <section className="grid items-center gap-6 rounded-t-panel bg-sky bg-stitches px-5 pt-7 pb-5 sm:grid-cols-[1fr_auto] sm:px-10">
+          <div>
+            <p className="text-xs font-semibold tracking-[.08em] text-muted uppercase">
+              Design library
+            </p>
+            <h1 className="mt-1.5 max-w-[22ch] text-[clamp(1.7rem,3.6vw,2.5rem)]">
+              Every design comes with a video and a written pattern.
+            </h1>
+            <Intro role={user?.role} />
+            <div className="mt-5">
+              <SearchBox
+                value={filters.q}
+                onSearch={(q) => update({ q, sort: q ? filters.sort : '' })}
+              />
+            </div>
           </div>
-        </div>
-        <div aria-hidden="true" className="hidden grid-cols-3 gap-3 md:grid">
-          {YARN.map((c) => (
-            <div key={c} className={`size-14 rounded-full shadow-inner ${c}`} />
-          ))}
-        </div>
-      </section>
+          <div className="hidden items-end sm:flex">
+            <YarnBasket className="h-32 md:h-44" />
+            <CrochetHook color="blue" className="h-24 rotate-12 md:h-36" />
+          </div>
+        </section>
+        <ScallopEdge className="text-sky" />
+      </div>
 
       <FilterBar filters={filters} categories={categories.data ?? []} onChange={update} />
 
@@ -110,19 +135,10 @@ export default function DesignLibraryPage() {
             ))}
           </div>
         ) : items.length === 0 ? (
-          <div className="grid justify-items-center gap-3 rounded-card border border-dashed border-line px-4 py-12 text-center">
-            <p className="font-medium">
-              {filtered ? 'No designs match these filters.' : 'No designs yet.'}
-            </p>
-            {filtered && (
-              <>
-                <p className="text-[14px] text-muted">Try another word or fewer filters.</p>
-                <Button onClick={() => update({ q: '', category: '', difficulty: [], sort: '' })}>
-                  Clear filters
-                </Button>
-              </>
-            )}
-          </div>
+          <NoDesigns
+            filtered={filtered}
+            onClear={() => update({ q: '', category: '', difficulty: [], sort: '' })}
+          />
         ) : (
           <ul
             aria-busy={isFetching}

@@ -414,7 +414,9 @@ Warm, hand-made and a little playful, like a yarn shop. Every page uses the same
 
 **Type:** Fredoka for headings and prices, semi-bold rather than bold. Inter for everything people read. JetBrains Mono for request codes and pattern rows.
 
-**Drawings** (`frontend/src/components/art`): `YarnBall`, `YarnBasket`, `EmptyBasket`, `YarnShelf`, `CrochetHook`, `GrannySquare`, `StitchMarker`, `SewingButton`, `SafetyEyes`, `Letter`, `Parcel` and the bunny `Mascot`. All are our own SVGs with round 2-unit outlines and the theme's colours. New ones go in the same folder, inside `Art`. They are hidden from screen readers unless given a `label`.
+**Drawings** (`frontend/src/components/art`): `YarnBall`, `YarnBasket`, `EmptyBasket`, `YarnShelf`, `CrochetHook`, `GrannySquare`, `StitchMarker`, `SewingButton`, `SafetyEyes`, `Letter`, `Parcel`, `TangledYarn` (nothing found), `CrochetHeart` (saving), `YarnLevel` (difficulty, always with the word), `CategoryIcon` and the bunny `Mascot`. All are our own SVGs with round 2-unit outlines and the theme's colours. New ones go in the same folder, inside `Art`. They are hidden from screen readers unless given a `label`.
+
+**Kinds of design:** `categoryKinds.js` gives each category its drawing and yarn colour by a word in its address. A category without one gets a ball of yarn; to give it its own, add a line there and a drawing in `CategoryIcon`.
 
 **People:** `YarnAvatar` is a ball of yarn with their initial; their id picks the colour, so it stays the same.
 

@@ -11,10 +11,10 @@ export const REQUEST_STATUS = {
 };
 
 export const DIFFICULTY = {
-  beginner: { label: 'Beginner', tone: 'accent' },
-  easy: { label: 'Easy', tone: 'accent' },
-  intermediate: { label: 'Intermediate', tone: 'warn' },
-  advanced: { label: 'Advanced', tone: 'bad' },
+  beginner: { label: 'Beginner', tone: 'accent', balls: 1 },
+  easy: { label: 'Easy', tone: 'accent', balls: 2 },
+  intermediate: { label: 'Intermediate', tone: 'warn', balls: 3 },
+  advanced: { label: 'Advanced', tone: 'bad', balls: 4 },
 };
 
 export const DESIGN_STATUS = {

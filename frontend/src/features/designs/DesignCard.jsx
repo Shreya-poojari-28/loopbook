@@ -1,11 +1,15 @@
 import { Link } from 'react-router';
 import { Chip } from '@/components/ui/index.js';
-import { DIFFICULTY } from '@/components/ui/chipLabels.js';
 import { FavouriteButton } from '@/features/favourites/FavouriteButton.jsx';
 import { imageSrcSet, imageUrl } from '@/utils/cloudinary.js';
 import { formatRupees } from '@/utils/money.js';
+import { Difficulty } from './Difficulty.jsx';
 
 const hours = (h) => (h == null ? null : h < 1 ? `${Math.round(h * 60)} min` : `${h} h`);
+
+/** Sewn on: a dashed thread between the edge and the photo. */
+const CARD =
+  'relative flex flex-col rounded-card border border-line bg-surface p-2.5 after:pointer-events-none after:absolute after:inset-1 after:rounded-[14px] after:border-[1.5px] after:border-dashed after:border-stitch';
 
 /**
  * Gallery card: cover, title, difficulty or "Original by", category and time.
@@ -22,10 +26,10 @@ export function DesignCard({
   saved,
   sizes = '(min-width: 1120px) 270px, (min-width: 640px) 45vw, 92vw',
 }) {
-  const level = DIFFICULTY[design.difficulty];
   const time = hours(design.estimatedHours);
   return (
-    <div className="relative grid">
+    // The lift is on the frame, so the heart moves with the card.
+    <div className="group relative grid transition-transform motion-safe:hover:-translate-y-0.5">
       <Link
         to={
           shopHandle
@@ -33,9 +37,9 @@ export function DesignCard({
             : `/designs/${design.slug}`
         }
         state={librarySearch ? { librarySearch } : undefined}
-        className="group flex flex-col overflow-hidden rounded-card border border-line bg-surface text-ink no-underline hover:border-accent focus-visible:border-accent"
+        className={`${CARD} text-ink no-underline transition group-hover:border-accent group-hover:shadow-lift focus-visible:border-accent`}
       >
-        <div className="aspect-[4/3] bg-sunk">
+        <div className="aspect-[4/3] overflow-hidden rounded-md bg-sunk">
           {design.cover && (
             <img
               src={imageUrl(design.cover.url, { width: 480, height: 360 })}
@@ -48,19 +52,24 @@ export function DesignCard({
               loading={eager ? 'eager' : 'lazy'}
               fetchPriority={eager ? 'high' : undefined}
               decoding="async"
-              className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
+              className="size-full object-cover"
             />
           )}
         </div>
-        <div className="grid gap-1.5 px-3.5 pt-3 pb-3.5">
+        <div className="grid gap-1.5 px-1.5 pt-2.5 pb-1.5">
           <h3 className="text-[1.02rem] leading-snug">{design.title}</h3>
           <div className="flex flex-wrap items-center gap-1.5 text-[12.5px] text-muted">
             {design.original ? (
               <Chip tone="info">Original by {design.original.name}</Chip>
             ) : (
-              level && <Chip tone={level.tone}>{level.label}</Chip>
+              <Difficulty level={design.difficulty} />
             )}
-            {design.category && <span>{design.category.name}</span>}
+            {design.category && (
+              <span>
+                {!design.original && design.difficulty && <span aria-hidden="true">· </span>}
+                {design.category.name}
+              </span>
+            )}
             {time && (
               <span>
                 <span aria-hidden="true">· </span>
@@ -81,16 +90,16 @@ export function DesignCard({
         </div>
       </Link>
       {/* Next to the link, not inside it: a button can't be nested in a link. */}
-      <FavouriteButton design={design} saved={saved} className="absolute top-2.5 right-2.5" />
+      <FavouriteButton design={design} saved={saved} className="absolute top-4 right-4" />
     </div>
   );
 }
 
 export function DesignCardSkeleton() {
   return (
-    <div aria-hidden="true" className="overflow-hidden rounded-card border border-line bg-surface">
-      <div className="aspect-[4/3] animate-pulse bg-sunk motion-reduce:animate-none" />
-      <div className="grid gap-2 px-3.5 pt-3 pb-3.5">
+    <div aria-hidden="true" className={CARD}>
+      <div className="aspect-[4/3] animate-pulse rounded-md bg-sunk motion-reduce:animate-none" />
+      <div className="grid gap-2 px-1.5 pt-3 pb-2">
         <div className="h-4 w-3/4 animate-pulse rounded bg-sunk motion-reduce:animate-none" />
         <div className="h-3 w-1/2 animate-pulse rounded bg-sunk motion-reduce:animate-none" />
       </div>
