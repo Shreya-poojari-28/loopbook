@@ -6,7 +6,7 @@ import {
   StitchMarker,
   YarnAndHook,
 } from '@/components/art/index.js';
-import { Alert, Button, Chip, Spinner } from '@/components/ui/index.js';
+import { Alert, Button, Chip, Loading } from '@/components/ui/index.js';
 import { DIFFICULTY } from '@/components/ui/chipLabels.js';
 import { Facts, Materials } from '@/features/designs/DesignFacts.jsx';
 import { Difficulty } from '@/features/designs/Difficulty.jsx';
@@ -51,11 +51,7 @@ export default function MakeKitPage() {
   const { data: kit, isLoading, isError, error, refetch } = useGetMakeKitQuery(slug);
 
   if (isLoading) {
-    return (
-      <div className="grid min-h-[40vh] place-items-center text-muted">
-        <Spinner className="size-6" label="Loading the make kit" />
-      </div>
-    );
+    return <Loading label="Loading the make kit" className="min-h-[40vh]" />;
   }
   if (isError && (error?.status === 404 || error?.code === 'VALIDATION_ERROR')) {
     return <NotFoundPage />;

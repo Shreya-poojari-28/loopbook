@@ -1,7 +1,7 @@
 import { useSelector } from 'react-redux';
 import { Link } from 'react-router';
 import { Mascot, ScallopEdge } from '@/components/art/index.js';
-import { LoadError, Spinner } from '@/components/ui/index.js';
+import { LoadError, Loading } from '@/components/ui/index.js';
 import { selectUser } from '@/features/auth/authSlice.js';
 import { ShopLinkBox } from '@/features/shops/ShopLinkBox.jsx';
 import { useGetMyShopQuery } from '@/features/shops/shopsApi.js';
@@ -60,9 +60,7 @@ export default function ShopSettingsPage() {
       {isError ? (
         <LoadError error={error} onRetry={refetch} fallback={'Couldn’t load your shop.'} />
       ) : isLoading ? (
-        <div className="grid min-h-[30vh] place-items-center text-muted">
-          <Spinner className="size-6" label="Loading your shop" />
-        </div>
+        <Loading label="Loading your shop" />
       ) : (
         <>
           <ProfileForm key={shop ? 'shop' : 'new'} shop={shop ?? null} accountName={user?.name} />

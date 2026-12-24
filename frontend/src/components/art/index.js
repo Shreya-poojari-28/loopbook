@@ -35,6 +35,7 @@ export {
   YarnLevel,
   YarnShelf,
 } from './drawings.jsx';
+export { DroppedStitch, LostInYarn, SleepyBall, Unplugged, WindingBall } from './states.jsx';
 export { StatusIcon } from './StatusIcon.jsx';
 export { Awning, ChainDivider, PriceTag, ScallopEdge, YarnLabel } from './trims.jsx';
 export { YarnSteps } from './YarnSteps.jsx';

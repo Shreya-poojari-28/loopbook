@@ -165,6 +165,26 @@
       transform: rotate(720deg);
     }
   }
+  /* Winding: the ball turns while its strand feeds in. */
+  --animate-wind: wind 2.4s linear infinite;
+  @keyframes wind {
+    to {
+      transform: rotate(-360deg);
+    }
+  }
+  --animate-feed: feed 600ms linear infinite;
+  @keyframes feed {
+    to {
+      stroke-dashoffset: 8;
+    }
+  }
+  /* Hidden for a moment first, so quick loads show nothing. */
+  --animate-appear: appear 200ms ease-out 350ms both;
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
   --animate-shimmer: shimmer 1.6s ease-in-out infinite;
   @keyframes shimmer {
     to {

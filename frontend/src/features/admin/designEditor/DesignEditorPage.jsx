@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router';
-import { Alert, Button, Spinner, StatusChip } from '@/components/ui/index.js';
+import { Alert, Button, Loading, StatusChip } from '@/components/ui/index.js';
 import { useGetAdminDesignQuery } from '../adminDesignsApi.js';
 import { DesignForm } from './DesignForm.jsx';
 import { emptyDesign, toFormValues } from './designForm.js';
@@ -33,11 +33,7 @@ function EditDesign({ id }) {
   const defaults = useMemo(() => (design ? toFormValues(design) : null), [design?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (isLoading) {
-    return (
-      <div className="grid min-h-[30vh] place-items-center text-muted">
-        <Spinner className="size-6" label="Loading the design" />
-      </div>
-    );
+    return <Loading label="Loading the design" />;
   }
   if (isError) {
     const missing = error?.status === 404 || error?.code === 'INVALID_ID';

@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { TangledYarn, PatternPage } from '@/components/art/index.js';
 import {
   Alert,
   Button,
   Chip,
   LoadError,
   Select,
-  Spinner,
+  Loading,
   StatusChip,
+  EmptyState,
 } from '@/components/ui/index.js';
 import { SearchBox } from '@/features/designs/LibraryFilters.jsx';
 import { Pagination } from '@/features/designs/Pagination.jsx';
@@ -174,22 +176,23 @@ export default function AdminDesignsPage() {
       {isError ? (
         <LoadError error={error} onRetry={refetch} fallback={'Couldn’t load the designs.'} />
       ) : isLoading ? (
-        <div className="grid min-h-[20vh] place-items-center text-muted">
-          <Spinner className="size-6" label="Loading designs" />
-        </div>
+        <Loading label="Loading designs" className="min-h-[20vh]" />
       ) : items.length === 0 ? (
-        <div className="grid justify-items-center gap-3 rounded-card border border-dashed border-line px-4 py-12 text-center">
-          <p className="font-medium">
-            {filtered ? 'No designs match these filters.' : 'No designs yet.'}
-          </p>
-          {filtered ? (
-            <Button onClick={() => update({ q: '', status: '', source: '' })}>Clear filters</Button>
-          ) : (
-            <Button as={Link} to="/admin/designs/new" variant="primary">
-              Add the first design
-            </Button>
-          )}
-        </div>
+        <EmptyState
+          art={filtered ? <TangledYarn className="h-24" /> : <PatternPage className="h-24" />}
+          title={filtered ? 'No designs match these filters.' : 'No designs yet.'}
+          actions={
+            filtered ? (
+              <Button onClick={() => update({ q: '', status: '', source: '' })}>
+                Clear filters
+              </Button>
+            ) : (
+              <Button as={Link} to="/admin/designs/new" variant="primary">
+                Add the first design
+              </Button>
+            )
+          }
+        />
       ) : (
         <div className="relative overflow-x-auto rounded-card border border-line bg-surface px-4">
           <table

@@ -5,7 +5,7 @@ import {
   Button,
   Chip,
   Modal,
-  Spinner,
+  Loading,
   StatusChip,
   useToast,
 } from '@/components/ui/index.js';
@@ -86,14 +86,6 @@ function DeleteDialog({ design, onClose }) {
     >
       {error && <Alert>{error.message ?? 'Couldn’t delete the design. Try again.'}</Alert>}
     </Modal>
-  );
-}
-
-function Loading() {
-  return (
-    <div className="grid min-h-[30vh] place-items-center text-muted">
-      <Spinner className="size-6" label="Loading" />
-    </div>
   );
 }
 

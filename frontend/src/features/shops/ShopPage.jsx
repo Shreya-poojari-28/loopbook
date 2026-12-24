@@ -12,7 +12,7 @@ import {
   YarnSteps,
 } from '@/components/art/index.js';
 import { YARN_TINTS, yarnFor } from '@/components/art/yarnColors.js';
-import { LoadError, LoadingShape, Skeleton } from '@/components/ui/index.js';
+import { LoadError, LoadingShape, Skeleton, EmptyState } from '@/components/ui/index.js';
 import { DesignCard, DesignCardSkeleton } from '@/features/designs/DesignCard.jsx';
 import { firstName } from '@/features/requests/trackingText.js';
 import NotFoundPage from '@/pages/NotFoundPage.jsx';
@@ -139,18 +139,17 @@ function CustomCard({ handle, maker, custom, color }) {
 /** Nothing on the shelves yet. No link to other shops: this customer came for this one. */
 function NoDesigns({ shop }) {
   return (
-    <div className="grid justify-items-center gap-4 rounded-card border border-line bg-surface px-4 py-9 text-center">
-      <div className="flex items-end">
-        <Mascot className="h-32" />
-        <EmptyBasket className="-ml-2 h-13" />
-      </div>
-      <div className="grid gap-1">
-        <p className="font-display text-[1.15rem] font-semibold text-balance">
-          {shop.displayName} hasn’t added any designs yet. Check back soon.
-        </p>
-        <p className="text-muted">Good things take a few more stitches.</p>
-      </div>
-    </div>
+    <EmptyState
+      art={
+        <div className="flex items-end">
+          <Mascot className="h-32" />
+          <EmptyBasket className="-ml-2 h-13" />
+        </div>
+      }
+      title={`${shop.displayName} hasn’t added any designs yet. Check back soon.`}
+    >
+      Good things take a few more stitches.
+    </EmptyState>
   );
 }
 

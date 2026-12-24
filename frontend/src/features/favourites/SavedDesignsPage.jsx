@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router';
 import { EmptyBasket, ScallopEdge, WishBasket } from '@/components/art/index.js';
-import { Button, LoadError } from '@/components/ui/index.js';
+import { Button, EmptyState, LoadError } from '@/components/ui/index.js';
 import { DesignCard, DesignCardSkeleton } from '@/features/designs/DesignCard.jsx';
 import { PAGE_SIZE, readFilters } from '@/features/designs/libraryFilters.js';
 import { Pagination } from '@/features/designs/Pagination.jsx';
@@ -14,14 +14,17 @@ const toSearch = ({ page }) => (page > 1 ? `?page=${page}` : '');
 
 function Empty() {
   return (
-    <div className="stitched grid justify-items-center gap-3 rounded-panel border border-line bg-surface px-5 py-10 text-center">
-      <EmptyBasket className="h-24" />
-      <p className="font-display text-[1.25rem] font-semibold">No saved designs yet.</p>
-      <p className="text-[14px] text-muted">Tap the heart on a design to keep it here.</p>
-      <Button as={Link} to="/designs" variant="primary" className="mt-1">
-        Browse the design library
-      </Button>
-    </div>
+    <EmptyState
+      art={<EmptyBasket className="h-24" />}
+      title="No saved designs yet."
+      actions={
+        <Button as={Link} to="/designs" variant="primary">
+          Browse the design library
+        </Button>
+      }
+    >
+      Tap the heart on a design to keep it here.
+    </EmptyState>
   );
 }
 

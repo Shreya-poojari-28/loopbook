@@ -1,7 +1,13 @@
 import { Link, Navigate, useSearchParams } from 'react-router';
 import { CrochetHeart, ProjectBag, YarnBall } from '@/components/art/index.js';
 import { YARN_TINTS, yarnFor } from '@/components/art/yarnColors.js';
-import { Button, CardRowsSkeleton, LoadError, StatusChip } from '@/components/ui/index.js';
+import {
+  Button,
+  CardRowsSkeleton,
+  LoadError,
+  StatusChip,
+  EmptyState,
+} from '@/components/ui/index.js';
 import { Pagination } from '@/features/designs/Pagination.jsx';
 import { imageUrl } from '@/utils/cloudinary.js';
 import { cn } from '@/utils/cn.js';
@@ -15,22 +21,23 @@ const toSearch = ({ page }) => (page > 1 ? `?page=${page}` : '');
 
 function Empty() {
   return (
-    <div className="stitched grid justify-items-center gap-3 rounded-panel border border-line bg-surface px-5 py-10 text-center">
-      <ProjectBag className="h-32" />
-      <h2 className="text-[1.25rem]">No requests yet.</h2>
-      <p className="max-w-[46ch] text-[14px] text-muted">
-        Requests you send while signed in show up here. For one you sent without signing in, use its
-        tracking link.
-      </p>
-      <div className="mt-1 flex flex-wrap justify-center gap-2.5">
-        <Button as={Link} to="/crocheters" variant="primary">
-          Choose a crocheter
-        </Button>
-        <Button as={Link} to="/designs">
-          Browse the design library
-        </Button>
-      </div>
-    </div>
+    <EmptyState
+      art={<ProjectBag className="h-32" />}
+      title="No requests yet."
+      actions={
+        <>
+          <Button as={Link} to="/crocheters" variant="primary">
+            Choose a crocheter
+          </Button>
+          <Button as={Link} to="/designs">
+            Browse the design library
+          </Button>
+        </>
+      }
+    >
+      Requests you send while signed in show up here. For one you sent without signing in, use its
+      tracking link.
+    </EmptyState>
   );
 }
 

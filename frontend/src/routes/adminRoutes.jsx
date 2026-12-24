@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Spinner } from '@/components/ui/index.js';
+import { Loading } from '@/components/ui/index.js';
 
 // Everything here is a separate chunk that only loads after AdminRoute lets the user in.
 const AdminLayout = lazy(() => import('@/pages/admin/AdminLayout.jsx'));
@@ -13,14 +13,6 @@ const Categories = page('AdminCategoriesPage');
 const Reviews = page('AdminReviewsPage');
 const Requests = page('AdminRequestsPage');
 const Users = page('AdminUsersPage');
-
-function Loading() {
-  return (
-    <div className="grid min-h-[30vh] place-items-center text-muted">
-      <Spinner className="size-6" label="Loading" />
-    </div>
-  );
-}
 
 /** Children of /admin (signed-in admins only; everyone else gets the 404). */
 export const adminRoutes = [

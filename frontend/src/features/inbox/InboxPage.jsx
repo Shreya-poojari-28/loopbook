@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useAppSelector } from '@/app/hooks.js';
 import { Parcel, ScallopEdge, SleepingCat, YarnAndHook } from '@/components/art/index.js';
-import { CardRowsSkeleton, LoadError, useToast } from '@/components/ui/index.js';
+import { CardRowsSkeleton, LoadError, useToast, EmptyState } from '@/components/ui/index.js';
 import { selectUser } from '@/features/auth/authSlice.js';
 import { Pagination } from '@/features/designs/Pagination.jsx';
 import { ShopLinkBox } from '@/features/shops/ShopLinkBox.jsx';
@@ -63,12 +63,7 @@ const EMPTY = {
 
 function Empty({ tab }) {
   const { Drawing, text } = EMPTY[tab];
-  return (
-    <div className="stitched grid justify-items-center gap-4 rounded-panel border border-line bg-surface px-5 py-9 text-center">
-      <Drawing className="h-32" />
-      <p className="max-w-[42ch] text-muted">{text}</p>
-    </div>
-  );
+  return <EmptyState art={<Drawing className="h-32" />}>{text}</EmptyState>;
 }
 
 function ShopLink() {

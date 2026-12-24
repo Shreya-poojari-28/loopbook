@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
-import { Alert, Button, Input, Spinner } from '@/components/ui/index.js';
+import { Alert, Button, Input, Loading } from '@/components/ui/index.js';
 import { applyApiError } from '@/utils/formErrors.js';
 import { safeNext } from '@/utils/safeNext.js';
 import { useAdminLoginMutation } from './authApi.js';
@@ -40,11 +40,7 @@ export default function AdminLoginPage() {
   });
 
   if (status === 'loading') {
-    return (
-      <div className="grid min-h-[40vh] place-items-center text-muted">
-        <Spinner className="size-6" label="Checking your sign-in" />
-      </div>
-    );
+    return <Loading label="Checking your sign-in" className="min-h-[40vh]" />;
   }
   if (status === 'signedIn' && !preview && user?.role === 'admin') {
     return <Navigate to={adminDestination(params.get('next'))} replace />;

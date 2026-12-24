@@ -18,6 +18,7 @@ import {
   Modal,
   StatusChip,
   useToast,
+  EmptyState,
 } from '@/components/ui/index.js';
 import { imageUrl } from '@/utils/cloudinary.js';
 import { cn } from '@/utils/cn.js';
@@ -152,16 +153,17 @@ function NewDesignCard() {
 
 function Empty() {
   return (
-    <div className="stitched grid justify-items-center gap-3 rounded-panel border border-line bg-surface px-5 py-10 text-center">
-      <Sketchbook className="h-32" />
-      <h2 className="text-[1.25rem]">No designs of your own yet.</h2>
-      <p className="max-w-[46ch] text-[14px] text-muted">
-        Start with a photo and a price. You can add your video and pattern now or later.
-      </p>
-      <Button as={Link} to="/shop/designs/new" variant="primary" className="mt-1">
-        + New design
-      </Button>
-    </div>
+    <EmptyState
+      art={<Sketchbook className="h-32" />}
+      title="No designs of your own yet."
+      actions={
+        <Button as={Link} to="/shop/designs/new" variant="primary">
+          + New design
+        </Button>
+      }
+    >
+      Start with a photo and a price. You can add your video and pattern now or later.
+    </EmptyState>
   );
 }
 

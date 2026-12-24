@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { Spinner } from '@/components/ui/index.js';
+import { SleepyBall } from '@/components/art/index.js';
 import { isSlow, subscribeSlow } from '@/app/serverWake.js';
 
 /**
@@ -15,8 +15,8 @@ export function ServerWakeNotice() {
       className="pointer-events-none absolute inset-x-0 top-full mt-5 flex justify-center px-4"
     >
       {slow && (
-        <div className="pointer-events-auto flex max-w-md items-start gap-3 rounded-panel border border-line bg-surface px-4 py-3 shadow-lg">
-          <Spinner className="mt-0.5 size-4 shrink-0 text-accent" />
+        <div className="pointer-events-auto flex max-w-md items-center gap-3.5 rounded-panel border border-line bg-surface px-4 py-3 shadow-lg">
+          <SleepyBall className="h-12" />
           <span className="grid gap-0.5 text-[13.5px]">
             <b className="text-ink">Waking up the server…</b>
             <span className="text-muted">

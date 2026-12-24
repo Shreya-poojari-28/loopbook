@@ -1,5 +1,6 @@
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router';
-import { Button } from '@/components/ui/index.js';
+import { DroppedStitch } from '@/components/art/index.js';
+import { Button, EmptyState } from '@/components/ui/index.js';
 import NotFoundPage from './NotFoundPage.jsx';
 
 /** Catches errors thrown while loading or rendering a route (e.g. a lazy chunk that failed). */
@@ -8,21 +9,26 @@ export default function RouteErrorPage() {
   if (isRouteErrorResponse(error) && error.status === 404) return <NotFoundPage />;
   if (import.meta.env.DEV) console.error(error);
   return (
-    <section className="grid justify-items-start gap-3 py-10">
+    <>
       <title>Something went wrong · Loopbook</title>
-      <h1>Something went wrong</h1>
-      <p className="max-w-[52ch] text-muted">
-        Try reloading the page. If you just updated the site, reloading also fetches the new
-        version.
-      </p>
-      <div className="flex flex-wrap gap-2">
-        <Button variant="primary" onClick={() => window.location.reload()}>
-          Reload
-        </Button>
-        <Button as={Link} to="/">
-          Go home
-        </Button>
-      </div>
-    </section>
+      <EmptyState
+        as="h1"
+        art={<DroppedStitch className="h-28 sm:h-32" />}
+        title="Something went wrong"
+        actions={
+          <>
+            <Button variant="primary" onClick={() => window.location.reload()}>
+              Try again
+            </Button>
+            <Button as={Link} to="/">
+              Go home
+            </Button>
+          </>
+        }
+      >
+        We dropped a stitch. Trying again reloads the page, and also fetches the new version if the
+        site was just updated.
+      </EmptyState>
+    </>
   );
 }

@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
-import { Button } from '@/components/ui/index.js';
+import { Padlock } from '@/components/art/index.js';
+import { Button, EmptyState } from '@/components/ui/index.js';
 
 const WHO = { crocheter: 'crocheters', customer: 'customers' };
 
@@ -7,15 +8,20 @@ const WHO = { crocheter: 'crocheters', customer: 'customers' };
 export default function ForbiddenPage({ roles = [] }) {
   const who = roles.map((r) => WHO[r]).filter(Boolean);
   return (
-    <section className="grid justify-items-start gap-3 py-10">
+    <>
       <title>Not available · Loopbook</title>
-      <h1>This page is for {who.length ? who.join(' and ') : 'other accounts'}</h1>
-      <p className="max-w-[52ch] text-muted">
+      <EmptyState
+        as="h1"
+        art={<Padlock className="h-28" />}
+        title={`This page is for ${who.length ? who.join(' and ') : 'other accounts'}`}
+        actions={
+          <Button as={Link} to="/designs" variant="primary">
+            Browse designs
+          </Button>
+        }
+      >
         You’re signed in with an account that can’t open it. You can keep browsing designs.
-      </p>
-      <Button as={Link} to="/designs" variant="primary">
-        Browse designs
-      </Button>
-    </section>
+      </EmptyState>
+    </>
   );
 }

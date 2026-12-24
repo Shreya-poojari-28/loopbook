@@ -10,7 +10,7 @@ import {
   Input,
   LoadError,
   Select,
-  Spinner,
+  Loading,
   Textarea,
 } from '@/components/ui/index.js';
 import { useGetShopQuery } from '@/features/shops/shopsApi.js';
@@ -243,11 +243,7 @@ export default function CustomRequestPage() {
   const { data: shop, isLoading, isError, error, refetch } = useGetShopQuery(handle);
 
   if (isLoading) {
-    return (
-      <div className="grid min-h-[40vh] place-items-center text-muted">
-        <Spinner className="size-6" label="Loading the shop" />
-      </div>
-    );
+    return <Loading label="Loading the shop" className="min-h-[40vh]" />;
   }
   if (isError && error?.status === 404) return <NotFoundPage />;
   if (isError) {

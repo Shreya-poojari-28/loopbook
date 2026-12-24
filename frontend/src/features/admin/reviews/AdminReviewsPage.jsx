@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { ApprovedBadge } from '@/components/art/index.js';
 import {
   Alert,
   Button,
   Chip,
   LoadError,
-  Spinner,
+  Loading,
   StatusChip,
   useToast,
+  EmptyState,
 } from '@/components/ui/index.js';
 import { Pagination } from '@/features/designs/Pagination.jsx';
 import { imageUrl } from '@/utils/cloudinary.js';
@@ -200,13 +202,9 @@ export default function AdminReviewsPage() {
       {isError ? (
         <LoadError error={error} onRetry={refetch} fallback={'Couldn’t load the review queue.'} />
       ) : isLoading ? (
-        <div className="grid min-h-[30vh] place-items-center text-muted">
-          <Spinner className="size-6" label="Loading the review queue" />
-        </div>
+        <Loading label="Loading the review queue" />
       ) : items.length === 0 ? (
-        <p className="rounded-panel border border-dashed border-line px-4 py-12 text-center text-muted">
-          {EMPTY[tab]}
-        </p>
+        <EmptyState art={<ApprovedBadge className="h-20" />}>{EMPTY[tab]}</EmptyState>
       ) : (
         <div className={cn('grid gap-3', isFetching && 'opacity-70')} aria-busy={isFetching}>
           {items.map((d) => (

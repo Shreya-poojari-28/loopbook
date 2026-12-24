@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Button, Chip, Modal, Spinner } from '@/components/ui/index.js';
+import { Alert, Button, Chip, Modal, Loading } from '@/components/ui/index.js';
 import { useListDesignsQuery } from '@/features/designs/designsApi.js';
 import { imageUrl } from '@/utils/cloudinary.js';
 
@@ -55,9 +55,7 @@ export function DesignPicker({ added, onAdd, onClose }) {
             </span>
           </Alert>
         ) : isFetching && items.length === 0 ? (
-          <div className="grid min-h-40 place-items-center text-muted">
-            <Spinner className="size-5" label="Loading designs" />
-          </div>
+          <Loading label="Loading designs" className="min-h-40" />
         ) : items.length === 0 ? (
           <p className="py-8 text-center text-muted">
             {q ? `No designs match “${q}”.` : 'No designs in the library yet.'}

@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { Alert, Button, LoadError, Spinner } from '@/components/ui/index.js';
+import { Alert, Button, LoadError, Loading } from '@/components/ui/index.js';
 import { cn } from '@/utils/cn.js';
 import { plural } from './chartScale.js';
 import { RequestsChart } from './RequestsChart.jsx';
@@ -79,9 +79,7 @@ export default function AdminDashboardPage() {
       {isError ? (
         <LoadError error={error} onRetry={refetch} fallback={'Couldn’t load the numbers.'} />
       ) : isLoading || !s ? (
-        <div className="grid min-h-[30vh] place-items-center text-muted">
-          <Spinner className="size-6" label="Loading the dashboard" />
-        </div>
+        <Loading label="Loading the dashboard" />
       ) : (
         <div className={cn('grid gap-5', isFetching && 'opacity-70')} aria-busy={isFetching}>
           {s.designs.pendingReviews > 0 && (

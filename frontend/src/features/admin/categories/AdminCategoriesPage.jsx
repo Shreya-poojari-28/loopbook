@@ -1,14 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { BlankLabel } from '@/components/art/index.js';
 import {
   Alert,
   Button,
   Input,
   LoadError,
   Modal,
-  Spinner,
+  Loading,
   useToast,
+  EmptyState,
 } from '@/components/ui/index.js';
 import { useListCategoriesQuery } from '@/features/designs/designsApi.js';
 import {
@@ -211,13 +213,11 @@ export default function AdminCategoriesPage() {
       {isError ? (
         <LoadError error={error} onRetry={refetch} fallback={'Couldn’t load the categories.'} />
       ) : isLoading ? (
-        <div className="grid min-h-[20vh] place-items-center text-muted">
-          <Spinner className="size-6" label="Loading categories" />
-        </div>
+        <Loading label="Loading categories" className="min-h-[20vh]" />
       ) : categories.length === 0 ? (
-        <p className="rounded-card border border-dashed border-line px-4 py-10 text-center text-muted">
-          No categories yet. Add the first one above.
-        </p>
+        <EmptyState art={<BlankLabel className="h-20" />} title="No categories yet.">
+          Add the first one above.
+        </EmptyState>
       ) : (
         <div className="relative overflow-x-auto rounded-card border border-line bg-surface px-4">
           <table className="w-full min-w-[480px] text-left text-[14px]">

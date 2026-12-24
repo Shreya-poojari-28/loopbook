@@ -7,7 +7,7 @@ import {
   TangledYarn,
   YarnBasket,
 } from '@/components/art/index.js';
-import { Alert, Button, LoadError } from '@/components/ui/index.js';
+import { Alert, Button, LoadError, EmptyState } from '@/components/ui/index.js';
 import { useAuth } from '@/features/auth/useAuth.js';
 import { DesignCard, DesignCardSkeleton } from './DesignCard.jsx';
 import { useBrowseDesignsInfiniteQuery, useListCategoriesQuery } from './designsApi.js';
@@ -44,21 +44,21 @@ function resultsLabel(total, q) {
 }
 
 function NoDesigns({ filtered, onClear }) {
+  if (!filtered) {
+    return <EmptyState art={<EmptyBasket className="h-20" />} title="No designs yet." />;
+  }
   return (
-    <div className="grid justify-items-center gap-3 rounded-card border border-line bg-surface px-4 py-10 text-center">
-      {filtered ? <TangledYarn className="h-28" /> : <EmptyBasket className="h-20" />}
-      <p className="font-display text-[1.25rem] font-semibold">
-        {filtered ? 'No designs match these filters.' : 'No designs yet.'}
-      </p>
-      {filtered && (
-        <>
-          <p className="text-muted">Try another word or fewer filters.</p>
-          <Button variant="primary" onClick={onClear}>
-            Clear filters
-          </Button>
-        </>
-      )}
-    </div>
+    <EmptyState
+      art={<TangledYarn className="h-28" />}
+      title="No designs match these filters."
+      actions={
+        <Button variant="primary" onClick={onClear}>
+          Clear filters
+        </Button>
+      }
+    >
+      Try another word or fewer filters.
+    </EmptyState>
   );
 }
 

@@ -1,16 +1,12 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAuth } from '@/features/auth/useAuth.js';
-import { Spinner } from '@/components/ui/index.js';
+import { Loading } from '@/components/ui/index.js';
 import ForbiddenPage from '@/pages/ForbiddenPage.jsx';
 import NotFoundPage from '@/pages/NotFoundPage.jsx';
 import { loginPath } from '@/utils/safeNext.js';
 
 function Checking() {
-  return (
-    <div className="grid min-h-[40vh] place-items-center text-muted">
-      <Spinner className="size-6" label="Checking your sign-in" />
-    </div>
-  );
+  return <Loading label="Checking your sign-in" className="min-h-[40vh]" />;
 }
 
 /** Signed-in users only; others go to /login and come back here afterwards. */

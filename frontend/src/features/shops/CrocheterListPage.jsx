@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { EmptyBasket, Mascot, ScallopEdge, YarnShelf } from '@/components/art/index.js';
-import { Button, LoadError, LoadingShape } from '@/components/ui/index.js';
+import { Button, LoadError, LoadingShape, EmptyState } from '@/components/ui/index.js';
 import { Pagination } from '@/features/designs/Pagination.jsx';
 import { ShopCard, ShopCardSkeleton } from './ShopCard.jsx';
 import { useListShopsQuery } from './shopsApi.js';
@@ -22,25 +22,24 @@ function ListSkeleton() {
 /** The bunny with nothing in the basket yet, and somewhere else to go. */
 function NoShops({ pastTheEnd }) {
   return (
-    <div className="grid justify-items-center gap-4 rounded-card border border-line bg-surface px-4 py-10 text-center">
-      <div className="flex items-end">
-        <Mascot className="h-36" />
-        <EmptyBasket className="-ml-2 h-14" />
-      </div>
-      <div className="grid gap-1">
-        <h2 className="text-[1.25rem]">
-          {pastTheEnd ? 'There are no more crocheters.' : 'No crocheters are taking orders yet.'}
-        </h2>
-        <p className="max-w-[42ch] text-muted">
-          {pastTheEnd
-            ? 'You’ve reached the end of the list.'
-            : 'The shops are still winding their yarn. Look through the designs while you wait.'}
-        </p>
-      </div>
-      <Button as={Link} to={pastTheEnd ? '/crocheters' : '/designs'} variant="primary">
-        {pastTheEnd ? 'Back to the first page' : 'Browse designs'}
-      </Button>
-    </div>
+    <EmptyState
+      art={
+        <div className="flex items-end">
+          <Mascot className="h-36" />
+          <EmptyBasket className="-ml-2 h-14" />
+        </div>
+      }
+      title={pastTheEnd ? 'There are no more crocheters.' : 'No crocheters are taking orders yet.'}
+      actions={
+        <Button as={Link} to={pastTheEnd ? '/crocheters' : '/designs'} variant="primary">
+          {pastTheEnd ? 'Back to the first page' : 'Browse designs'}
+        </Button>
+      }
+    >
+      {pastTheEnd
+        ? 'You’ve reached the end of the list.'
+        : 'The shops are still winding their yarn. Look through the designs while you wait.'}
+    </EmptyState>
   );
 }
 
