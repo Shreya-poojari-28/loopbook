@@ -89,6 +89,8 @@ describe('TrackPage', () => {
       'Meera has your request. Message them to confirm the details.',
     );
     expect(items[2]).toHaveTextContent('Paid(not yet)');
+    expect(status.getAllByText('Now')).toHaveLength(1);
+    expect(items[0]).toHaveTextContent('Now');
 
     const what = within(screen.getByRole('region', { name: 'What you asked for' }));
     expect(what.getByText('₹449')).toBeInTheDocument();
@@ -162,6 +164,10 @@ describe('TrackPage', () => {
     const status = within(screen.getByRole('region', { name: 'Status' }));
     expect(status.getByText('Meera can’t take this request (21 Dec)')).toBeInTheDocument();
     expect(status.getByText('“Fully booked this month”')).toBeInTheDocument();
+    expect(status.getByRole('link', { name: 'Choose another crocheter' })).toHaveAttribute(
+      'href',
+      '/crocheters',
+    );
     expect(status.queryByRole('list')).not.toBeInTheDocument();
     expect(screen.queryByText(/Payment details appear/)).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: /sent to Meera/ })).not.toBeInTheDocument();

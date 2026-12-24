@@ -170,6 +170,92 @@ export function Letter({ color = 'yellow', ...props }) {
   );
 }
 
+/** A thumbs up in a knitted cuff. */
+export function ThumbsUp({ color = 'mint', ...props }) {
+  return (
+    <Art viewBox="0 0 80 80" {...props}>
+      <path
+        d="M28 40c8-5 12-13 13-24 0-5 4-8 8-7 6 2 7 10 4 21h13c6 0 9 5 7 10 3 3 3 7 0 10 2 4 1 8-3 9 1 5-2 9-7 9H43c-6 0-10-1-15-4Z"
+        fill={yarn('cream')}
+      />
+      <path d="M56 40h15M56 50h16M56 59h13" strokeWidth="1.7" opacity=".6" />
+      <rect x="7" y="34" width="21" height="36" rx="5" fill={yarn(color)} />
+      <path d="M12 41h11M12 48h11M12 55h11M12 62h11" strokeWidth="1.7" opacity=".5" />
+    </Art>
+  );
+}
+
+/** A crocheted coin purse with a clasp, and a coin on its way in. */
+export function CoinPurse({ color = 'pink', ...props }) {
+  return (
+    <Art viewBox="0 0 80 80" {...props}>
+      <circle cx="54" cy="15" r="10" fill={yarn('yellow')} />
+      <circle cx="54" cy="15" r="5" strokeWidth="1.5" opacity=".6" />
+      <path
+        d="M16 36C8 46 5 55 8 64c2 7 10 10 32 10s30-3 32-10c3-9 0-18-8-28Z"
+        fill={yarn(color)}
+      />
+      <rect x="12" y="29" width="56" height="10" rx="5" fill={yarn('yellow')} />
+      <circle cx="36" cy="27" r="4" fill={yarn('orange')} />
+      <circle cx="44" cy="27" r="4" fill={yarn('orange')} />
+      <path
+        d="M22 48l4 4 4-4M36 48l4 4 4-4M50 48l4 4 4-4M29 60l4 4 4-4M43 60l4 4 4-4"
+        strokeWidth="1.7"
+        opacity=".45"
+      />
+    </Art>
+  );
+}
+
+/** A ball of yarn with the hook in it: being made. */
+export function YarnAndHook({ color = 'lilac', ...props }) {
+  return (
+    <Art viewBox="0 0 80 80" {...props}>
+      <HookShape color="orange" transform="translate(52 -4) rotate(28) scale(.8)" />
+      <BallShape color={color} tail transform="translate(-4 14)" />
+    </Art>
+  );
+}
+
+const POMS = [
+  { color: 'pink', x: 34, y: 42, r: 24 },
+  { color: 'yellow', x: 82, y: 30, r: 18 },
+  { color: 'mint', x: 118, y: 52, r: 21 },
+];
+
+/** A point `radius` from the middle of a pom-pom, `turn` of the way round it. */
+function around({ x, y }, radius, turn) {
+  const angle = turn * 2 * Math.PI;
+  return `${(x + radius * Math.cos(angle)).toFixed(1)} ${(y + radius * Math.sin(angle)).toFixed(1)}`;
+}
+
+const ENDS = Array.from({ length: 26 }, (_, i) => i);
+
+/** The shaggy edge of a pom-pom: yarn ends, some longer than others. */
+const shag = (pom) =>
+  `M${ENDS.map((i) => `${around(pom, pom.r * (i % 3 ? 1.08 : 1.18), i / 26)}L${around(pom, pom.r * 0.92, (i + 0.5) / 26)}`).join('L')}Z`;
+
+/** Its strands, all coming out of the middle. */
+const strands = (pom) =>
+  ENDS.map(
+    (i) =>
+      `M${around(pom, pom.r * (i % 2 ? 0.25 : 0.5), i / 26)}L${around(pom, pom.r * 0.8, i / 26)}`,
+  ).join('');
+
+/** Three yarn pom-poms: a small celebration. */
+export function PomPoms(props) {
+  return (
+    <Art viewBox="0 0 148 82" {...props}>
+      {POMS.map((pom) => (
+        <g key={pom.color}>
+          <path d={shag(pom)} fill={yarn(pom.color)} strokeWidth="1.8" />
+          <path d={strands(pom)} strokeWidth="1.5" opacity=".4" />
+        </g>
+      ))}
+    </Art>
+  );
+}
+
 /** A parcel tied up with yarn: the finished piece. */
 export function Parcel({ color = 'blue', ...props }) {
   return (

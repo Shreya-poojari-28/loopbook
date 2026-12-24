@@ -1,6 +1,6 @@
 import { Link, useLocation, useParams } from 'react-router';
+import { CoinPurse, Mascot, PomPoms, PriceTag, YarnAvatar } from '@/components/art/index.js';
 import {
-  Alert,
   Button,
   LoadError,
   LoadingShape,
@@ -10,11 +10,11 @@ import {
 } from '@/components/ui/index.js';
 import NotFoundPage from '@/pages/NotFoundPage.jsx';
 import { imageUrl } from '@/utils/cloudinary.js';
-import { cn } from '@/utils/cn.js';
 import { formatDate } from '@/utils/date.js';
 import { formatRupees } from '@/utils/money.js';
 import { useGetTrackingQuery } from './requestsApi.js';
-import { budgetText, firstName, STEP_LABEL, stepHelp } from './trackingText.js';
+import { budgetText, firstName } from './trackingText.js';
+import { TrackSteps } from './TrackSteps.jsx';
 
 function useCopy() {
   const toast = useToast();
@@ -72,14 +72,15 @@ function SentBanner({ request, maker }) {
   return (
     <section
       aria-labelledby="sent-banner"
-      className="mb-6 grid gap-3 rounded-panel bg-accent-soft px-5 py-4"
+      className="stitched relative mb-6 grid gap-3 rounded-panel bg-accent-soft p-5 sm:p-6"
     >
-      <h2 id="sent-banner" className="text-accent">
+      <PomPoms className="h-16 motion-safe:animate-rock sm:absolute sm:top-5 sm:right-6 sm:h-20" />
+      <h2 id="sent-banner" className="text-[1.4rem] text-accent sm:pr-44">
         {custom ? 'Custom request' : 'Request'} sent to {maker}
       </h2>
       {request.contact ? (
         <>
-          <p className="text-[14.5px]">
+          <p className="text-[14.5px] sm:pr-44">
             Next, message {maker} so you can{' '}
             {custom ? 'agree the price and date' : 'confirm the details and how to pay'}. This
             message is ready to send:
@@ -109,65 +110,24 @@ function TrackingLink({ url }) {
   );
 }
 
-function Steps({ request, maker }) {
-  const custom = request.type === 'custom';
-  return (
-    <ol className="mt-2.5 grid">
-      {request.steps.map((step, i) => (
-        <li
-          key={step.status}
-          aria-current={step.current ? 'step' : undefined}
-          className="relative grid grid-cols-[22px_1fr] gap-3 pb-4 last:pb-0"
-        >
-          {i < request.steps.length - 1 && (
-            <span aria-hidden="true" className="absolute top-5 bottom-0 left-2.5 w-0.5 bg-line" />
-          )}
-          <span
-            aria-hidden="true"
-            className={cn(
-              'relative z-[1] grid size-[22px] place-items-center rounded-full border-2 text-[12px]',
-              step.done
-                ? 'border-accent bg-accent text-accent-ink'
-                : 'border-line bg-surface text-transparent',
-              step.current && 'ring-4 ring-accent-soft',
-            )}
-          >
-            {step.done && !step.current ? '✓' : ''}
-          </span>
-          <div className="grid gap-0.5">
-            <span className="flex flex-wrap items-baseline gap-x-2">
-              <b className={cn(!step.done && 'font-medium text-muted')}>
-                {STEP_LABEL[step.status]}
-                {step.status === 'accepted' && custom ? ' with agreed price' : ''}
-              </b>
-              {step.at && <span className="text-[12.5px] text-muted">{formatDate(step.at)}</span>}
-              <span className="sr-only">{step.done ? '(done)' : '(not yet)'}</span>
-            </span>
-            {step.current && (
-              <span className="text-[13.5px] text-muted">
-                {stepHelp(step.status, { maker, custom })}
-              </span>
-            )}
-          </div>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
+/** Declined or cancelled: say so kindly, and show the way to someone else. */
 function Closed({ request, maker }) {
   const declined = request.closed.status === 'declined';
   return (
-    <Alert tone="info">
-      <span className="grid gap-1">
-        <b>
+    <div className="grid justify-items-center gap-3 rounded-card bg-butter px-5 py-6 text-center">
+      <Mascot className="h-28" />
+      <div role="status" className="grid gap-1.5 text-[14.5px]">
+        <b className="font-display text-[1.1rem] font-semibold">
           {declined ? `${maker} can’t take this request` : 'This request was cancelled'}
           {request.closed.at && ` (${formatDate(request.closed.at)})`}
         </b>
         {request.closed.note && <span>“{request.closed.note}”</span>}
         <span>Nothing more will happen with it. You won’t be asked to pay.</span>
-      </span>
-    </Alert>
+      </div>
+      <Button as={Link} to="/crocheters" className="mt-1">
+        Choose another crocheter
+      </Button>
+    </div>
   );
 }
 
@@ -175,23 +135,22 @@ function DesignSummary({ request }) {
   const { design, options } = request;
   const picked = [options.colour, options.size].filter(Boolean).join(' · ');
   return (
-    <section
-      aria-label="What you asked for"
-      className="grid grid-cols-[72px_1fr] items-center gap-3.5 rounded-panel border border-line bg-surface p-4"
-    >
-      <div className="size-[72px] overflow-hidden rounded-md bg-sunk">
-        {design?.cover && (
-          <img
-            src={imageUrl(design.cover.url, { width: 144, height: 144 })}
-            alt=""
-            width="72"
-            height="72"
-            className="size-full object-cover"
-          />
+    <PriceTag as="section" aria-label="What you asked for" className="flex items-center gap-4">
+      {design?.cover && (
+        <img
+          src={imageUrl(design.cover.url, { width: 176, height: 176 })}
+          alt=""
+          width="88"
+          height="88"
+          className="size-22 shrink-0 rounded-card bg-surface object-cover"
+        />
+      )}
+      <div className="grid min-w-0 gap-0.5 text-[14px]">
+        {request.price != null && (
+          <b className="font-display text-[1.4rem] font-semibold tabular-nums">
+            {formatRupees(request.price)}
+          </b>
         )}
-      </div>
-      <div className="grid gap-0.5 text-[14px]">
-        {request.price != null && <b className="tabular-nums">{formatRupees(request.price)}</b>}
         {picked && <span>{picked}</span>}
         {options.notes && <span className="text-muted">“{options.notes}”</span>}
         {design && (
@@ -200,7 +159,7 @@ function DesignSummary({ request }) {
           </Link>
         )}
       </div>
-    </section>
+    </PriceTag>
   );
 }
 
@@ -214,10 +173,7 @@ function CustomSummary({ request, maker }) {
     c.neededBy && `Needed by ${formatDate(c.neededBy)}`,
   ].filter(Boolean);
   return (
-    <section
-      aria-labelledby="custom-summary"
-      className="grid gap-2.5 rounded-panel border border-line bg-surface p-4"
-    >
+    <PriceTag as="section" aria-labelledby="custom-summary" className="grid gap-2.5">
       <h2 id="custom-summary" className="text-[1.05rem]">
         What you asked for
       </h2>
@@ -263,7 +219,7 @@ function CustomSummary({ request, maker }) {
           The agreed price appears here once {maker} accepts.
         </p>
       )}
-    </section>
+    </PriceTag>
   );
 }
 
@@ -273,9 +229,10 @@ function ShopPanel({ request, maker }) {
   return (
     <section
       aria-labelledby="shop-panel"
-      className="grid gap-2.5 rounded-panel border border-line bg-surface p-4"
+      className="grid gap-3 rounded-panel border border-line bg-surface p-5"
     >
-      <h2 id="shop-panel" className="text-[1.05rem]">
+      <h2 id="shop-panel" className="flex items-center gap-2.5 text-[1.15rem]">
+        {shop && <YarnAvatar name={shop.displayName} seed={shop.handle} className="size-10" />}
         {shop ? (
           <Link
             to={`/c/${encodeURIComponent(shop.handle)}`}
@@ -290,9 +247,12 @@ function ShopPanel({ request, maker }) {
       <p className="text-[14px] text-muted">Chat and payment happen with {maker} directly.</p>
       {!closed &&
         (paymentNote ? (
-          <div className="grid gap-1 rounded-card bg-sunk px-3 py-2.5 text-[14px]">
-            <b>How to pay</b>
-            <span className="whitespace-pre-line">{paymentNote}</span>
+          <div className="flex items-start gap-3 rounded-card bg-blush px-3.5 py-3 text-[14px]">
+            <CoinPurse className="h-11" />
+            <div className="grid min-w-0 gap-1">
+              <b>How to pay</b>
+              <span className="break-words whitespace-pre-line">{paymentNote}</span>
+            </div>
           </div>
         ) : request.status === 'sent' ? (
           <p className="text-[13px] text-muted">
@@ -371,27 +331,27 @@ export default function TrackPage() {
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section
           aria-labelledby="status"
-          className="grid gap-3 rounded-panel border border-line bg-surface p-4 sm:p-5"
+          className="stitched grid gap-3 rounded-panel border border-line bg-surface p-5 sm:p-6"
         >
-          <h2 id="status" className="text-[1.05rem]">
+          <h2 id="status" className="mb-1 text-[1.15rem]">
             Status
           </h2>
           {request.closed ? (
             <Closed request={request} maker={maker} />
           ) : (
-            <Steps request={request} maker={maker} />
+            <TrackSteps request={request} maker={maker} />
           )}
           <p className="text-[13px] text-muted">
             Bookmark this page. It updates whenever {maker} changes the status. No login needed.
           </p>
         </section>
         <div className="grid gap-4">
+          <ShopPanel request={request} maker={maker} />
           {custom && request.custom ? (
             <CustomSummary request={request} maker={maker} />
           ) : (
             <DesignSummary request={request} />
           )}
-          <ShopPanel request={request} maker={maker} />
         </div>
       </div>
     </>
