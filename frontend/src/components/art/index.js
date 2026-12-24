@@ -21,6 +21,7 @@ export {
   StitchMarker,
   TangledYarn,
   ThumbsUp,
+  WishBasket,
   YarnAndHook,
   YarnBall,
   YarnBasket,

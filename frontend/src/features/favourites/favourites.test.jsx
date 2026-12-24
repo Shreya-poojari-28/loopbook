@@ -198,6 +198,21 @@ describe('saved designs page', () => {
     expect(screen.getByText('2 designs')).toBeInTheDocument();
   });
 
+  it('lets the yarn of a removed card run out, then closes the gap', async () => {
+    saved = [design(1), design(2), design(3)];
+    const user = userEvent.setup();
+    const { container } = renderApp('/me/favourites', as(['d1', 'd2', 'd3']));
+
+    await user.click(await savedButton(2));
+    await waitFor(() => expect(screen.queryByText('Design 2')).toBeNull());
+    // Only for the eyes: screen readers have the two cards left.
+    expect(screen.getAllByRole('listitem').filter((li) => li.querySelector('h3'))).toHaveLength(2);
+    const place = () => container.querySelector('li[aria-hidden="true"]');
+    expect(place().previousSibling).toHaveTextContent('Design 1');
+    expect(place().nextSibling).toHaveTextContent('Design 3');
+    await waitFor(() => expect(place()).toBeNull(), { timeout: 2000 });
+  });
+
   it('goes to the last page left when a page becomes empty', async () => {
     saved = Array.from({ length: 13 }, (_, i) => design(i + 1));
     const user = userEvent.setup();

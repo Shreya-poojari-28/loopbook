@@ -49,6 +49,40 @@ export function EmptyBasket(props) {
   );
 }
 
+const HEARTS = [
+  { color: 'yellow', transform: 'translate(58 18) scale(2)' },
+  { color: 'pink', transform: 'translate(24 38) rotate(-10 14 14) scale(1.9)' },
+  { color: 'lilac', transform: 'translate(98 36) rotate(12 14 14) scale(1.9)' },
+];
+
+/** A basket full of crocheted hearts: the designs someone saved. */
+export function WishBasket(props) {
+  return (
+    <Art viewBox="8 12 162 134" {...props}>
+      {HEARTS.map(({ color, transform }) => (
+        <g key={color} transform={transform} strokeWidth="1.1">
+          <path
+            d="M14 24.5C7.5 20.5 3 16.5 3 11c0-6.5 8-8.5 11-3 3-5.5 11-3.5 11 3 0 5.5-4.5 9.5-11 13.5Z"
+            fill={yarn(color)}
+          />
+          <path
+            d="M6.4 8.6l1.6 2.2 1.6-2.2M18.4 8.6l1.6 2.2 1.6-2.2M12.4 11l1.6 2.2 1.6-2.2M8.6 13.6l1.6 2.2 1.6-2.2M16.2 13.6l1.6 2.2 1.6-2.2"
+            strokeWidth=".9"
+            opacity=".5"
+          />
+        </g>
+      ))}
+      <BasketShape />
+      <rect x="17" y="80" width="144" height="15" rx="7.5" fill={yarn('orange')} />
+      <path
+        d="M29 90l6-5M43 90l6-5M57 90l6-5M71 90l6-5M85 90l6-5M99 90l6-5M113 90l6-5M127 90l6-5M141 90l6-5"
+        strokeWidth="1.7"
+        opacity=".6"
+      />
+    </Art>
+  );
+}
+
 const SHELVES = [
   { y: 58, colors: ['pink', 'yellow', 'mint', 'lilac', 'orange'] },
   { y: 130, colors: ['blue', 'orange', 'pink', 'yellow', 'mint'] },
