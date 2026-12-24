@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { jsonResponse, renderApp } from '@/test/renderApp.jsx';
@@ -100,32 +100,98 @@ describe('design library', () => {
   });
 
   it('reads filters from a shared link', async () => {
-    renderApp('/designs?category=bags&difficulty=easy&page=2');
+    renderApp('/designs?category=bags&difficulty=easy');
     await screen.findByText('2 designs');
-    expect(lastRequest()).toEqual({ category: 'bags', difficulty: 'easy', page: '2', limit: '12' });
+    expect(lastRequest()).toEqual({ category: 'bags', difficulty: 'easy', limit: '12' });
     expect(screen.getByRole('button', { name: 'Easy' })).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('links to other pages and goes back to page 1 when a filter changes', async () => {
-    designsResponse = (url) =>
-      jsonResponse(200, {
-        success: true,
-        data: [design(Number(url.searchParams.get('page') ?? 1) * 10)],
-        meta: { page: 1, limit: 12, total: 30, pages: 3, sort: 'newest' },
-      });
-    const user = userEvent.setup();
-    const { router } = renderApp('/designs?category=bags');
-    const pages = within(await screen.findByRole('navigation', { name: 'Pages' }));
+  describe('scrolling', () => {
+    let observers;
+    /** Scrolls the placeholders into view. */
+    const reachEnd = () =>
+      act(async () => observers.forEach((o) => o.callback([{ isIntersecting: true }])));
 
-    expect(pages.getByRole('link', { name: 'Page 1' })).toHaveAttribute('aria-current', 'page');
-    await user.click(pages.getByRole('link', { name: 'Next →' }));
-    await waitFor(() => expect(router.state.location.search).toBe('?category=bags&page=2'));
-    expect(await screen.findByText('Design 20')).toBeInTheDocument();
+    beforeEach(() => {
+      observers = new Set();
+      vi.stubGlobal(
+        'IntersectionObserver',
+        class {
+          constructor(callback) {
+            this.callback = callback;
+          }
+          observe() {
+            observers.add(this);
+          }
+          disconnect() {
+            observers.delete(this);
+          }
+        },
+      );
+      // Page 2 repeats a design from page 1, as when one is added in between.
+      const pages = { 1: [design(1), design(2)], 2: [design(2), design(3)], 3: [design(4)] };
+      designsResponse = (url) =>
+        jsonResponse(200, {
+          success: true,
+          data: pages[url.searchParams.get('page') ?? 1],
+          meta: { page: 1, limit: 12, total: 4, pages: 3, sort: 'newest' },
+        });
+    });
 
-    await user.click(screen.getByRole('button', { name: 'Easy' }));
-    await waitFor(() =>
-      expect(router.state.location.search).toBe('?category=bags&difficulty=easy'),
-    );
+    it('loads the next designs until there are no more', async () => {
+      const { container } = renderApp('/designs?category=bags');
+      await screen.findByText('4 designs');
+      expect(container.querySelectorAll('.shimmer').length).toBeGreaterThan(0);
+      expect(designRequests).toHaveLength(1);
+
+      await reachEnd();
+      expect(await screen.findByText('Design 3')).toBeInTheDocument();
+      expect(lastRequest()).toEqual({ category: 'bags', page: '2', limit: '12' });
+      expect(screen.getAllByText('Design 2')).toHaveLength(1);
+
+      await reachEnd();
+      expect(await screen.findByText('Design 4')).toBeInTheDocument();
+      expect(screen.getByText('Design 1')).toBeInTheDocument();
+      expect(container.querySelector('.shimmer')).toBeNull();
+      expect(observers.size).toBe(0);
+      expect(designRequests).toHaveLength(3);
+      await expectNoA11yViolations();
+    });
+
+    it('starts again from the first designs when a filter changes', async () => {
+      const user = userEvent.setup();
+      const { router } = renderApp('/designs?category=bags');
+      await screen.findByText('4 designs');
+      await reachEnd();
+      await screen.findByText('Design 3');
+
+      await user.click(screen.getByRole('button', { name: 'Easy' }));
+      await waitFor(() => expect(screen.queryByText('Design 3')).toBeNull());
+      expect(router.state.location.search).toBe('?category=bags&difficulty=easy');
+      expect(lastRequest()).toEqual({ category: 'bags', difficulty: 'easy', limit: '12' });
+    });
+
+    it('keeps the list and offers a retry when the next designs fail', async () => {
+      const works = designsResponse;
+      const user = userEvent.setup();
+      renderApp('/designs');
+      await screen.findByText('4 designs');
+
+      designsResponse = () =>
+        jsonResponse(500, {
+          success: false,
+          error: { code: 'INTERNAL', message: 'Something broke' },
+        });
+      await reachEnd();
+      expect(await screen.findByText('Something broke')).toBeInTheDocument();
+      expect(screen.getByText('Design 1')).toBeInTheDocument();
+      expect(observers.size).toBe(0);
+
+      designsResponse = works;
+      await user.click(screen.getByRole('button', { name: 'Try again' }));
+      expect(await screen.findByText('Design 3')).toBeInTheDocument();
+      expect(screen.queryByText('Something broke')).toBeNull();
+    });
   });
 
   it('offers to clear filters when nothing matches', async () => {

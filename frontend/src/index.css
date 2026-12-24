@@ -31,6 +31,8 @@
   --bad-soft: #fbe0db;
   --wa: #1a8549;
   --scrim: rgb(64 45 47 / 0.45);
+  /* The light that passes over loading placeholders. */
+  --glint: #fffcf7;
   /* Yarn tints for panels and labels, and the thread that stitches them on. */
   --blush: #fbe1e2;
   --butter: #fdeec8;
@@ -63,6 +65,7 @@
   --bad-soft: #4d2a2a;
   --wa: #1a8549;
   --scrim: rgb(12 7 8 / 0.65);
+  --glint: #594844;
   --blush: #4b3034;
   --butter: #463820;
   --peach: #4a3327;
@@ -162,6 +165,12 @@
       transform: rotate(720deg);
     }
   }
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  @keyframes shimmer {
+    to {
+      transform: translateX(100%);
+    }
+  }
   --animate-toast-in: toast-in 160ms ease-out;
   @keyframes toast-in {
     from {
@@ -186,6 +195,23 @@
     border: 1.5px dashed var(--stitch);
     border-radius: 14px;
     pointer-events: none;
+  }
+}
+
+/* A band of light passing over a loading placeholder (still for people who prefer less motion). */
+@utility shimmer {
+  position: relative;
+  overflow: hidden;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(100deg, transparent 20%, var(--glint) 50%, transparent 80%);
+    animation: var(--animate-shimmer);
+    @media (prefers-reduced-motion: reduce) {
+      display: none;
+    }
   }
 }
 

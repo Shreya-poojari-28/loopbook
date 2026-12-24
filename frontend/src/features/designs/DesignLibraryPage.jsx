@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Link, useLocation } from 'react-router';
 import {
   CrochetHook,
@@ -10,10 +10,9 @@ import {
 import { Alert, Button, LoadError } from '@/components/ui/index.js';
 import { useAuth } from '@/features/auth/useAuth.js';
 import { DesignCard, DesignCardSkeleton } from './DesignCard.jsx';
-import { useListCategoriesQuery, useListDesignsQuery } from './designsApi.js';
+import { useBrowseDesignsInfiniteQuery, useListCategoriesQuery } from './designsApi.js';
 import { FilterBar, SearchBox } from './LibraryFilters.jsx';
 import { PAGE_SIZE, toApiParams, useLibraryFilters } from './libraryFilters.js';
-import { Pagination } from './Pagination.jsx';
 
 function Intro({ role }) {
   if (role === 'crocheter') {
@@ -63,28 +62,61 @@ function NoDesigns({ filtered, onClear }) {
   );
 }
 
-/** /designs: the public design library with search, filters and pages, all in the URL. */
+const GRID = 'grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-[18px]';
+
+/** Placeholders for the next designs. They ask for them when they are nearly in view. */
+function NextDesigns({ count, onNear }) {
+  const first = useRef(null);
+  const near = useRef(onNear);
+  useEffect(() => {
+    near.current = onNear;
+  }, [onNear]);
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => entries.some((e) => e.isIntersecting) && near.current(),
+      { rootMargin: '600px 0px' },
+    );
+    observer.observe(first.current);
+    return () => observer.disconnect();
+  }, []);
+
+  return Array.from({ length: count }, (_, i) => (
+    <li key={i} ref={i === 0 ? first : undefined} aria-hidden="true" className="grid">
+      <DesignCardSkeleton />
+    </li>
+  ));
+}
+
+/** /designs: the public design library. Search and filters are in the URL; more load on scroll. */
 export default function DesignLibraryPage() {
   const { user } = useAuth();
   const location = useLocation();
   const { filters, update } = useLibraryFilters();
   const categories = useListCategoriesQuery();
-  const designs = useListDesignsQuery(toApiParams(filters));
-  const resultsRef = useRef(null);
-  const firstPage = useRef(filters.page);
+  // Old links with ?page= still open; the list just starts at the top.
+  const {
+    data,
+    isLoading,
+    isFetching,
+    isFetchingNextPage,
+    isError,
+    error,
+    refetch,
+    hasNextPage,
+    fetchNextPage,
+  } = useBrowseDesignsInfiniteQuery(toApiParams({ ...filters, page: 1 }));
 
-  const { data, isLoading, isFetching, isError, error, refetch } = designs;
-  const items = data?.items ?? [];
-  const total = data?.page?.total ?? 0;
-  const pages = data?.page?.pages ?? 0;
+  // A design added while someone scrolls moves the rest along, so one can come back twice.
+  const items = useMemo(() => {
+    const byId = new Map();
+    data?.pages.forEach((p) => p.items.forEach((d) => byId.has(d.id) || byId.set(d.id, d)));
+    return [...byId.values()];
+  }, [data]);
+  const total = data?.pages.at(-1)?.page?.total ?? 0;
+  const changing = isFetching && !isFetchingNextPage;
   const filtered = Boolean(filters.q || filters.category || filters.difficulty.length);
-
-  // On a page change, bring the top of the results into view (not on first load).
-  useEffect(() => {
-    if (firstPage.current === filters.page) return;
-    firstPage.current = filters.page;
-    resultsRef.current?.scrollIntoView({ block: 'start' });
-  }, [filters.page]);
 
   const category = categories.data?.find((c) => c.slug === filters.category);
   const title = category ? `${category.name} designs` : 'Design library';
@@ -119,17 +151,17 @@ export default function DesignLibraryPage() {
 
       <FilterBar filters={filters} categories={categories.data ?? []} onChange={update} />
 
-      <div ref={resultsRef} className="mt-5 scroll-mt-28">
+      <div className="mt-5">
         {/* Cards use h3 titles; this keeps the heading levels in order for screen readers. */}
         <h2 className="sr-only">Designs</h2>
         <p role="status" className="mb-3 min-h-5 text-[13.5px] text-muted">
-          {!isLoading && !isError && resultsLabel(total, filters.q)}
+          {data && resultsLabel(total, filters.q)}
         </p>
 
-        {isError ? (
+        {isError && !items.length ? (
           <LoadError error={error} onRetry={refetch} />
         ) : isLoading ? (
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-[18px]">
+          <div className={GRID}>
             {Array.from({ length: PAGE_SIZE }, (_, i) => (
               <DesignCardSkeleton key={i} />
             ))}
@@ -142,17 +174,29 @@ export default function DesignLibraryPage() {
         ) : (
           <ul
             aria-busy={isFetching}
-            className={`grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-[18px] transition-opacity ${isFetching ? 'opacity-60' : ''}`}
+            className={`${GRID} transition-opacity ${changing ? 'opacity-60' : ''}`}
           >
             {items.map((d, i) => (
               <li key={d.id} className="grid">
                 <DesignCard design={d} eager={i < 4} librarySearch={location.search} />
               </li>
             ))}
+            {hasNextPage && !isError && !changing && (
+              <NextDesigns
+                // A new observer after each page, so a tall screen keeps filling up.
+                key={data.pages.length}
+                count={Math.min(PAGE_SIZE, Math.max(1, total - items.length))}
+                onNear={() => !isFetching && fetchNextPage()}
+              />
+            )}
           </ul>
         )}
 
-        {!isError && <Pagination filters={filters} pages={pages} />}
+        {isError && items.length > 0 && (
+          <div className="mt-6">
+            <LoadError error={error} onRetry={() => (hasNextPage ? fetchNextPage() : refetch())} />
+          </div>
+        )}
       </div>
     </>
   );

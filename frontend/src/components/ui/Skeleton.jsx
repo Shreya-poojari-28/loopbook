@@ -1,13 +1,8 @@
 import { cn } from '@/utils/cn.js';
 
-/** A grey placeholder block for content that's loading. Size it with `className`. */
+/** A placeholder block with a passing shimmer, for content that's loading. Size it with `className`. */
 export function Skeleton({ className }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn('block animate-pulse rounded bg-sunk motion-reduce:animate-none', className)}
-    />
-  );
+  return <span aria-hidden="true" className={cn('shimmer block rounded bg-sunk', className)} />;
 }
 
 /**

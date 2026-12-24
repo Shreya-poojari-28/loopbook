@@ -18,6 +18,26 @@ export const designsApi = api.injectEndpoints({
         ...(result?.items ?? []).map((d) => ({ type: 'Design', id: d.id })),
       ],
     }),
+    /**
+     * The library, loaded page by page as the reader scrolls: `{ pages: [{ items, page }] }`.
+     * Kept for 10 minutes, so going back from a design returns to the same place in the list.
+     */
+    browseDesigns: build.infiniteQuery({
+      infiniteQueryOptions: {
+        initialPageParam: 1,
+        getNextPageParam: (last, _all, page) => (page < (last.page?.pages ?? 0) ? page + 1 : null),
+      },
+      query: ({ queryArg, pageParam }) => ({
+        url: '/designs',
+        params: cleanParams({ ...queryArg, page: pageParam > 1 ? pageParam : undefined }),
+      }),
+      transformResponse: (items, meta) => ({ items: items ?? [], page: meta?.page ?? null }),
+      providesTags: (result) => [
+        { type: 'Design', id: 'LIST' },
+        ...(result?.pages ?? []).flatMap((p) => p.items.map((d) => ({ type: 'Design', id: d.id }))),
+      ],
+      keepUnusedDataFor: 600,
+    }),
     /** Design page: details plus `kit` (what the make kit holds) and `original` (its maker). */
     getDesign: build.query({
       query: (slug) => `/designs/${encodeURIComponent(slug)}`,
@@ -41,6 +61,7 @@ export const designsApi = api.injectEndpoints({
 
 export const {
   useListDesignsQuery,
+  useBrowseDesignsInfiniteQuery,
   useGetDesignQuery,
   useGetMakeKitQuery,
   useListCategoriesQuery,
