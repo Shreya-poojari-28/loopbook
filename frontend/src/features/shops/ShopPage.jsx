@@ -43,7 +43,7 @@ function ShopBanner({ shop, color }) {
           </p>
           <h1 className="wrap-anywhere">{shop.displayName}</h1>
         </div>
-        <div className="grid min-w-0 justify-items-center gap-3 sm:justify-items-start">
+        <div className="grid min-w-0 content-start justify-items-center gap-3 sm:justify-items-start">
           {shop.bio && (
             <p className="flex max-w-[60ch] items-start gap-2.5 rounded-l-2xl rounded-r-md border border-stitch bg-surface py-2.5 pr-4 pl-3 text-left text-[14.5px]">
               <span
