@@ -11,7 +11,7 @@ function Logo() {
   return (
     <Link
       to="/"
-      className="flex items-center gap-2 font-display text-xl font-bold text-ink no-underline"
+      className="flex items-center gap-2 font-display text-xl font-semibold text-ink no-underline"
     >
       <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" className="text-accent">
         <circle cx="13" cy="13" r="10" fill="none" stroke="currentColor" strokeWidth="3" />

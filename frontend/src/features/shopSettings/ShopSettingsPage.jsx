@@ -13,7 +13,7 @@ export default function ShopSettingsPage() {
   const { data: shop, isLoading, isError, error, refetch } = useGetMyShopQuery();
 
   return (
-    <section className="grid max-w-3xl gap-6">
+    <section className="grid max-w-3xl grid-cols-1 gap-6">
       <title>My shop · Loopbook</title>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-1">

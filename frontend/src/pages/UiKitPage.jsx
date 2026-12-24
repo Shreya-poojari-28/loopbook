@@ -1,5 +1,19 @@
 import { useState } from 'react';
 import {
+  ChainDivider,
+  CrochetHook,
+  GrannySquare,
+  Mascot,
+  SafetyEyes,
+  ScallopEdge,
+  SewingButton,
+  StitchMarker,
+  YARN_COLORS,
+  YarnBall,
+  YarnBasket,
+  YarnLabel,
+} from '@/components/art/index.js';
+import {
   Button,
   Card,
   Chip,
@@ -30,6 +44,23 @@ const SWATCHES = [
   'bad',
   'bad-soft',
   'wa',
+  'blush',
+  'butter',
+  'peach',
+  'sky',
+  'stitch',
+  'art-line',
+  ...YARN_COLORS.map((c) => `yarn-${c}`),
+];
+
+const DRAWINGS = [
+  ['Mascot', <Mascot className="h-32" />],
+  ['YarnBasket', <YarnBasket className="h-32" />],
+  ['GrannySquare', <GrannySquare className="h-20" />],
+  ['CrochetHook', <CrochetHook className="h-28" />],
+  ['StitchMarker', <StitchMarker className="h-14" />],
+  ['SewingButton', <SewingButton className="h-14" />],
+  ['SafetyEyes', <SafetyEyes className="h-10" />],
 ];
 
 function Section({ title, children }) {
@@ -73,12 +104,55 @@ export default function UiKitPage() {
             <div key={name} className="grid gap-1.5 text-[13px]">
               <div
                 className="h-14 rounded-md border border-line"
-                style={{ background: `var(--${name})` }}
+                style={{ background: `var(--${name.startsWith('yarn-') ? 'color-' : ''}${name})` }}
               />
               <code className="font-mono text-muted">{name}</code>
             </div>
           ))}
         </div>
+      </Section>
+
+      <Section title="Drawings">
+        <Card className="flex-row flex-wrap items-end gap-x-9 gap-y-6">
+          {DRAWINGS.map(([name, art]) => (
+            <figure key={name} className="grid justify-items-center gap-2">
+              {art}
+              <figcaption className="font-mono text-[12px] text-muted">{name}</figcaption>
+            </figure>
+          ))}
+        </Card>
+        <Card className="flex-row flex-wrap items-end gap-6">
+          {YARN_COLORS.map((color) => (
+            <figure key={color} className="grid justify-items-center gap-2">
+              <YarnBall color={color} className="h-14" />
+              <figcaption className="font-mono text-[12px] text-muted">{color}</figcaption>
+            </figure>
+          ))}
+          <YarnBall className="h-6" />
+          <CrochetHook className="h-8" />
+          <SewingButton color="orange" className="h-6" />
+          <StitchMarker className="h-6" />
+        </Card>
+      </Section>
+
+      <Section title="Stitched parts">
+        <ChainDivider />
+        <div>
+          <div className="rounded-t-card bg-blush bg-stitches px-5 pt-4 pb-3">
+            Panel with knit stitches and a scalloped edge
+          </div>
+          <ScallopEdge className="text-blush" />
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <YarnLabel className="text-xl">₹899</YarnLabel>
+          <YarnLabel tone="blush">from ₹450</YarnLabel>
+          <YarnLabel tone="mint">12 designs</YarnLabel>
+          <YarnLabel tone="sky">5 days</YarnLabel>
+        </div>
+        <Card stitched className="max-w-md gap-1.5">
+          <h3>Stitched card</h3>
+          <p className="text-muted">Sewn on with a dashed thread, for the one card that matters.</p>
+        </Card>
       </Section>
 
       <Section title="Type">
@@ -92,7 +166,7 @@ export default function UiKitPage() {
           </p>
           <p className="text-muted">Muted text for hints and meta.</p>
           <p className="font-mono text-[13px]">RQ-1001 · Rnd 4: (sc, inc) × 6 — 18 sts</p>
-          <p className="font-display text-xl font-bold tabular-nums">₹899</p>
+          <p className="font-display text-xl font-semibold tabular-nums">₹899</p>
         </Card>
       </Section>
 

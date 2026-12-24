@@ -13,7 +13,7 @@ function ShopHeader({ shop }) {
     <section className="mb-6 grid items-center gap-4 rounded-panel border border-line bg-surface p-5 sm:grid-cols-[auto_1fr_auto]">
       <div
         aria-hidden="true"
-        className="grid size-[76px] place-items-center rounded-full bg-yarn-yellow font-display text-[1.8rem] font-bold text-[#251F38]"
+        className="grid size-[76px] place-items-center rounded-full bg-yarn-yellow font-display text-[1.8rem] font-semibold text-yarn-ink"
       >
         {shop.displayName.trim()[0]?.toUpperCase()}
       </div>
@@ -72,7 +72,7 @@ function HowItWorks({ maker, custom }) {
       <ol className="grid gap-3 sm:grid-cols-3">
         {steps.map(([title, text], i) => (
           <li key={title} className="grid gap-0.5 rounded-card bg-sunk px-3.5 py-3 text-[13.5px]">
-            <span className="font-display text-[1rem] font-bold">
+            <span className="font-display text-[1rem] font-semibold">
               <span className="text-accent">{i + 1}.</span> {title}
             </span>
             <span className="text-muted">{text}</span>
@@ -100,7 +100,7 @@ function CustomCard({ handle, maker, custom }) {
         {custom.note ?? `Share reference photos and ${maker} will make it for you.`}
       </p>
       {custom.startingPrice != null && (
-        <span className="font-display font-bold tabular-nums">
+        <span className="font-display font-semibold tabular-nums">
           from {formatRupees(custom.startingPrice)}
         </span>
       )}

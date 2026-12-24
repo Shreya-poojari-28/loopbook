@@ -219,7 +219,7 @@ export default function AdminCategoriesPage() {
           No categories yet. Add the first one above.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-card border border-line bg-surface px-4">
+        <div className="relative overflow-x-auto rounded-card border border-line bg-surface px-4">
           <table className="w-full min-w-[480px] text-left text-[14px]">
             <caption className="sr-only">Categories in display order</caption>
             <thead className="text-[12.5px] text-muted">

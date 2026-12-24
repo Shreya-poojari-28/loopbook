@@ -19,7 +19,7 @@ function Maker({ shop, design }) {
           {shop.city && `${shop.city} · `}ready in about {days} {days === 1 ? 'day' : 'days'}
         </span>
       </span>
-      <span className="shrink-0 font-display text-[1.1rem] font-bold tabular-nums">
+      <span className="shrink-0 font-display text-[1.1rem] font-semibold tabular-nums">
         {formatRupees(shop.price)}
       </span>
     </Link>

@@ -19,7 +19,7 @@ export function ShopOffer({ shop, offer, design }) {
         Made to order by {shop.displayName}
       </h2>
       <p className="flex flex-wrap items-baseline gap-x-2">
-        <span className="font-display text-[1.6rem] font-bold tabular-nums">
+        <span className="font-display text-[1.6rem] font-semibold tabular-nums">
           {formatRupees(offer.price)}
         </span>
         <span className="text-muted">

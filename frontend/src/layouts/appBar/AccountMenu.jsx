@@ -58,7 +58,7 @@ export function AccountMenu({ user, preview, onSignOut, signingOut }) {
       >
         <span
           aria-hidden="true"
-          className="grid size-[30px] place-items-center rounded-full bg-accent-soft font-display font-bold text-accent"
+          className="grid size-[30px] place-items-center rounded-full bg-accent-soft font-display font-semibold text-accent"
         >
           {initial}
         </span>

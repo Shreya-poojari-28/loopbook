@@ -49,7 +49,7 @@ function ShopCard({ shop }) {
           {shop.acceptsCustom && <Chip tone="info">Takes custom orders</Chip>}
         </div>
         {shop.startingPrice !== null && (
-          <p className="mt-auto pt-1 font-display font-bold tabular-nums">
+          <p className="mt-auto pt-1 font-display font-semibold tabular-nums">
             from {formatRupees(shop.startingPrice)}
           </p>
         )}
