@@ -55,6 +55,41 @@ const HEARTS = [
   { color: 'lilac', transform: 'translate(98 36) rotate(12 14 14) scale(1.9)' },
 ];
 
+/** A cat asleep on a big ball of yarn: nothing new to do. */
+export function SleepingCat({ color = 'pink', ...props }) {
+  return (
+    <Art viewBox="0 0 170 146" {...props}>
+      <BallShape color={color} transform="translate(27 26) scale(1.9)" strokeWidth="1.2" />
+      {/* tail, hanging down the ball */}
+      <path d="M134 62c14 6 15 24 7 38" strokeWidth="14" />
+      <path d="M134 62c14 6 15 24 7 38" stroke={yarn('orange')} strokeWidth="9.5" />
+      {/* body */}
+      <path
+        d="M40 70c-2-26 22-42 52-42 32 0 54 18 52 38-1 12-14 14-28 13-26-3-52 5-76-9Z"
+        fill={yarn('orange')}
+      />
+      <path d="M98 29c-1 6 0 10 3 14M112 32c-2 5-1 9 2 13M125 39c-3 4-3 7-1 11" opacity=".55" />
+      {/* head on its paws */}
+      <path d="M24 42l-1-21 16 10M66 40l3-20-17 10" fill={yarn('orange')} />
+      <path
+        d="M46 28c18 0 29 11 29 24 0 14-12 22-29 22s-29-8-29-22c0-13 11-24 29-24Z"
+        fill={yarn('orange')}
+      />
+      <path d="M41 29l1 7M47 28.5v8M53 29l-1 7" strokeWidth="1.7" opacity=".55" />
+      <path d="M27 51c2 4 8 4 10 0M55 51c2 4 8 4 10 0" />
+      <path d="M43.5 57h5L46 60Z" fill={yarn('pink')} strokeWidth="1.7" />
+      <path d="M46 60c-1 4-6 4-7 1M46 60c1 4 6 4 7 1" strokeWidth="1.7" />
+      <g stroke="none" fill={yarn('pink')}>
+        <ellipse cx="25" cy="59" rx="4.5" ry="2.8" />
+        <ellipse cx="67" cy="59" rx="4.5" ry="2.8" />
+      </g>
+      <path d="M52 76c0-6 6-8 12-7s9 5 7 9-19 5-19-2Z" fill={yarn('cream')} />
+      {/* zzz */}
+      <path d="M80 17h8l-8 9h8M95 4h10L95 15h10" stroke="var(--muted)" />
+    </Art>
+  );
+}
+
 /** A basket full of crocheted hearts: the designs someone saved. */
 export function WishBasket(props) {
   return (

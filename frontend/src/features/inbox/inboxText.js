@@ -21,3 +21,6 @@ export const NEXT_STEP = {
 
 /** Statuses where the pattern's row tracker is useful. */
 export const MAKING = new Set(['accepted', 'paid', 'in_progress']);
+
+/** Accepted and not finished yet: how far it is matters. */
+export const ACTIVE = new Set([...MAKING, 'shipped']);

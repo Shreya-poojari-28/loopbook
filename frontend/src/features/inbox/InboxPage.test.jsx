@@ -263,6 +263,26 @@ describe('InboxPage', () => {
     expect(patches.map((p) => p.status)).toEqual(['paid', 'cancelled']);
   });
 
+  it('shows how far orders in progress are, but not for new or finished ones', async () => {
+    const user = userEvent.setup();
+    renderApp('/inbox', crocheter);
+    expect((await findCard('Little Bee')).queryByText(/^Step/)).not.toBeInTheDocument();
+    await user.click(tab(/In progress/));
+    expect(await screen.findByText('Step 2 of 6')).toBeInTheDocument();
+  });
+
+  it('shares the shop link where the device can', async () => {
+    const share = vi.fn(async () => {});
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true });
+    const user = userEvent.setup();
+    renderApp('/inbox', crocheter);
+    await user.click(await screen.findByRole('button', { name: 'Share shop link' }));
+    expect(share).toHaveBeenCalledWith(
+      expect.objectContaining({ url: `${window.location.origin}/c/meera-loops` }),
+    );
+    delete navigator.share;
+  });
+
   it('says so when the request was changed somewhere else', async () => {
     const user = userEvent.setup();
     conflict = true;

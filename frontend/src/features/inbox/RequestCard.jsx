@@ -1,23 +1,35 @@
 import { Link } from 'react-router';
+import { YarnBall } from '@/components/art/index.js';
+import { YARN_TINTS, yarnFor } from '@/components/art/yarnColors.js';
 import { Button, Chip, StatusChip } from '@/components/ui/index.js';
+import { RequestProgress } from '@/features/requests/RequestProgress.jsx';
 import { budgetText } from '@/features/requests/trackingText.js';
 import { imageUrl } from '@/utils/cloudinary.js';
+import { cn } from '@/utils/cn.js';
 import { formatDate } from '@/utils/date.js';
 import { formatRupees } from '@/utils/money.js';
-import { MAKING, NEXT_STEP } from './inboxText.js';
+import { ACTIVE, MAKING, NEXT_STEP } from './inboxText.js';
 
 function Thumb({ request }) {
   const image = request.design?.cover ?? request.custom?.references?.[0] ?? null;
+  const color = yarnFor(request.id);
   return (
-    <div className="size-16 shrink-0 overflow-hidden rounded-md bg-sunk sm:size-[72px]">
-      {image && (
+    <div
+      className={cn(
+        'grid size-20 shrink-0 place-items-center overflow-hidden rounded-card sm:size-28',
+        YARN_TINTS[color].bg,
+      )}
+    >
+      {image ? (
         <img
-          src={imageUrl(image.url, { width: 144, height: 144 })}
+          src={imageUrl(image.url, { width: 224, height: 224 })}
           alt=""
-          width="72"
-          height="72"
+          width="112"
+          height="112"
           className="size-full object-cover"
         />
+      ) : (
+        <YarnBall color={color} className="h-12 sm:h-16" />
       )}
     </div>
   );
@@ -127,7 +139,7 @@ export function RequestCard({ request, busy, onAction }) {
   return (
     <article
       aria-labelledby={headingId}
-      className="grid gap-3 rounded-panel border border-line bg-surface p-4 sm:grid-cols-[auto_1fr_auto]"
+      className="stitched grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 rounded-panel border border-line bg-surface p-4 sm:p-5 md:grid-cols-[auto_minmax(0,1fr)_auto]"
     >
       <Thumb request={request} />
       <div className="grid min-w-0 content-start gap-1.5">
@@ -158,8 +170,13 @@ export function RequestCard({ request, busy, onAction }) {
             MAKING.has(request.status) &&
             ` · due ${formatDate(request.expectedBy)}`}
         </p>
+        {ACTIVE.has(request.status) && (
+          <div className="mt-1 max-w-sm">
+            <RequestProgress status={request.status} />
+          </div>
+        )}
       </div>
-      <div className="flex flex-wrap content-start items-start gap-2 sm:max-w-[220px] sm:justify-end">
+      <div className="col-span-2 flex flex-wrap content-start items-start gap-2 empty:hidden md:col-span-1 md:max-w-[220px] md:justify-end">
         {request.status === 'sent' && (
           <>
             <Button
