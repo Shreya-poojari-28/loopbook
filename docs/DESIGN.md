@@ -350,7 +350,7 @@ Base URL: `/api/v1`
 
 | Route | Page | Access |
 |---|---|---|
-| `/` | Home: hero, categories, featured designs | public |
+| `/` | Home: hero, how it works, categories, newest designs, a few crocheters, invitation for makers (sections with nothing to show are left out) | public |
 | `/designs` | Gallery with filters, search, infinite scroll | public |
 | `/designs/:slug` | Design page | public |
 | `/designs/:slug/kit` | Make kit (video + pattern + row tracker) | crocheter |
@@ -414,7 +414,7 @@ Warm, hand-made and a little playful, like a yarn shop. Every page uses the same
 
 **Type:** Fredoka for headings and prices, semi-bold rather than bold. Inter for everything people read. JetBrains Mono for request codes and pattern rows.
 
-**Drawings** (`frontend/src/components/art`): `YarnBall`, `YarnBasket`, `CrochetHook`, `GrannySquare`, `StitchMarker`, `SewingButton`, `SafetyEyes` and the bunny `Mascot`. All are our own SVGs with round 2-unit outlines and the theme's colours. New ones go in the same folder, inside `Art`. They are hidden from screen readers unless given a `label`.
+**Drawings** (`frontend/src/components/art`): `YarnBall`, `YarnBasket`, `CrochetHook`, `GrannySquare`, `StitchMarker`, `SewingButton`, `SafetyEyes`, `Letter`, `Parcel` and the bunny `Mascot`. All are our own SVGs with round 2-unit outlines and the theme's colours. New ones go in the same folder, inside `Art`. They are hidden from screen readers unless given a `label`.
 
 **Stitched parts:** `ChainDivider` between sections, `ScallopEdge` under a coloured panel, `YarnLabel` for prices and short facts, `<Card stitched>` for the one card that matters on a page, and `bg-stitches` for a faint knit background.
 

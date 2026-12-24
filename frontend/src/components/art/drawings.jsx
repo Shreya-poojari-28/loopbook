@@ -122,6 +122,44 @@ export function SafetyEyes(props) {
   );
 }
 
+/** A letter sealed with a heart: sending a request. */
+export function Letter({ color = 'yellow', ...props }) {
+  return (
+    <Art viewBox="0 0 96 72" {...props}>
+      <rect x="6" y="8" width="84" height="56" rx="9" fill={yarn('cream')} />
+      <path d="M9 59l27-23M87 59L60 36" strokeWidth="1.7" opacity=".5" />
+      <path
+        d="M8 13c12 10 24 20 33 27 4 3 10 3 14 0 9-7 21-17 33-27-2-3-4-5-8-5H16c-4 0-6 2-8 5Z"
+        fill={yarn(color)}
+      />
+      <path
+        d="M48 53c-8-5-13-9.5-13-15 0-4 3-6.5 6.5-6.5 3 0 5.2 1.7 6.5 4 1.3-2.300 3.5-4 6.5-4 3.5 0 6.5 2.5 6.5 6.5 0 5.5-5 10-13 15Z"
+        fill={yarn('pink')}
+      />
+    </Art>
+  );
+}
+
+/** A parcel tied up with yarn: the finished piece. */
+export function Parcel({ color = 'blue', ...props }) {
+  return (
+    <Art viewBox="0 0 88 88" {...props}>
+      <path d="M12 38h64v34c0 6-3 9-9 9H21c-6 0-9-3-9-9Z" fill={yarn('cream')} />
+      <rect x="7" y="26" width="74" height="17" rx="6" fill={yarn(color)} />
+      <path d="M44 28v52" strokeWidth="10" />
+      <path d="M44 28v52" stroke={yarn('pink')} strokeWidth="6" />
+      <path d="M44 27C34 27 23 22 25 13c2-7 15-4 19 14Z" fill={yarn('pink')} />
+      <path d="M44 27c10 0 21-5 19-14-2-7-15-4-19 14Z" fill={yarn('pink')} />
+      <circle cx="44" cy="26" r="5" fill={yarn('pink')} />
+      <path
+        d="M20 53l3 3.5 3-3.5M29 64l3 3.5 3-3.5M55 53l3 3.5 3-3.5M64 64l3 3.5 3-3.5"
+        strokeWidth="1.7"
+        opacity=".32"
+      />
+    </Art>
+  );
+}
+
 /** The mascot: a small crocheted bunny holding a ball of yarn. */
 export function Mascot(props) {
   return (

@@ -135,6 +135,20 @@
   --shadow-lift: 0 6px 16px rgb(64 38 34 / 0.12);
   --container-page: 1120px;
 
+  /* Two gentle rocks, then still. */
+  --animate-rock: rock 1.8s ease-in-out 400ms 2;
+  @keyframes rock {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    30% {
+      transform: rotate(-5deg);
+    }
+    70% {
+      transform: rotate(5deg);
+    }
+  }
   --animate-toast-in: toast-in 160ms ease-out;
   @keyframes toast-in {
     from {

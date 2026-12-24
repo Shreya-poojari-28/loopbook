@@ -1,7 +1,9 @@
 export {
   CrochetHook,
   GrannySquare,
+  Letter,
   Mascot,
+  Parcel,
   SafetyEyes,
   SewingButton,
   StitchMarker,
