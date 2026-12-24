@@ -13,6 +13,8 @@ beforeEach(() => {
 const signedInAs = (user) => ({
   auth: { status: 'signedIn', user: { id: 'u1', ...user }, accessToken: 't' },
 });
+// The footer repeats some links, so look in the header.
+const header = () => within(screen.getByRole('banner'));
 const mainNav = () => within(screen.getByRole('navigation', { name: 'Main' }));
 const navLabels = () =>
   mainNav()
@@ -65,7 +67,7 @@ describe('app bar', () => {
     expect(button).toHaveFocus();
 
     await user.click(button);
-    await user.click(screen.getByRole('link', { name: 'Saved designs' }));
+    await user.click(header().getByRole('link', { name: 'Saved designs' }));
     expect(button).toHaveAttribute('aria-expanded', 'false');
   });
 

@@ -8,7 +8,7 @@ const { YARN_COLORS, YarnBall, YarnLabel, ...parts } = art;
 describe('yarn drawings', () => {
   it.each(Object.entries({ YarnBall, ...parts }))('hides %s from screen readers', (_, Part) => {
     const { container } = render(<Part />);
-    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(container.firstChild).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('names a drawing that carries meaning', () => {

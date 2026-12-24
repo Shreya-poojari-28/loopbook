@@ -12,7 +12,7 @@ export function ServerWakeNotice() {
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none absolute inset-x-0 top-full mt-3 flex justify-center px-4"
+      className="pointer-events-none absolute inset-x-0 top-full mt-5 flex justify-center px-4"
     >
       {slow && (
         <div className="pointer-events-auto flex max-w-md items-start gap-3 rounded-panel border border-line bg-surface px-4 py-3 shadow-lg">

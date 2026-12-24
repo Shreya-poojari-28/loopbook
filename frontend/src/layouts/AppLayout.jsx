@@ -1,7 +1,6 @@
 import { Outlet, ScrollRestoration } from 'react-router';
-import { ThemeToggle } from '@/components/ui/index.js';
 import { AppBar } from './appBar/AppBar.jsx';
-import { DevPreviewSwitch } from './DevPreviewSwitch.jsx';
+import { Footer } from './Footer.jsx';
 import { OfflineNotice } from './OfflineNotice.jsx';
 import { ServerWakeNotice } from './ServerWakeNotice.jsx';
 
@@ -28,12 +27,7 @@ export default function AppLayout() {
       >
         <Outlet />
       </main>
-      <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-3 px-4 py-4">
-          <ThemeToggle />
-          <DevPreviewSwitch />
-        </div>
-      </footer>
+      <Footer />
       <ScrollRestoration />
     </div>
   );

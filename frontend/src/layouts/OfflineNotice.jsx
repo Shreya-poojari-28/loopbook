@@ -27,7 +27,7 @@ export function OfflineNotice() {
   if (online && !offlineSession) return null;
   return (
     <div role="status" className="border-b border-line bg-sunk">
-      <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 text-[13.5px]">
+      <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 pt-4 pb-2 text-[13.5px]">
         <span>
           <b className="text-ink">{online ? 'Can’t reach the server.' : 'You’re offline.'}</b>{' '}
           <span className="text-muted">Make kits you’ve opened on this device still work.</span>
