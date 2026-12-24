@@ -1,0 +1,167 @@
+import { Art } from './Art.jsx';
+import { BallShape, HookShape } from './shapes.jsx';
+import { yarn } from './yarnColors.js';
+
+/*
+ * The yarn-basket set: our own drawings, in the theme's colours. Shared by every page,
+ * so a new page looks like the rest. See them all at /ui while `npm run dev` runs.
+ */
+
+export function YarnBall({ color, ...props }) {
+  return (
+    <Art viewBox="4 4 74 58" {...props}>
+      <BallShape color={color} tail />
+    </Art>
+  );
+}
+
+export function CrochetHook({ color, ...props }) {
+  return (
+    <Art viewBox="0 2 24 96" {...props}>
+      <HookShape color={color} />
+    </Art>
+  );
+}
+
+export function YarnBasket(props) {
+  return (
+    <Art viewBox="0 0 180 150" {...props}>
+      <HookShape color="lilac" transform="translate(104 4) rotate(14)" />
+      <HookShape color="orange" transform="translate(58 10) rotate(-16)" />
+      <BallShape color="yellow" transform="translate(58 26)" />
+      <BallShape color="pink" transform="translate(20 42)" />
+      <BallShape color="mint" transform="translate(94 42)" />
+      <path d="M134 88c16-4 24 6 20 16s4 18 14 14" strokeWidth="6.5" />
+      <path d="M134 88c16-4 24 6 20 16s4 18 14 14" stroke={yarn('mint')} strokeWidth="3" />
+      <path
+        d="M24 86h130c-1 20-5 38-11 52-1.5 4-4 6-8 6H43c-4 0-6.5-2-8-6-6-14-10-32-11-52Z"
+        fill={yarn('cream')}
+      />
+      <g strokeWidth="1.7" opacity=".5">
+        <path d="M28 104h122M32 120h114" />
+        <path d="M48 96v8M72 96v8M96 96v8M120 96v8M60 104v16M84 104v16M108 104v16M132 104v16M48 120v14M72 120v14M96 120v14M120 120v14" />
+      </g>
+      <rect x="17" y="80" width="144" height="15" rx="7.5" fill={yarn('orange')} />
+      <path
+        d="M29 90l6-5M43 90l6-5M57 90l6-5M71 90l6-5M85 90l6-5M99 90l6-5M113 90l6-5M127 90l6-5M141 90l6-5"
+        strokeWidth="1.7"
+        opacity=".6"
+      />
+    </Art>
+  );
+}
+
+/** One granny square: a flower in the middle and two rounds around it. */
+export function GrannySquare({ colors = ['yellow', 'pink', 'mint'], ...props }) {
+  const [middle, inner, outer] = colors;
+  return (
+    <Art viewBox="0 0 72 72" {...props}>
+      <path
+        d="M10 5q6 3 13 0t13 0 13 0 13 0q5 0 5 5-3 6 0 13t0 13 0 13 0 13q0 5-5 5-6-3-13 0t-13 0-13 0-13 0q-5 0-5-5 3-6 0-13t0-13 0-13 0-13q0-5 5-5Z"
+        fill={yarn(outer)}
+      />
+      <path
+        d="M15 24v24M20.5 17v-3M57 24v24M24 15h24M24 57h24"
+        stroke="#fff"
+        strokeWidth="2.2"
+        strokeDasharray="3 4.5"
+        opacity=".75"
+      />
+      <rect x="20" y="20" width="32" height="32" rx="7" fill={yarn('cream')} />
+      <g fill={yarn(inner)} strokeWidth="1.7">
+        <circle cx="36" cy="28" r="5.5" />
+        <circle cx="44" cy="36" r="5.5" />
+        <circle cx="36" cy="44" r="5.5" />
+        <circle cx="28" cy="36" r="5.5" />
+      </g>
+      <circle cx="36" cy="36" r="4.5" fill={yarn(middle)} strokeWidth="1.7" />
+    </Art>
+  );
+}
+
+/** The plastic clip that marks a row. */
+export function StitchMarker({ color = 'orange', ...props }) {
+  const clip = 'M13 31V15c0-5 3-8 7.5-8S28 10 28 15v15c0 7-4 11-9.5 11S8 37.5 8 32.5s3.5-8 7-8';
+  return (
+    <Art viewBox="0 0 36 48" {...props}>
+      <path d={clip} strokeWidth="7.5" />
+      <path d={clip} stroke={yarn(color)} strokeWidth="3.8" />
+    </Art>
+  );
+}
+
+/** A sewing button. (`Button` is the one people press.) */
+export function SewingButton({ color = 'blue', ...props }) {
+  return (
+    <Art viewBox="0 0 48 48" {...props}>
+      <circle cx="24" cy="24" r="19" fill={yarn(color)} />
+      <circle cx="24" cy="24" r="13" strokeWidth="1.7" opacity=".5" />
+      <path d="M19.5 19.5l9 9M28.5 19.5l-9 9" stroke={yarn('cream')} strokeWidth="2.6" />
+      <g fill="var(--art-line)" stroke="none">
+        <circle cx="19.5" cy="19.5" r="2.3" />
+        <circle cx="28.5" cy="19.5" r="2.3" />
+        <circle cx="19.5" cy="28.5" r="2.3" />
+        <circle cx="28.5" cy="28.5" r="2.3" />
+      </g>
+    </Art>
+  );
+}
+
+/** A pair of the plastic eyes that go into toys. */
+export function SafetyEyes(props) {
+  return (
+    <Art viewBox="0 0 64 34" {...props}>
+      {[17, 47].map((x) => (
+        <g key={x}>
+          <circle cx={x} cy="17" r="13" fill={yarn('cream')} />
+          <circle cx={x} cy="17" r="8.5" fill="#2f2022" stroke="none" />
+          <circle cx={x - 3} cy="14" r="2.5" fill="#fff" stroke="none" />
+        </g>
+      ))}
+    </Art>
+  );
+}
+
+/** The mascot: a small crocheted bunny holding a ball of yarn. */
+export function Mascot(props) {
+  return (
+    <Art viewBox="0 0 130 164" {...props}>
+      {/* ears */}
+      <path d="M46 54C34 40 30 14 40 8s20 18 20 42Z" fill={yarn('cream')} />
+      <path d="M84 54c14-10 24-30 17-39S80 24 72 48Z" fill={yarn('cream')} />
+      <path d="M48 45c-6-10-8-22-5-26 4-2 9 10 10 24Z" fill={yarn('pink')} stroke="none" />
+      <path d="M82 45c8-7 13-17 11-22-4-3-11 8-14 19Z" fill={yarn('pink')} stroke="none" />
+      {/* feet and body */}
+      <ellipse cx="46" cy="150" rx="15" ry="10" fill={yarn('cream')} />
+      <ellipse cx="84" cy="150" rx="15" ry="10" fill={yarn('cream')} />
+      <path
+        d="M65 96c22 0 32 15 32 32 0 16-12 24-32 24s-32-8-32-24c0-17 10-32 32-32Z"
+        fill={yarn('cream')}
+      />
+      {/* head */}
+      <path
+        d="M65 40c25 0 40 14 40 33s-15 33-40 33-40-14-40-33 15-33 40-33Z"
+        fill={yarn('cream')}
+      />
+      {/* crochet stitches */}
+      <g strokeWidth="1.7" opacity=".32">
+        <path d="M58 47l3 3.5 3-3.5M69 47l3 3.5 3-3.5M47 52l3 3.5 3-3.5M80 52l3 3.5 3-3.5M52 97l3 3.5 3-3.5M63 98l3 3.5 3-3.5M74 97l3 3.5 3-3.5M40 128l3 3.5 3-3.5M85 128l3 3.5 3-3.5M42 139l3 3.5 3-3.5M83 139l3 3.5 3-3.5" />
+      </g>
+      {/* face */}
+      <ellipse cx="38" cy="82" rx="7" ry="4.5" fill={yarn('pink')} stroke="none" />
+      <ellipse cx="92" cy="82" rx="7" ry="4.5" fill={yarn('pink')} stroke="none" />
+      <g stroke="none">
+        <circle cx="49" cy="72" r="5.5" fill="#2f2022" />
+        <circle cx="81" cy="72" r="5.5" fill="#2f2022" />
+        <circle cx="47" cy="70" r="1.8" fill="#fff" />
+        <circle cx="79" cy="70" r="1.8" fill="#fff" />
+      </g>
+      <path d="M61.5 78h7L65 82Z" fill={yarn('pink')} strokeWidth="1.7" />
+      <path d="M65 82v2.5c-1.5 3.5-6 3.5-7.5.5M65 84.5c1.5 3.5 6 3.5 7.5.5" strokeWidth="1.9" />
+      {/* yarn ball and paws */}
+      <BallShape color="mint" tail transform="translate(43.5 103) scale(.68)" />
+      <path d="M35 114c-5 6-1 14 7 14 6 0 9-4 7-8" fill={yarn('cream')} />
+      <path d="M95 114c5 6 1 14-7 14-6 0-9-4-7-8" fill={yarn('cream')} />
+    </Art>
+  );
+}

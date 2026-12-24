@@ -402,6 +402,29 @@ Hiding the address keeps casual visitors out; the server-side checks are what ac
 | `trackerSlice` | current row progress (also persisted to localStorage, synced to API) |
 | `api` (RTK Query) | `designsApi`, `requestsApi`, `categoriesApi`, `adminApi`, `uploadsApi` — with cache tags so lists refresh after mutations |
 
+### Look and feel: the cozy yarn style
+Warm, hand-made and a little playful, like a yarn shop. Every page uses the same colours, drawings and stitched parts, so they feel like one place. See them all at `/ui` while `npm run dev` runs.
+
+**Colours** (`frontend/src/index.css`; components use the names, never hex values)
+- Backgrounds are undyed wool: creams in light, cocoa browns in dark
+- Deep mint (`accent`) is for main buttons, links and good news. Red is only for problems and declining, green only for WhatsApp
+- Tints for panels and labels: `blush`, `butter`, `peach`, `sky` and `accent-soft`. `stitch` is the thread
+- Yarn colours (`yarn-pink`, `-yellow`, `-mint`, `-lilac`, `-orange`, `-blue`, `-cream`) are for drawings and pictures. Text on them is `yarn-ink`
+- `src/theme/contrast.test.js` checks that text stays readable on every background in both themes
+
+**Type:** Fredoka for headings and prices, semi-bold rather than bold. Inter for everything people read. JetBrains Mono for request codes and pattern rows.
+
+**Drawings** (`frontend/src/components/art`): `YarnBall`, `YarnBasket`, `CrochetHook`, `GrannySquare`, `StitchMarker`, `SewingButton`, `SafetyEyes` and the bunny `Mascot`. All are our own SVGs with round 2-unit outlines and the theme's colours. New ones go in the same folder, inside `Art`. They are hidden from screen readers unless given a `label`.
+
+**Stitched parts:** `ChainDivider` between sections, `ScallopEdge` under a coloured panel, `YarnLabel` for prices and short facts, `<Card stitched>` for the one card that matters on a page, and `bg-stitches` for a faint knit background.
+
+**Rules**
+- Photos and prices come first. Decoration sits at the edges and never behind long text
+- One large drawing per screen; small ones can repeat
+- Work pages (inbox, make kit, admin) stay calm
+- Movement is a small squish or lift, and off for people who prefer less motion
+- Colour never carries a meaning on its own; there is always a word too
+
 ### Key components
 `DesignCard`, `FilterBar`, `ImageCarousel`, `DifficultyBadge`, `RequestModal`, `StatusTimeline`, `YouTubeEmbed`, `PatternViewer`, `RowItem`, `StitchTooltip`, `RowCounter`, `ImageUploader` (drag & drop, progress), `PatternEditor` (add section / add row), `ProtectedRoute`, `RoleRoute`.
 
@@ -421,7 +444,7 @@ Crochet/
 │       │   ├── requests/
 │       │   ├── kit/          pattern viewer, row tracker
 │       │   └── admin/
-│       ├── components/       shared UI
+│       ├── components/       shared UI: ui/ (buttons, fields, cards), art/ (yarn drawings, stitched parts)
 │       ├── pages/
 │       ├── routes/           public, crocheter, admin route groups
 │       ├── hooks/

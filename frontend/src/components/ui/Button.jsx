@@ -2,16 +2,16 @@ import { cn } from '@/utils/cn.js';
 import { Spinner } from './Spinner.jsx';
 
 const VARIANTS = {
-  primary: 'border-accent bg-accent text-accent-ink hover:brightness-110',
-  secondary: 'border-line bg-surface text-ink hover:border-field-line',
-  whatsapp: 'border-wa bg-wa text-white hover:brightness-110',
-  danger: 'border-bad bg-bad text-white hover:brightness-110 dark:text-bg',
+  primary: 'border-accent bg-accent text-accent-ink shadow-puff hover:brightness-110',
+  secondary: 'border-line bg-surface text-ink shadow-puff hover:border-field-line',
+  whatsapp: 'border-wa bg-wa text-white shadow-puff hover:brightness-110',
+  danger: 'border-bad bg-bad text-white shadow-puff hover:brightness-110 dark:text-bg',
   ghost: 'border-transparent bg-transparent text-muted hover:bg-sunk hover:text-ink',
 };
 
 const SIZES = {
   sm: 'gap-1.5 px-3 py-1.5 text-[13px]',
-  md: 'gap-1.5 px-4 py-[9px] text-[15px]',
+  md: 'gap-1.5 px-[18px] py-[9px] text-[15px]',
 };
 
 /**
@@ -37,7 +37,9 @@ export function Button({
       aria-disabled={!isButton && inactive ? true : undefined}
       aria-busy={loading || undefined}
       className={cn(
-        'relative inline-flex items-center justify-center rounded-md border font-semibold whitespace-nowrap no-underline transition',
+        'relative inline-flex items-center justify-center rounded-full border font-semibold whitespace-nowrap no-underline transition',
+        // A small squish, like pressing a ball of yarn.
+        'motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[.97]',
         'disabled:cursor-not-allowed disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:opacity-55',
         VARIANTS[variant],
         SIZES[size],

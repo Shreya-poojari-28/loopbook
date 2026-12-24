@@ -191,7 +191,7 @@ export default function AdminDesignsPage() {
           )}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-card border border-line bg-surface px-4">
+        <div className="relative overflow-x-auto rounded-card border border-line bg-surface px-4">
           <table
             aria-busy={isFetching}
             className={cn(

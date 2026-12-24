@@ -86,7 +86,7 @@ export default function InboxPage() {
   const goTab = (value) => setParams(value === 'new' ? {} : { tab: value });
 
   return (
-    <section className="grid gap-5">
+    <section className="grid grid-cols-1 gap-5">
       <title>Inbox · Loopbook</title>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-1">

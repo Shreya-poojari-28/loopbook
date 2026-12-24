@@ -69,7 +69,7 @@ export function DesignCard({
           </div>
           {offer && (
             <div className="mt-1 flex items-baseline justify-between gap-2">
-              <span className="font-display text-[1.1rem] font-bold tabular-nums">
+              <span className="font-display text-[1.1rem] font-semibold tabular-nums">
                 {formatRupees(offer.price)}
               </span>
               <span className="text-[12.5px] text-muted">

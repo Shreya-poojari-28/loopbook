@@ -43,7 +43,7 @@ On Windows PowerShell, use `npm.cmd` (e.g. `npm.cmd run dev`) if `npm` is blocke
 
 - **Tokens** live in [src/index.css](src/index.css): semantic colours (`bg`, `surface`, `sunk`, `line`,
   `field-line`, `ink`, `muted`, `accent`, `warn`, `info`, `bad`, `wa` and their `-soft` tints), yarn
-  colours, fonts (Inter, Bricolage Grotesque, JetBrains Mono, self-hosted) and radii. Use them as
+  colours, fonts (Inter, Fredoka, JetBrains Mono, self-hosted) and radii. Use them as
   Tailwind classes (`bg-surface text-muted border-line`); Tailwind's default palette is switched
   off, so raw colours like `bg-blue-500` don't exist. Text/background pairs meet WCAG AA in both
   themes, and control borders (`field-line`) meet 3:1.
@@ -54,6 +54,9 @@ On Windows PowerShell, use `npm.cmd` (e.g. `npm.cmd run dev`) if `npm` is blocke
   `Select` (label, hint and error wired for screen readers; pass `ref` for React Hook Form),
   `Chip` and `StatusChip` (request status, difficulty, design status), `Card`, `Modal` (native
   `<dialog>`: focus trap, Esc, backdrop click) and toasts (`useToast()`).
+- **Drawings and stitched parts** in [src/components/art](src/components/art): yarn balls, hooks, a
+  basket, the bunny mascot, chain-stitch dividers, scalloped edges and price labels. How to use
+  them is in the [design doc](../docs/DESIGN.md) under "Look and feel".
 - **Preview:** with `npm run dev`, open http://localhost:2500/ui to see every token and component.
   The page is left out of production builds.
 

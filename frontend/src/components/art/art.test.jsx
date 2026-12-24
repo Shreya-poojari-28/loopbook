@@ -1,0 +1,31 @@
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import * as art from './index.js';
+
+const { YARN_COLORS, YarnBall, YarnLabel, ...parts } = art;
+
+describe('yarn drawings', () => {
+  it.each(Object.entries({ YarnBall, ...parts }))('hides %s from screen readers', (_, Part) => {
+    const { container } = render(<Part />);
+    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('names a drawing that carries meaning', () => {
+    render(<YarnBall label="Beginner" />);
+    expect(screen.getByRole('img', { name: 'Beginner' })).toBeInTheDocument();
+  });
+
+  it('draws the yarn in the colour asked for', () => {
+    for (const color of YARN_COLORS) {
+      const { container, unmount } = render(<YarnBall color={color} />);
+      expect(container.innerHTML).toContain(`var(--color-yarn-${color})`);
+      unmount();
+    }
+  });
+
+  it('keeps the text of a label readable by screen readers', () => {
+    render(<YarnLabel>₹899</YarnLabel>);
+    expect(screen.getByText('₹899')).toBeVisible();
+  });
+});
