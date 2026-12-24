@@ -208,7 +208,9 @@ describe('ShopSettingsPage', () => {
     const user = userEvent.setup();
     shop = null;
     renderApp('/shop/settings', crocheter);
-    expect(await screen.findByRole('heading', { name: 'Set up your shop' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Let’s open your shop' }),
+    ).toBeInTheDocument();
     expect((await findDetails()).getByLabelText(/Shop name/)).toHaveValue('Meera Joshi');
     expect(screen.queryByRole('form', { name: 'Designs you make' })).not.toBeInTheDocument();
     await user.click(details().getByRole('button', { name: 'Create my shop' }));
@@ -223,6 +225,43 @@ describe('ShopSettingsPage', () => {
     expect(await screen.findByRole('heading', { name: 'My shop' })).toBeInTheDocument();
     expect(screen.getByRole('form', { name: 'Designs you make' })).toBeInTheDocument();
     expect(calls[0].body).toMatchObject({ handle: 'meera-makes', displayName: 'Meera Joshi' });
+  });
+
+  it('shows the shop banner as it is typed', async () => {
+    const user = userEvent.setup();
+    renderApp('/shop/settings', crocheter);
+    await findDetails();
+    const preview = within(screen.getByRole('region', { name: 'How customers see it' }));
+    expect(preview.getByText('1 design')).toBeInTheDocument(); // the other one isn’t showing
+    await user.clear(details().getByLabelText(/Shop name/));
+    expect(preview.getByText('Your shop name')).toBeInTheDocument();
+    await user.type(details().getByLabelText(/Shop name/), 'Moon Loops');
+    expect(preview.getByText('Moon Loops')).toBeInTheDocument();
+    await user.click(details().getByRole('checkbox', { name: /Accepting custom orders/ }));
+    expect(preview.queryByText('Takes custom orders')).not.toBeInTheDocument();
+  });
+
+  it('says whether the shop is in the list, and what is missing', async () => {
+    const user = userEvent.setup();
+    shop = { ...shop, whatsapp: null, custom: { accepting: false }, offerings: [] };
+    renderApp('/shop/settings', crocheter);
+    await findDetails();
+    const glance = within(screen.getByRole('complementary', { name: 'Your shop at a glance' }));
+    expect(glance.getByText('Not in the list of crocheters')).toBeInTheDocument();
+    expect(glance.getByText('a WhatsApp number or Instagram')).toBeInTheDocument();
+
+    // The checklist jumps to what's left, and goes once it's all there.
+    const steps = within(screen.getByRole('list', { name: 'Opening your shop' }));
+    expect(steps.getByText('(done)')).toBeInTheDocument();
+    await user.click(steps.getByRole('button', { name: 'Add a way to reach you' }));
+    expect(screen.getByRole('heading', { name: 'Contact' })).toHaveFocus();
+    await expectNoA11yViolations();
+
+    await fill(user, details().getByLabelText(/WhatsApp number/), '+91 98000 11111');
+    await user.click(details().getByRole('checkbox', { name: /Accepting custom orders/ }));
+    await user.click(details().getByRole('button', { name: 'Save shop details' }));
+    expect(await glance.findByText('In the list of crocheters')).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Opening your shop' })).not.toBeInTheDocument();
   });
 
   it('adds a design, reorders, hides and removes, then saves the list', async () => {

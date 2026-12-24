@@ -2,12 +2,7 @@ import { useFormContext, useWatch } from 'react-hook-form';
 import { PartIcon } from '@/components/art/index.js';
 import { yarn } from '@/components/art/yarnColors.js';
 import { cn } from '@/utils/cn.js';
-
-const goTo = (id) => {
-  const heading = document.getElementById(`part-${id}`)?.querySelector('h2');
-  heading?.focus({ preventScroll: true });
-  heading?.closest('section').scrollIntoView({ block: 'start' });
-};
+import { goToSection } from '@/utils/goToSection.js';
 
 /** The yarn to the next part: crocheted once this one is filled in, a loose thread until then. */
 function Strand({ filled }) {
@@ -42,7 +37,7 @@ function PartStep({ part, last }) {
       {!last && <Strand filled={filled} />}
       <button
         type="button"
-        onClick={() => goTo(part.id)}
+        onClick={() => goToSection(`part-${part.id}`)}
         className="group relative mx-auto grid justify-items-center gap-1 rounded-card text-left lg:mx-0 lg:flex lg:items-center lg:gap-3"
       >
         <span

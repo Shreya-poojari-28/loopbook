@@ -311,6 +311,36 @@ export function ThumbsUp({ color = 'mint', ...props }) {
   );
 }
 
+/** A wooden shop sign hanging on yarn, with a ball of yarn painted on it. */
+export function ShopSign({ color = 'pink', ...props }) {
+  return (
+    <Art viewBox="0 0 80 80" {...props}>
+      <path d="M20 32L40 9l20 23" stroke={yarn('mint')} strokeWidth="3" />
+      <circle cx="40" cy="8" r="4" fill={yarn('yellow')} />
+      <rect x="6" y="30" width="68" height="42" rx="9" fill={yarn('orange')} />
+      <rect x="12" y="36" width="56" height="30" rx="5" fill={yarn('cream')} strokeWidth="1.5" />
+      <circle cx="28" cy="51" r="9.5" fill={yarn(color)} />
+      <path d="M20 49c5-4 10-5 15-3M20 55c5-4 11-5 17-3" strokeWidth="1.5" opacity=".6" />
+      <path d="M45 47h16M45 55h10" />
+    </Art>
+  );
+}
+
+/** A phone with a message on it: how customers reach you. */
+export function Phone({ color = 'blue', ...props }) {
+  return (
+    <Art viewBox="0 0 80 80" {...props}>
+      <rect x="20" y="5" width="40" height="70" rx="9" fill={yarn(color)} />
+      <rect x="25.5" y="14" width="29" height="48" rx="3" fill={yarn('cream')} strokeWidth="1.5" />
+      <path d="M36 68.5h8" />
+      <path
+        d="M40 48C32 42 31 38 31 35.5c0-5.5 7-6 9-1 2-5 9-4.5 9 1C49 38 48 42 40 48Z"
+        fill={yarn('pink')}
+      />
+    </Art>
+  );
+}
+
 /** A crocheted coin purse with a clasp, and a coin on its way in. */
 export function CoinPurse({ color = 'pink', ...props }) {
   return (

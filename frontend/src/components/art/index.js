@@ -14,6 +14,8 @@ export {
   Mascot,
   Padlock,
   Parcel,
+  Phone,
+  ShopSign,
   PomPoms,
   ProjectBag,
   SafetyEyes,

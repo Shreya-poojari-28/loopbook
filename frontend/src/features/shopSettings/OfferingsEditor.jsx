@@ -2,8 +2,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useRef, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { Link } from 'react-router';
+import { EmptyBasket } from '@/components/art/index.js';
 import { Alert, Button, Checkbox, Chip, Input, useToast } from '@/components/ui/index.js';
 import { useSetMyOfferingsMutation } from '@/features/shops/shopsApi.js';
+import { cn } from '@/utils/cn.js';
 import { imageUrl } from '@/utils/cloudinary.js';
 import { DesignPicker } from './DesignPicker.jsx';
 import {
@@ -72,10 +74,14 @@ export function OfferingsEditor({ offerings }) {
   });
 
   return (
-    <section aria-labelledby="offerings-title" className="grid gap-3">
+    <section
+      id="shop-designs"
+      aria-labelledby="offerings-title"
+      className="grid scroll-mt-28 grid-cols-1 gap-3"
+    >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-0.5">
-          <h2 id="offerings-title" className="text-[1.25rem]">
+          <h2 id="offerings-title" tabIndex={-1} className="text-[1.25rem] outline-none">
             Designs you make
           </h2>
           <p className="text-[13.5px] text-muted">
@@ -90,17 +96,20 @@ export function OfferingsEditor({ offerings }) {
         {errors.offerings?.message && <Alert>{errors.offerings.message}</Alert>}
 
         {fields.length === 0 ? (
-          <p className="rounded-panel border border-dashed border-line px-4 py-10 text-center text-muted">
-            No designs yet. Add the ones you make from the{' '}
-            <button
-              type="button"
-              className="text-accent underline"
-              onClick={() => setPicking(true)}
-            >
-              design library
-            </button>
-            .
-          </p>
+          <div className="grid justify-items-center gap-3 rounded-panel border-2 border-dashed border-stitch px-4 py-8 text-center text-muted">
+            <EmptyBasket className="h-16" />
+            <p>
+              No designs yet. Add the ones you make from the{' '}
+              <button
+                type="button"
+                className="text-accent underline"
+                onClick={() => setPicking(true)}
+              >
+                design library
+              </button>
+              .
+            </p>
+          </div>
         ) : (
           <ul className="grid gap-2">
             {fields.map((field, i) => {
@@ -111,7 +120,17 @@ export function OfferingsEditor({ offerings }) {
               const err = errors.offerings?.[i] ?? {};
               return (
                 <li key={field.id}>
-                  <fieldset className="grid gap-3 rounded-panel border border-line bg-surface p-3 sm:grid-cols-[minmax(0,1fr)_8rem_7rem_auto] sm:items-start">
+                  <fieldset
+                    className={cn(
+                      'relative grid grid-cols-1 gap-3 rounded-l-[2.2rem] rounded-r-lg border border-stitch p-3 pl-10 sm:grid-cols-[minmax(0,1fr)_8rem_7rem_auto] sm:items-start sm:pl-11',
+                      note ? 'border-dashed bg-surface' : 'bg-butter',
+                    )}
+                  >
+                    {/* the hole in the label */}
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-8 left-3.5 size-3.5 rounded-full border-[1.5px] border-stitch bg-bg"
+                    />
                     <legend className="sr-only">{title}</legend>
                     <div className="flex min-w-0 gap-3">
                       <div className="size-14 shrink-0 overflow-hidden rounded-md bg-sunk">
@@ -126,7 +145,7 @@ export function OfferingsEditor({ offerings }) {
                         )}
                       </div>
                       <div className="grid min-w-0 content-start gap-1">
-                        <span className="flex flex-wrap items-center gap-1.5 font-medium">
+                        <span className="flex flex-wrap items-center gap-1.5 font-display text-[1.05rem] font-semibold">
                           {design.slug ? (
                             <Link to={`/designs/${design.slug}`} className="text-ink">
                               {title}
