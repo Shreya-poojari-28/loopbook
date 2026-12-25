@@ -19,23 +19,26 @@ browser requests from the addresses in its `CLIENT_URL`, which include `http://l
 locally and on the live API. If 2500 is
 busy, Vite stops instead of picking another port.
 
-| Script                 | What it does                                |
-| ---------------------- | ------------------------------------------- |
-| `npm run dev`          | Dev server on port 2500                     |
-| `npm run build`        | Production build into `dist/`               |
-| `npm run preview`      | Serve the build on port 2501                |
-| `npm test`             | Vitest unit tests (`test:watch` to watch)   |
-| `npm run test:e2e`     | Playwright end-to-end test (see below)      |
-| `npm run lint`         | ESLint (`lint:fix` to fix)                  |
-| `npm run format`       | Prettier write (sorts Tailwind classes too) |
-| `npm run format:check` | Prettier check (for CI)                     |
+| Script                  | What it does                                |
+| ----------------------- | ------------------------------------------- |
+| `npm run dev`           | Dev server on port 2500                     |
+| `npm run build`         | Production build into `dist/`               |
+| `npm run preview`       | Serve the build on port 2501                |
+| `npm test`              | Vitest unit tests (`test:watch` to watch)   |
+| `npm run test:e2e`      | All Playwright end-to-end tests (see below) |
+| `npm run test:e2e:main` | Only the main flows, as on pull requests    |
+| `npm run lint`          | ESLint (`lint:fix` to fix)                  |
+| `npm run format`        | Prettier write (sorts Tailwind classes too) |
+| `npm run format:check`  | Prettier check (for CI)                     |
 
 **Tests.** Vitest and Testing Library cover pages and components in jsdom, each with its
-own fake API answers; the main pages also run an axe accessibility check. One Playwright test
-(`e2e/send-request.spec.js`) walks the main customer flow in real Chrome: a shop link, the
-design, the request form, the tracking page. It builds the app with a made-up API address and
-answers every API call in the browser, so it needs no backend and never touches the live data.
-It uses the installed Chrome (`channel: 'chrome'`), so there is no browser download.
+own fake API answers; the main pages also run an axe accessibility check. The Playwright tests
+in `e2e/` walk through whole flows in real Chrome. Those tagged `@main` run on every pull request
+(`test:e2e:main`); all of them run every night. They build the app with a made-up API address and
+answer every API call in the browser (`e2e/fakeApi.js`), so they need no backend and never touch
+the live data, but they also can't notice a change in the real API. To add one, copy a spec and
+use the made-up data in `e2e/data.js`; tag it `{ tag: '@main' }` only if it's a main flow.
+They use the installed Chrome (`channel: 'chrome'`), so there is no browser download.
 
 On Windows PowerShell, use `npm.cmd` (e.g. `npm.cmd run dev`) if `npm` is blocked by the script execution policy.
 

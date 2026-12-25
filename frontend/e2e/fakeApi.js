@@ -1,8 +1,8 @@
 /**
  * Answers the app's API calls inside the browser. `routes` maps "METHOD /path" to a
- * function returning `{ status, data }` (or `data` for a 200). Anything else, and any other
- * outside request, is blocked so a test can't reach a real server by accident.
- * Returns the list of requests the app sent, with their JSON bodies.
+ * function returning `{ status, data, meta }` (or just `data` for a 200). Anything else, and any
+ * other outside request, is blocked so a test can't reach a real server by accident.
+ * Returns the list of requests the app sent, with their JSON bodies (forms stay as text).
  */
 export async function fakeApi(page, routes) {
   const sent = [];
@@ -14,7 +14,9 @@ export async function fakeApi(page, routes) {
       if (url.hostname !== 'api.e2e.test') return route.abort();
       const path = url.pathname.replace('/api/v1', '');
       const key = `${request.method()} ${path}`;
-      const body = request.postData() ? JSON.parse(request.postData()) : null;
+      const raw = request.postData();
+      const isJson = request.headers()['content-type']?.includes('json');
+      const body = raw && isJson ? JSON.parse(raw) : raw;
       sent.push({ key, body });
       const handler = routes[key];
       if (!handler) {
@@ -24,10 +26,10 @@ export async function fakeApi(page, routes) {
         });
       }
       const result = await handler({ body, url });
-      const { status = 200, data } = result && 'data' in result ? result : { data: result };
+      const { status = 200, data, meta } = result && 'data' in result ? result : { data: result };
       return route.fulfill({
         status,
-        json: status < 400 ? { success: true, data } : { success: false, error: data },
+        json: status < 400 ? { success: true, data, meta } : { success: false, error: data },
       });
     },
   );

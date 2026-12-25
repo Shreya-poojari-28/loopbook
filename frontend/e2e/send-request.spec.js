@@ -67,42 +67,46 @@ const TRACKED = {
   paymentNote: null,
 };
 
-test('a customer sends a request from a crocheter’s shop link', async ({ page }) => {
-  const sent = await fakeApi(page, {
-    'GET /shops/meera-loops': () => SHOP,
-    'GET /designs/little-bee': () => DESIGN,
-    'POST /shops/meera-loops/requests': () => ({ status: 201, data: CONFIRMATION }),
-    'GET /track/RQ-1042-X7K2': () => TRACKED,
-  });
+test(
+  'a customer sends a request from a crocheter’s shop link',
+  { tag: '@main' },
+  async ({ page }) => {
+    const sent = await fakeApi(page, {
+      'GET /shops/meera-loops': () => SHOP,
+      'GET /designs/little-bee': () => DESIGN,
+      'POST /shops/meera-loops/requests': () => ({ status: 201, data: CONFIRMATION }),
+      'GET /track/RQ-1042-X7K2': () => TRACKED,
+    });
 
-  // 1. The link the crocheter shared: their shop with prices.
-  await page.goto('/c/meera-loops');
-  await expect(page.getByRole('heading', { level: 1, name: 'Meera’s Loops' })).toBeVisible();
-  await page.getByRole('link', { name: /Little Bee/ }).click();
+    // 1. The link the crocheter shared: their shop with prices.
+    await page.goto('/c/meera-loops');
+    await expect(page.getByRole('heading', { level: 1, name: 'Meera’s Loops' })).toBeVisible();
+    await page.getByRole('link', { name: /Little Bee/ }).click();
 
-  // 2. The design, with this shop's price and delivery time.
-  await expect(page).toHaveURL(/\/designs\/little-bee\?shop=meera-loops$/);
-  const offer = page.getByRole('region', { name: /Made to order by Meera’s Loops/ });
-  await expect(offer.getByText('₹449')).toBeVisible();
-  await offer.getByRole('button', { name: 'Request this design' }).click();
+    // 2. The design, with this shop's price and delivery time.
+    await expect(page).toHaveURL(/\/designs\/little-bee\?shop=meera-loops$/);
+    const offer = page.getByRole('region', { name: /Made to order by Meera’s Loops/ });
+    await expect(offer.getByText('₹449')).toBeVisible();
+    await offer.getByRole('button', { name: 'Request this design' }).click();
 
-  // 3. The request form: no account needed.
-  const dialog = page.getByRole('dialog', { name: 'Request Little Bee' });
-  await expect(dialog.getByLabel(/Your name/)).toBeFocused();
-  await dialog.getByLabel(/Your name/).fill('Ananya');
-  await dialog.getByLabel(/WhatsApp or Instagram/).fill('+91 98000 11111');
-  await dialog.getByLabel(/Colour/).fill('Yellow and black');
-  await dialog.getByRole('button', { name: 'Send request' }).click();
+    // 3. The request form: no account needed.
+    const dialog = page.getByRole('dialog', { name: 'Request Little Bee' });
+    await expect(dialog.getByLabel(/Your name/)).toBeFocused();
+    await dialog.getByLabel(/Your name/).fill('Ananya');
+    await dialog.getByLabel(/WhatsApp or Instagram/).fill('+91 98000 11111');
+    await dialog.getByLabel(/Colour/).fill('Yellow and black');
+    await dialog.getByRole('button', { name: 'Send request' }).click();
 
-  // 4. The tracking page, with the message ready to send to the maker.
-  await expect(page).toHaveURL(/\/track\/RQ-1042-X7K2$/);
-  await expect(page.getByRole('region', { name: 'Request sent to Meera' })).toBeVisible();
-  await expect(page.getByText('RQ-1042', { exact: false }).first()).toBeVisible();
+    // 4. The tracking page, with the message ready to send to the maker.
+    await expect(page).toHaveURL(/\/track\/RQ-1042-X7K2$/);
+    await expect(page.getByRole('region', { name: 'Request sent to Meera' })).toBeVisible();
+    await expect(page.getByText('RQ-1042', { exact: false }).first()).toBeVisible();
 
-  const request = sent.find((s) => s.key === 'POST /shops/meera-loops/requests');
-  expect(request.body).toEqual({
-    design: 'd1',
-    customer: { name: 'Ananya', whatsapp: '919800011111' },
-    options: { colour: 'Yellow and black' },
-  });
-});
+    const request = sent.find((s) => s.key === 'POST /shops/meera-loops/requests');
+    expect(request.body).toEqual({
+      design: 'd1',
+      customer: { name: 'Ananya', whatsapp: '919800011111' },
+      options: { colour: 'Yellow and black' },
+    });
+  },
+);

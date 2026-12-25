@@ -1,6 +1,6 @@
 name: CI
 
-# Lint, format check and tests for both apps, on every pull request and every push to main.
+# Lint, format check and tests for both apps, plus the main flows in a browser, on every pull request and every push to main.
 on:
   pull_request:
   push:
@@ -80,14 +80,36 @@ jobs:
       - name: Build
         run: npm run build
 
-      # Real Chrome (already on GitHub's Ubuntu runners), with the API faked in the browser.
-      - name: End-to-end test
-        run: npm run test:e2e
+  e2e:
+    name: End-to-end (main flows)
+    runs-on: ubuntu-latest
+    # Must stay quick: only tests tagged @main. All of them run nightly (e2e-nightly.yml).
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
 
-      - name: Keep the Playwright trace of a failure
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+
+      # Real Chrome (already on GitHub's Ubuntu runners), with the API faked in the browser.
+      # Playwright stops itself after 3 minutes, which leaves time to keep the report.
+      - name: Main flows
+        run: npm run test:e2e:main -- --global-timeout=180000
+
+      - name: Keep the report of a failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-trace
-          path: frontend/test-results/
+          name: playwright-report
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/
           retention-days: 7

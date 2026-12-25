@@ -1,0 +1,43 @@
+name: Nightly end-to-end tests
+
+# Every Playwright test, at midnight in India. Pull requests only run the main flows (ci.yml).
+on:
+  schedule:
+    - cron: "30 18 * * *" # UTC, so 00:00 in India (GitHub may start it a little late)
+  workflow_dispatch: # "Run workflow" button on the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: All end-to-end tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+
+      # Real Chrome (already on GitHub's Ubuntu runners), with the API faked in the browser.
+      - name: All end-to-end tests
+        run: npm run test:e2e
+
+      - name: Keep the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/
+          retention-days: 7
