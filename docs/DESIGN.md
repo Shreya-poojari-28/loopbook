@@ -514,7 +514,7 @@ Grouped by what they show off. Pick 4–6 for v1; the rest are great "next steps
 16. **Real-time status updates** with Socket.IO: the customer's page updates live when a crocheter accepts.
 
 ### Professional polish
-17. **Tests**: Vitest + React Testing Library (frontend), Jest/Vitest + Supertest (API), one Playwright end-to-end test of "request a design".
+17. **Tests**: Vitest + React Testing Library (frontend), Jest/Vitest + Supertest (API), Playwright end-to-end tests: the main flows on every pull request, all of them every night.
 18. **CI with GitHub Actions**: lint + test on every pull request; Netlify deploy previews per PR.
 19. **API docs** with Swagger / OpenAPI at `/api/docs`.
 20. **Seed script** with real sample designs so the live demo never looks empty.

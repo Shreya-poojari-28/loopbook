@@ -52,7 +52,7 @@ flowchart LR
 
 | Folder                 | What's in it                                                                                                                                                                                                |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [frontend/](frontend/) | React 19 + Vite, Tailwind 4, React Router, Redux Toolkit / RTK Query, react-hook-form + Zod. Vitest + Testing Library tests with axe checks, and a Playwright end-to-end test. [README](frontend/README.md) |
+| [frontend/](frontend/) | React 19 + Vite, Tailwind 4, React Router, Redux Toolkit / RTK Query, react-hook-form + Zod. Vitest + Testing Library tests with axe checks, and Playwright end-to-end tests. [README](frontend/README.md) |
 | [backend/](backend/)   | Node 24 + Express 5, MongoDB with Mongoose, Zod validation, JWT auth, Cloudinary. Supertest API tests on an in-memory MongoDB. [README](backend/README.md) · [Deploying](backend/docs/DEPLOY.md)            |
 | [docs/](docs/)         | [Design doc](docs/DESIGN.md), [tickets](docs/TICKETS.md) and the clickable [prototype](docs/prototype.html)                                                                                                 |
 
@@ -71,7 +71,10 @@ flowchart LR
 GitHub Actions runs on every pull request and every push to `main` ([ci.yml](.github/workflows/ci.yml)):
 
 - **Backend:** ESLint, Prettier, and the Supertest API tests against a throwaway in-memory MongoDB (no secrets needed).
-- **Frontend:** ESLint, Prettier, the Vitest tests, the production build, and a Playwright end-to-end test of sending a request in Chrome.
+- **Frontend:** ESLint, Prettier, the Vitest tests, and the production build.
+- **End-to-end:** the main flows in real Chrome with Playwright, in under 5 minutes: requesting a design, an order from request to finished, following a pattern, and publishing a design.
+
+Every night at midnight (India) [e2e-nightly.yml](.github/workflows/e2e-nightly.yml) runs all the Playwright tests; it can also be started by hand from the Actions tab.
 
 Render deploys the API only after a commit's checks pass, so a failing commit never goes live.
 

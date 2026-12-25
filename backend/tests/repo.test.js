@@ -13,7 +13,7 @@ const read = (path) =>
 const job = (yml, name) => {
   const start = yml.indexOf(`\n  ${name}:\n`);
   assert.notEqual(start, -1, `job ${name} exists`);
-  const next = yml.slice(start + 1).search(/\n {2}[a-z-]+:\n/);
+  const next = yml.slice(start + 1).search(/\n {2}[a-z0-9-]+:\n/);
   return next === -1 ? yml.slice(start) : yml.slice(start, start + 1 + next);
 };
 const runs = (text) => [...text.matchAll(/^\s+(?:- )?run: (.+)$/gm)].map((m) => m[1]);
@@ -31,7 +31,7 @@ describe('CI workflow', () => {
 
   for (const [name, dir, extra] of [
     ['backend', 'backend', []],
-    ['frontend', 'frontend', ['npm run build', 'npm run test:e2e']],
+    ['frontend', 'frontend', ['npm run build']],
   ]) {
     it(`lints, checks formatting and tests the ${name} with Node 24`, () => {
       const steps = job(ci, name);
@@ -45,12 +45,34 @@ describe('CI workflow', () => {
         ...extra,
       ]);
       // Every step always runs: no step can be switched off by a condition.
-      assert.deepEqual(
-        [...steps.matchAll(/^\s+if: (.+)$/gm)].map((m) => m[1]),
-        name === 'frontend' ? ['failure()'] : [],
-      );
+      assert.doesNotMatch(steps, /^\s+if: /m);
     });
   }
+
+  it('runs the main flows in a browser, in at most 5 minutes', () => {
+    const steps = job(ci, 'e2e');
+    assert.match(steps, /timeout-minutes: 5\n/);
+    assert.deepEqual(runs(steps), ['npm ci', 'npm run test:e2e:main -- --global-timeout=180000']);
+    // Only keeping the report depends on a condition.
+    assert.deepEqual(
+      [...steps.matchAll(/^\s+if: (.+)$/gm)].map((m) => m[1]),
+      ['failure()'],
+    );
+  });
+});
+
+describe('Nightly workflow', () => {
+  const nightly = read('.github/workflows/e2e-nightly.yml');
+
+  it('runs every browser test at midnight in India, and by hand', () => {
+    assert.match(nightly, /- cron: ['"]30 18 \* \* \*['"]/); // 18:30 UTC
+    assert.match(nightly, /^ {2}workflow_dispatch:/m);
+    assert.deepEqual(runs(job(nightly, 'e2e')), ['npm ci', 'npm run test:e2e']);
+  });
+
+  it('only reads the repo (no write permissions)', () => {
+    assert.match(nightly, /^permissions:\n {2}contents: read$/m);
+  });
 });
 
 describe('Render Blueprint', () => {

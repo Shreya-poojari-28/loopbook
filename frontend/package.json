@@ -17,7 +17,8 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:main": "playwright test --grep @main"
   },
   "dependencies": {
     "@fontsource-variable/fredoka": "^5.3.1",
