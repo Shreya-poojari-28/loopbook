@@ -12,7 +12,7 @@ A crochet design library with a simple ordering flow. Customers pick a design fr
 
 ## Try it
 
-Start from the demo crocheter's shop link, as a customer would: [loop-book.netlify.app/c/meera-loops](https://loop-book.netlify.app/c/meera-loops). Sending a request needs no account.
+Start from the demo crocheter's shop link, as a customer would: [loop-book.netlify.app/c/demo](https://loop-book.netlify.app/c/demo). Sending a request needs no account.
 
 | Role      | Email                      | Password   | Where to start                                          |
 | --------- | -------------------------- | ---------- | ------------------------------------------------------- |
@@ -23,7 +23,7 @@ Admin accounts are created from a terminal only and sign in with an authenticato
 
 ## Screenshots
 
-Signed-in views show sample data.
+The library and phone screens are the live site. The others, and the recording above, show the sample shop that `npm run seed` creates.
 
 |                                                                                                                                                                                                     |                                                                                                                                                                                                     |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
